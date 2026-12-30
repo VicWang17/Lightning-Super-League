@@ -1,0 +1,7 @@
+=== RUN   TestRelayPairs
+    relay_pair_test.go:238: 26544 pairs
+--- PASS: TestRelayPairs (22.02s)
+=== RUN   TestRelayReview
+    relay_review_test.go:298: 256 completed
+--- PASS: TestRelayReview (22.61s)
+PASS

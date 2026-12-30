@@ -22,9 +22,9 @@ export function DataKingsRow({
 
   if (!hasAny) {
     return (
-      <div className="text-center py-8 border border-[#1F5F43]/20 bg-white/70">
+      <div className="text-center py-8 border border-line bg-panel">
         <span className="text-2xl opacity-30 grayscale">📊</span>
-        <p className="text-sm text-[#8B5A2B]/40 mt-2">{emptyText}</p>
+        <p className="text-sm text-dim mt-2">{emptyText}</p>
       </div>
     )
   }

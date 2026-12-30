@@ -32,7 +32,6 @@ from app.models.wage_config import WageConfig, WageConfigType
 from app.models.league import League
 from app.services.contract_service import ContractService
 from app.services.player_generator import PlayerGenerator
-from app.services.player_number_service import assign_squad_number
 from app.services.notification_service import NotificationService
 from app.services.training_growth_service import TrainingGrowthService
 from app.core.logging import get_logger
@@ -70,7 +69,7 @@ class YouthAcademyService:
             logger.error(f"Season {season_id} not found for youth refresh")
             return {"refreshed": 0, "errors": ["Season not found"]}
 
-        teams_result = await self.db.execute(select(Team))
+        teams_result = await self.db.execute(select(Team).order_by(Team.id))
         teams = teams_result.scalars().all()
 
         total_created = 0
@@ -85,7 +84,7 @@ class YouthAcademyService:
                     team_new_counts[team.id] = created
             except Exception as e:
                 logger.exception(f"Failed to refresh academy for team {team.id}")
-                errors.append(f"Team {team.id}: {e}")
+                raise
 
         # 发送青训刷新通知
         notify = NotificationService(self.db)
@@ -97,7 +96,7 @@ class YouthAcademyService:
                 new_count=new_count,
             )
 
-        await self.db.commit()
+        await self.db.flush()
         logger.info(f"Youth refresh completed: {total_created} players created for season {season_id} day {day}")
         return {"refreshed": total_created, "errors": errors}
 
@@ -142,7 +141,7 @@ class YouthAcademyService:
                 joined_season_number=season.season_number,
                 joined_day=day,
                 status=AcademyPlayerStatus.IN_ACADEMY,
-                growth_speed=self._determine_growth_speed(abs(player.birth_offset)),
+                growth_speed=self._determine_growth_speed(player.age),
                 growth_score=_quantize_growth_score(Decimal("1.00")),
                 last_trained_day=None,
             )
@@ -228,7 +227,7 @@ class YouthAcademyService:
                 )
             )
         )
-        rows = result.all()
+        rows = sorted(result.all(), key=lambda pair: pair[1].id)
 
         trained_count = 0
         for academy_player, player in rows:
@@ -237,8 +236,9 @@ class YouthAcademyService:
                 trained_count += 1
             except Exception as e:
                 logger.exception(f"Failed to train player {player.id}")
+                raise
 
-        await self.db.commit()
+        await self.db.flush()
         logger.info(f"Youth training completed: {trained_count} players trained for season {season_id} day {day}")
         return {"trained": trained_count, "errors": []}
 
@@ -251,7 +251,7 @@ class YouthAcademyService:
     ) -> None:
         """训练单个青训球员"""
         old_ovr = player.ovr
-        age = season.season_number + abs(player.birth_offset)
+        age = player.age_at(season.season_number)
 
         # 成长系数（Rookie 仅 17-18 岁）
         # 在报告反馈基础上小幅提速，使青训球员每 2-4 次训练即可看到 OVR 变化，
@@ -399,7 +399,7 @@ class YouthAcademyService:
                 "race": player.race.value,
                 "avatar_url": player.avatar_url,
                 "position": player.position.value,
-                "age": abs(player.birth_offset),
+                "age": player.age,
                 "ovr": player.ovr,
                 "potential_letter": player.potential_letter.value,
                 "growth_speed": academy_player.growth_speed.value,
@@ -425,8 +425,8 @@ class YouthAcademyService:
     ) -> Dict[str, Any]:
         """青训签约预览"""
         academy_player = await self._get_academy_player(academy_player_id)
-        if not academy_player:
-            raise ValueError("青训球员不存在")
+        if not academy_player or academy_player.team_id != team_id:
+            raise ValueError("本队青训球员不存在")
         if academy_player.status != AcademyPlayerStatus.IN_ACADEMY:
             raise ValueError("该球员不在青训营中")
         if not (1 <= years <= 2):
@@ -445,10 +445,12 @@ class YouthAcademyService:
         preview_dict = preview.to_dict()
         # 青训签约无签字费
         preview_dict["signing_fee"] = 0
-        preview_dict["balance_after_fee"] = float(
-            (await self._get_team_balance(team_id)) - Decimal("0")
-        )
+        balance = await self._get_team_balance(team_id)
+        preview_dict["balance_after_fee"] = float(balance)
         preview_dict["can_pay_signing_fee"] = True
+        if contract_service.signing_balance_error(balance, Decimal(0)):
+            preview_dict["warnings"].append("球队余额不足，无法签约该球员")
+            preview_dict["can_submit"] = False
 
         return preview_dict
 
@@ -460,23 +462,27 @@ class YouthAcademyService:
         wage: Decimal,
         squad_role: SquadRole = SquadRole.YOUNGSTER,
     ) -> Dict[str, Any]:
-        """签约青训球员入一线队"""
+        """Transfer ownership, issue the contract and notify in one savepoint."""
+        async with self.db.begin_nested():
+            return await self._promote(academy_player_id, team_id, years, wage, squad_role)
+
+    async def _promote(
+        self, academy_player_id: str, team_id: str, years: int, wage: Decimal, squad_role: SquadRole,
+    ) -> Dict[str, Any]:
         academy_player = await self._get_academy_player(academy_player_id)
-        if not academy_player:
-            raise ValueError("青训球员不存在")
+        if not academy_player or academy_player.team_id != team_id:
+            raise ValueError("本队青训球员不存在")
         if academy_player.status != AcademyPlayerStatus.IN_ACADEMY:
             raise ValueError("该球员不在青训营中或已被处理")
         if not (1 <= years <= 2):
             raise ValueError("青训合同年限必须在 1-2 个赛季之间")
 
-        # 检查 roster 上限
-        roster_count_result = await self.db.execute(
-            select(func.count(Player.id)).where(Player.team_id == team_id)
-        )
-        roster_count = roster_count_result.scalar() or 0
-        if roster_count >= 18:
-            raise ValueError("一线队已满 18 人，无法签约")
-
+        player = await self.db.scalar(select(Player).where(Player.id == academy_player.player_id)
+                                      .with_for_update().execution_options(populate_existing=True))
+        if not player or player.team_id is not None or player.status == PlayerStatus.RETIRED:
+            raise ValueError("学员已离队或不在可签约状态")
+        # sign_contract holds the club account and checks the current squad
+        # before assigning ownership, the joining season and one shirt number.
         contract_service = ContractService(self.db)
         contract = await contract_service.sign_contract(
             player_id=academy_player.player_id,
@@ -487,32 +493,20 @@ class YouthAcademyService:
             squad_role=squad_role,
         )
 
-        # 更新青训记录
         academy_player.status = AcademyPlayerStatus.SIGNED
-        academy_player.signed_at_season = (await self._get_current_season()).season_number
+        academy_player.signed_at_season = player.joined_first_team_season
 
-        # 更新球员归属
-        player = await self._get_player(academy_player.player_id)
-        if player:
-            player.team_id = team_id
-            player.joined_first_team_season = (await self._get_current_season()).season_number
-            # 分配队内号码
-            await assign_squad_number(self.db, player, team_id)
-
-        # 发送青训签约通知
-        current_season = await self._get_current_season()
-        season_id_for_notify = current_season.id if current_season else None
         notify = NotificationService(self.db)
         await notify.send_youth_signed(
             team_id=team_id,
-            season_id=season_id_for_notify,
+            season_id=contract.season_id,
             player_name=player.name if player else "未知球员",
             player_id=academy_player.player_id,
             years=years,
             wage=float(wage),
         )
 
-        await self.db.commit()
+        await self.db.flush()
 
         return {
             "contract_id": contract.id,
@@ -530,7 +524,7 @@ class YouthAcademyService:
             raise ValueError("该球员不在青训营中")
 
         academy_player.status = AcademyPlayerStatus.FREE_MARKET
-        await self.db.commit()
+        await self.db.flush()
 
         return {
             "academy_player_id": academy_player_id,
@@ -581,7 +575,7 @@ class YouthAcademyService:
             signing_fee = Decimal(3000.00)  # 青训流出签字费较低
             recommended_wage = (
                 estimate_initial_wage(
-                    player.ovr, player.potential_max, abs(player.birth_offset)
+                    player.ovr, player.potential_max, player.age
                 ) * Decimal("0.55")
             ).quantize(Decimal("100"))
 
@@ -607,7 +601,7 @@ class YouthAcademyService:
             academy_player.status = AcademyPlayerStatus.FREE_MARKET
             count += 1
 
-        await self.db.commit()
+        await self.db.flush()
         logger.info(f"[youth] released {count} unsigned academy players to rookie market for season {season_id}")
         return {"released": count}
 
@@ -651,6 +645,7 @@ class YouthAcademyService:
     async def _get_academy_player(self, academy_player_id: str) -> Optional[YouthAcademyPlayer]:
         result = await self.db.execute(
             select(YouthAcademyPlayer).where(YouthAcademyPlayer.id == academy_player_id)
+            .with_for_update().execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()
 

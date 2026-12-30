@@ -1,0 +1,15 @@
+--- FAIL: TestLegacyReadOnly (0.13s)
+    ordering_test.go:182: lost archived result 短时疲劳记录错误
+FAIL
+FAIL	match-engine/internal/pitch	64.346s
+ok  	match-engine/internal/scorecard	11.440s
+--- FAIL: TestRestartDuringCelebration (0.19s)
+    celebration_test.go:25: expected a goal
+2026/12/29 17:07:38 trial "trial" unavailable during recovery: 存档校验失败
+2026/12/29 17:07:38 checkpoint "edit" tick=0 committed=false: injected full disk
+2026/12/29 17:07:38 trial "bad" unavailable during recovery: invalid character 'n' in literal true (expecting 'e')
+2026/12/29 17:07:43 trial "g-001" unavailable during recovery: invalid character 'c' looking for beginning of value
+FAIL
+FAIL	match-engine/internal/broadcast	9.636s
+ok  	match-engine/cmd/pitch-report	0.502s
+FAIL

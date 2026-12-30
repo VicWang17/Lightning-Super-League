@@ -1,0 +1,3 @@
+ok  	match-engine/internal/scorecard	4.521s
+ok  	match-engine/internal/broadcast	1.157s
+?   	match-engine/cmd/pitch-report	[no test files]

@@ -12,6 +12,8 @@ from datetime import datetime
 from typing import Literal, Optional
 
 from sqlalchemy import select
+from sqlalchemy.dialects.mysql import insert as mysql_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.cache import KEY_PREFIX, cache_get_json, cache_set_json
@@ -63,16 +65,32 @@ class GameClockStateService:
             return state
 
         now = datetime.utcnow()
-        state = GameClockState(
+        values = dict(
             id=GLOBAL_CLOCK_ID,
             mode="realtime",
             speed=1.0,
             virtual_anchor=now,
             real_anchor=now,
         )
-        self.db.add(state)
-        await self.db.flush()
-        return state
+        # Concurrent first visits may all have seen an empty table. Do not
+        # overwrite an existing (possibly paused) clock or roll back unrelated
+        # request state. A locking read sees the winner even in REPEATABLE READ.
+        dialect = self.db.get_bind().dialect.name
+        if dialect == "mysql":
+            statement = mysql_insert(GameClockState).values(**values)
+            await self.db.execute(statement.on_duplicate_key_update(id=statement.inserted.id))
+        elif dialect == "sqlite":
+            statement = sqlite_insert(GameClockState).values(**values)
+            await self.db.execute(statement.on_conflict_do_nothing(index_elements=["id"]))
+        else:
+            state = GameClockState(**values)
+            self.db.add(state)
+            await self.db.flush()
+            return state
+        result = await self.db.execute(
+            select(GameClockState).where(GameClockState.id == GLOBAL_CLOCK_ID).with_for_update()
+        )
+        return result.scalar_one()
 
     async def get_or_create(self) -> GameClockState:
         """Read-through cache: cached state is returned detached from the session."""

@@ -1,0 +1,43 @@
+=== RUN   TestShotCredit
+--- PASS: TestShotCredit (0.04s)
+=== RUN   TestShotProjection
+    keeper_test.go:101: live vs projection 4096, frame 352, in 2650
+--- PASS: TestShotProjection (0.30s)
+=== RUN   TestKeeperCommitment
+--- PASS: TestKeeperCommitment (0.02s)
+=== RUN   TestShotRecovery
+--- PASS: TestShotRecovery (0.06s)
+=== RUN   TestShotExecution
+    keeper_test.go:237: RMS yaw in radians 0.04512600479953108 0.10260015659336646
+--- PASS: TestShotExecution (0.01s)
+=== RUN   TestPostGoalCrossing
+--- PASS: TestPostGoalCrossing (0.00s)
+=== RUN   TestPenaltyWaitingPositions
+--- PASS: TestPenaltyWaitingPositions (0.00s)
+=== RUN   TestShotAcrossGoalLine
+--- PASS: TestShotAcrossGoalLine (0.00s)
+=== RUN   TestTimedHeaderAndKeeper
+--- PASS: TestTimedHeaderAndKeeper (0.00s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.23s)
+=== RUN   TestShotAudit
+    study_test.go:307: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestShotAudit (0.00s)
+PASS
+ok  	match-engine/internal/pitch	2.611s
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.02s)
+=== RUN   TestShotLedger
+--- PASS: TestShotLedger (0.01s)
+PASS
+ok  	match-engine/internal/scorecard	1.521s
+=== RUN   TestRestartDuringCelebration
+    celebration_test.go:97: 1x goal tick 402, reconnected 422, final 68094, 2646 events
+    celebration_test.go:97: 30x goal tick 402, reconnected 422, final 68094, 2646 events
+--- PASS: TestRestartDuringCelebration (6.60s)
+=== RUN   TestDurableReplayWithUnobservedTime
+2026/12/29 14:51:02 trial "trial" unavailable during recovery: 存档校验失败
+--- PASS: TestDurableReplayWithUnobservedTime (1.86s)
+PASS
+ok  	match-engine/internal/broadcast	10.872s

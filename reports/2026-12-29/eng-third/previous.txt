@@ -1,0 +1,12 @@
+PASS
+pitch/12 all 128 identical
+PASS
+pitch/11 all 128 identical
+PASS
+pitch/10 all 128 identical
+PASS
+pitch/9 all 128 identical
+PASS
+pitch/8 all 128 identical
+PASS
+pitch/7 all 128 identical

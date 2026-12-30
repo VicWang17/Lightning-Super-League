@@ -1,0 +1,11 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (18.70s)
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (14.53s)
+=== RUN   TestRelayReview
+    relay_review_test.go:298: 512 completed
+--- PASS: TestRelayReview (18.36s)
+PASS
+128 pitch/15 identical
+main15 512 matched
+zones 384 matched

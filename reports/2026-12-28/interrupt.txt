@@ -1,0 +1,14 @@
+Uncommitted results visible in worker: 64. Interrupting child.
+After process exit:
+results
+0
+standings_touched
+0
+awards
+0
+notifications
+0
+event_type	status	retry_count
+match_day	pending	0
+Waiting for natural Redis lease expiry
+Recovery matches uninterrupted run.

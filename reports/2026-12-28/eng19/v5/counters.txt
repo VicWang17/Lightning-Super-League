@@ -1,0 +1,10 @@
+=== RUN   TestPressureStudy
+    study_test.go:208: pressure 2304 observations
+--- PASS: TestPressureStudy (49.50s)
+PASS
+ok  	match-engine/internal/pitch	50.027s
+=== RUN   TestBypassStudy
+    study_test.go:208: bypass 2304 observations
+--- PASS: TestBypassStudy (59.57s)
+PASS
+ok  	match-engine/internal/pitch	60.483s

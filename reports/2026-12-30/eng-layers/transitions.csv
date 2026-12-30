@@ -1,0 +1,11 @@
+phase,version,n,markerAhead,passed,held,out,stillLoose,commonControl,open,layers
+pressed,Old,7212,1448,120,13,0,0,2749,2062,63
+pressed,New,7212,1448,131,21,0,0,2749,2062,61
+space,Old,7253,138,3,2,0,0,4879,3068,105
+space,New,7253,138,6,4,0,0,4879,3094,96
+loss,Old,4905,1227,40,9,0,0,1378,820,45
+loss,New,4905,1227,22,4,0,0,1378,808,47
+poke,Old,2459,0,0,0,27,0,170,94,6
+poke,New,2459,0,0,0,60,4,170,82,8
+parry,Old,716,0,0,0,7,66,32,15,3
+parry,New,716,0,0,0,3,43,32,15,6

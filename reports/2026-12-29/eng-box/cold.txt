@@ -1,0 +1,6 @@
+=== RUN   TestRestartDuringCelebration
+    celebration_test.go:97: 1x goal tick 11879, reconnected 11899, final 67817, 2690 events
+    celebration_test.go:97: 30x goal tick 11879, reconnected 11899, final 67817, 2690 events
+--- PASS: TestRestartDuringCelebration (4.17s)
+PASS
+ok  	match-engine/internal/broadcast	5.712s

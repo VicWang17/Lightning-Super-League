@@ -20,10 +20,10 @@ const growthSpeedVariants: Record<string, 'success' | 'warning' | 'default'> = {
 }
 
 const positionColors: Record<string, string> = {
-  FW: 'bg-[#FF6F59] text-[#F8FFD2]',
-  MF: 'bg-[#1F5F43] text-[#173126]',
-  DF: 'bg-[#59C7EE] text-[#173126]',
-  GK: 'bg-[#FFC247] text-[#173126]',
+  FW: 'bg-alarm text-night',
+  MF: 'bg-action text-ink',
+  DF: 'bg-ice text-night',
+  GK: 'bg-gold text-night',
 }
 
 export default function YouthAcademy() {
@@ -33,7 +33,7 @@ export default function YouthAcademy() {
 
   if (loading) {
     return (
-      <div className="max-w-[1400px] p-8 text-center text-[#466353]">
+      <div className="max-w-[1400px] p-8 text-center text-dim">
         <Loader className="w-6 h-6 animate-spin mx-auto mb-2" />
         加载青训数据中...
       </div>
@@ -43,7 +43,7 @@ export default function YouthAcademy() {
   if (error) {
     return (
       <div className="max-w-[1400px] p-8">
-        <div className="p-4 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-sm">
+        <div className="p-4 bg-alarm/10 border border-alarm/40 text-alarm text-sm">
           {error}
         </div>
       </div>
@@ -54,7 +54,7 @@ export default function YouthAcademy() {
     <div className="space-y-6 max-w-[1400px]">
       <button
         onClick={() => navigate(-1)}
-        className="text-sm text-[#466353] hover:text-[#173126] transition-colors"
+        className="text-sm text-dim hover:text-ink transition-colors"
       >
         返回上一页
       </button>
@@ -67,8 +67,8 @@ export default function YouthAcademy() {
       <YouthTabs />
 
       {rosterFull && (
-        <div className="p-3 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30">
-          <p className="text-sm text-[#FF6F59]">
+        <div className="p-3 bg-alarm/10 border border-alarm/40">
+          <p className="text-sm text-alarm">
             一线队已满 18 人，无法签约新球员。请先清理阵容或等待球员离队。
           </p>
         </div>
@@ -77,9 +77,9 @@ export default function YouthAcademy() {
       <Card>
         <CardContent className="p-4">
           {players.length === 0 ? (
-            <div className="text-center py-12 text-[#466353]">
+            <div className="text-center py-12 text-dim">
               <p className="text-sm mb-2">暂无在营球员</p>
-              <p className="text-xs text-[#8B5A2B]/40">
+              <p className="text-xs text-dim">
                 青训营将在赛季第 4 天和第 8 天自动刷新，最多补满 {data?.capacity ?? 8} 人
               </p>
             </div>
@@ -89,7 +89,7 @@ export default function YouthAcademy() {
                 <button
                   key={p.academy_player_id}
                   onClick={() => navigate(`/youth/academy/${p.academy_player_id}`)}
-                  className="text-left bg-white/70 border-2 border-[#1F5F43]/20 hover:border-[#1F5F43] p-4 transition-all"
+                  className="text-left bg-panel border border-line hover:border-ice p-4 transition-all"
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
@@ -99,12 +99,12 @@ export default function YouthAcademy() {
                         size="md"
                       />
                       <div>
-                        <h4 className="font-bold text-[#173126]">{p.name}</h4>
-                        <p className="text-xs text-[#466353]">{p.age}岁 · 入营第{p.joined_day}天</p>
+                        <h4 className="font-bold text-ink">{p.name}</h4>
+                        <p className="text-xs text-dim">{p.age}岁 · 入营第{p.joined_day}天</p>
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
-                      <span className={`text-xs px-2 py-0.5 font-bold ${positionColors[p.position] || 'bg-[#F8FFD2] text-[#173126]'}`}>
+                      <span className={`text-xs px-2 py-0.5 font-bold ${positionColors[p.position] || 'bg-panel text-ink'}`}>
                         {p.position}
                       </span>
                       <Badge variant={growthSpeedVariants[p.growth_speed] || 'default'} size="sm">
@@ -114,23 +114,23 @@ export default function YouthAcademy() {
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                      <p className="text-xs text-[#466353]">OVR</p>
-                      <p className="text-lg font-bold text-[#173126] stat-number">{p.ovr}</p>
+                    <div className="p-2 bg-field text-center">
+                      <p className="text-xs text-dim">OVR</p>
+                      <p className="text-lg font-bold text-ink stat-number">{p.ovr}</p>
                     </div>
-                    <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                      <p className="text-xs text-[#466353]">潜力</p>
+                    <div className="p-2 bg-field text-center">
+                      <p className="text-xs text-dim">潜力</p>
                       <p className={`text-lg font-bold ${
-                        p.potential_letter === 'S' ? 'text-[#C77A00]' :
-                        p.potential_letter === 'A' ? 'text-[#1F5F43]' :
-                        'text-[#173126]'
+                        p.potential_letter === 'S' ? 'text-gold' :
+                        p.potential_letter === 'A' ? 'text-mint' :
+                        'text-ink'
                       } stat-number`}>
                         {p.potential_letter}
                       </p>
                     </div>
-                    <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                      <p className="text-xs text-[#466353]">最近训练</p>
-                      <p className="text-sm font-medium text-[#173126]">
+                    <div className="p-2 bg-field text-center">
+                      <p className="text-xs text-dim">最近训练</p>
+                      <p className="text-sm font-medium text-ink">
                         {p.last_trained_day ? `第${p.last_trained_day}天` : '未训练'}
                       </p>
                     </div>

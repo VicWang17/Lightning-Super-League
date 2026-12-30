@@ -1,0 +1,18 @@
+guard
+ok  	match-engine/internal/pitch	11.519s
+switch
+ok  	match-engine/internal/pitch	10.037s
+diagonal
+ok  	match-engine/internal/pitch	11.270s
+relay
+ok  	match-engine/internal/pitch	11.660s
+recover
+ok  	match-engine/internal/pitch	14.473s
+plant
+ok  	match-engine/internal/pitch	10.636s
+hip
+ok  	match-engine/internal/pitch	9.542s
+risk
+ok  	match-engine/internal/pitch	13.919s
+plant+hip+risk+relay+diagonal+switch+guard+recover
+ok  	match-engine/internal/pitch	12.169s

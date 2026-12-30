@@ -1,0 +1,48 @@
+vet-passed
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 308040 events, 97994/137992 completed, 894 first time, 5448 loose
+--- PASS: TestFirstTouchRound (22.29s)
+PASS
+ok  	match-engine/internal/scorecard	22.776s
+ok  	match-engine/internal/pitch	98.703s
+ok  	match-engine/internal/scorecard	13.146s
+ok  	match-engine/internal/broadcast	24.190s
+ok  	match-engine/cmd/pitch-report	2.090s
+=== RUN   TestReceivingUnderPressure
+--- PASS: TestReceivingUnderPressure (0.15s)
+=== RUN   TestFirstTimeRelay
+--- PASS: TestFirstTimeRelay (0.04s)
+=== RUN   TestCrowdAfterSinglePush
+--- PASS: TestCrowdAfterSinglePush (0.01s)
+=== RUN   TestGatherContested
+--- PASS: TestGatherContested (0.02s)
+=== RUN   TestOutletsMirror
+--- PASS: TestOutletsMirror (0.01s)
+=== RUN   TestChronology
+=== RUN   TestChronology/bounce_retains_pre-impact_travel
+=== RUN   TestChronology/first_line_determines_restart
+=== RUN   TestChronology/cannot_control_a_pass_after_touchline
+=== RUN   TestChronology/first_reachable_disk_beats_nearest_centre
+=== RUN   TestChronology/angled_post_before_full_crossing
+=== RUN   TestChronology/bar_contact_precedes_goal
+=== RUN   TestChronology/no_bounce_after_the_ball_has_left_play
+=== RUN   TestChronology/contact_event_at_the_ball_not_end_of_tick
+--- PASS: TestChronology (0.03s)
+    --- PASS: TestChronology/bounce_retains_pre-impact_travel (0.00s)
+    --- PASS: TestChronology/first_line_determines_restart (0.01s)
+    --- PASS: TestChronology/cannot_control_a_pass_after_touchline (0.00s)
+    --- PASS: TestChronology/first_reachable_disk_beats_nearest_centre (0.00s)
+    --- PASS: TestChronology/angled_post_before_full_crossing (0.01s)
+    --- PASS: TestChronology/bar_contact_precedes_goal (0.00s)
+    --- PASS: TestChronology/no_bounce_after_the_ball_has_left_play (0.00s)
+    --- PASS: TestChronology/contact_event_at_the_ball_not_end_of_tick (0.00s)
+=== RUN   TestProbeIsolation
+--- PASS: TestProbeIsolation (0.02s)
+=== RUN   TestOpenLoftCanBeTakenDown
+--- PASS: TestOpenLoftCanBeTakenDown (0.00s)
+PASS
+ok  	match-engine/internal/pitch	3.176s
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.02s)
+PASS
+ok  	match-engine/internal/scorecard	1.747s

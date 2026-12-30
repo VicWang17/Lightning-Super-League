@@ -1,0 +1,12 @@
+screen.mp4 20.0 (1440, 800) 4.05
+81 frames decoded
+square.mp4 20.0 (1440, 800) 4.05
+81 frames decoded
+stop.mp4 20.0 (1440, 800) 4.05
+81 frames decoded
+Data checks 20
+5248 repeat matches identical
+square matched first frame
+screen matched first frame
+stop matched first frame
+Identical sampled coordinates and ticks on each of eight clips

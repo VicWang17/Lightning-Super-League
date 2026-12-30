@@ -1,0 +1,190 @@
+{
+  "seed": 1222,
+  "calendar": "draft28",
+  "seasons": [
+    {
+      "games": 2103,
+      "goals": 7573,
+      "types": {
+        "LEAGUE": 1792,
+        "CUP_JENNY": 220,
+        "CUP_LIGHTNING_GROUP": 48,
+        "CUP_LIGHTNING_KNOCKOUT": 15,
+        "PLAYOFF": 28
+      },
+      "playoffs": {
+        "23": 12,
+        "25": 16
+      },
+      "clubs": 256,
+      "matches_per_day_max": 1,
+      "league_matches": {
+        "14": 256
+      },
+      "promoted": 32,
+      "relegated": 32,
+      "cup_winners": 5,
+      "errors": [],
+      "balance_rollover": {
+        "clubs": 256,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicates": 0,
+        "mismatches": 0
+      },
+      "season": 1,
+      "days_settled": 28,
+      "wage_entries": 1536,
+      "events": {
+        "season_start": 1,
+        "match_preview_reminder": 21,
+        "training_reminder": 28,
+        "season_finance_initialized": 1,
+        "tactics_reminder": 21,
+        "match_day": 28,
+        "training_day": 28,
+        "ai_transfer_market_scan": 28,
+        "youth_training": 14,
+        "wages_paid": 6,
+        "youth_refresh": 2,
+        "cup_progression": 7,
+        "budget_window_opened": 1,
+        "promotion_relegation": 3,
+        "budget_window_closed": 1,
+        "season_finance_closed": 1,
+        "season_end": 1,
+        "match_result_notification": 2103,
+        "transfer_listing_deadline": 887,
+        "transfer_offer_expires": 215,
+        "ai_transfer_offer_response": 215
+      }
+    },
+    {
+      "games": 2103,
+      "goals": 7927,
+      "types": {
+        "LEAGUE": 1792,
+        "CUP_LIGHTNING_GROUP": 48,
+        "CUP_JENNY": 220,
+        "CUP_LIGHTNING_KNOCKOUT": 15,
+        "PLAYOFF": 28
+      },
+      "playoffs": {
+        "23": 12,
+        "25": 16
+      },
+      "clubs": 256,
+      "matches_per_day_max": 1,
+      "league_matches": {
+        "14": 256
+      },
+      "promoted": 33,
+      "relegated": 33,
+      "cup_winners": 5,
+      "errors": [],
+      "balance_rollover": {
+        "clubs": 256,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicates": 0,
+        "mismatches": 0
+      },
+      "season": 2,
+      "days_settled": 28,
+      "wage_entries": 1536,
+      "events": {
+        "season_start": 1,
+        "match_preview_reminder": 21,
+        "training_reminder": 28,
+        "season_finance_initialized": 1,
+        "tactics_reminder": 21,
+        "match_day": 28,
+        "training_day": 28,
+        "ai_transfer_market_scan": 28,
+        "youth_training": 14,
+        "wages_paid": 6,
+        "youth_refresh": 2,
+        "cup_progression": 7,
+        "budget_window_opened": 1,
+        "promotion_relegation": 3,
+        "budget_window_closed": 1,
+        "season_finance_closed": 1,
+        "season_end": 1,
+        "match_result_notification": 2103,
+        "transfer_listing_deadline": 804,
+        "transfer_offer_expires": 132,
+        "ai_transfer_offer_response": 132
+      }
+    },
+    {
+      "games": 2103,
+      "goals": 8136,
+      "types": {
+        "LEAGUE": 1792,
+        "CUP_LIGHTNING_GROUP": 48,
+        "CUP_JENNY": 220,
+        "CUP_LIGHTNING_KNOCKOUT": 15,
+        "PLAYOFF": 28
+      },
+      "playoffs": {
+        "23": 12,
+        "25": 16
+      },
+      "clubs": 256,
+      "matches_per_day_max": 1,
+      "league_matches": {
+        "14": 256
+      },
+      "promoted": 37,
+      "relegated": 37,
+      "cup_winners": 5,
+      "errors": [],
+      "balance_rollover": {
+        "clubs": 256,
+        "missing": 0,
+        "unexpected": 0,
+        "duplicates": 0,
+        "mismatches": 0
+      },
+      "season": 3,
+      "days_settled": 28,
+      "wage_entries": 1536,
+      "events": {
+        "season_start": 1,
+        "match_preview_reminder": 21,
+        "training_reminder": 28,
+        "season_finance_initialized": 1,
+        "tactics_reminder": 21,
+        "match_day": 28,
+        "training_day": 28,
+        "ai_transfer_market_scan": 28,
+        "youth_training": 14,
+        "wages_paid": 6,
+        "youth_refresh": 2,
+        "cup_progression": 7,
+        "budget_window_opened": 1,
+        "promotion_relegation": 3,
+        "budget_window_closed": 1,
+        "season_finance_closed": 1,
+        "season_end": 1,
+        "match_result_notification": 2103,
+        "transfer_listing_deadline": 634,
+        "transfer_offer_expires": 34,
+        "ai_transfer_offer_response": 40
+      }
+    }
+  ],
+  "successor_opening": 128,
+  "violations": {
+    "queue": 0,
+    "wrong_season": 0,
+    "ledger": 0,
+    "season_ledger": 0,
+    "duplicate_charges": 0,
+    "contracts": 0,
+    "roster": 0
+  },
+  "errors": [],
+  "schedule_pass": true,
+  "w01_pass": true
+}

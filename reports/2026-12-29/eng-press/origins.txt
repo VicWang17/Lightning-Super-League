@@ -1,0 +1,9 @@
+=== RUN   TestPressOrigins
+    press_origins_test.go:125: pitch/10 1628
+    press_origins_test.go:105: high {1 38488 0 38405 0 0 2 2 42.877 intercept }
+    press_origins_test.go:105: build {4 13722 0 13370 13496 1 4 1 4.433 save }
+    press_origins_test.go:105: long {5 25785 1 25601 25608 0 5 4 20.978 intercept }
+    press_origins_test.go:125: pitch/11 1872
+--- PASS: TestPressOrigins (38.23s)
+PASS
+ok  	match-engine/internal/pitch	38.850s

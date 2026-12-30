@@ -1,0 +1,17 @@
+=== RUN   TestRelayPivot
+--- PASS: TestRelayPivot (0.01s)
+=== RUN   TestRelayChange
+--- PASS: TestRelayChange (0.01s)
+=== RUN   TestRelayGuard
+--- PASS: TestRelayGuard (0.00s)
+=== RUN   TestRelayArchive
+--- PASS: TestRelayArchive (0.32s)
+=== RUN   TestRelaySwitchConditions
+--- PASS: TestRelaySwitchConditions (0.01s)
+=== RUN   TestRelayRecoveryDuty
+--- PASS: TestRelayRecoveryDuty (0.01s)
+=== RUN   TestRelayClosedTurn
+--- PASS: TestRelayClosedTurn (0.01s)
+PASS
+ok  	match-engine/internal/pitch	7.899s
+vet passed

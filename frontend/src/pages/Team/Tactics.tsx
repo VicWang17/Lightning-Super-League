@@ -1,3 +1,5 @@
+import { tacticFields } from '../../components/tacticFields'
+import '../../styles/tactics.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import clsx from 'clsx'
@@ -35,7 +37,7 @@ const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'personnel', label: '人员调整' },
   { id: 'tactics', label: '战术设计' },
   { id: 'setpiece', label: '定位球' },
-  { id: 'substitution', label: '换人策略' },
+  { id: 'substitution', label: '替补名单' },
 ]
 
 const formations: Array<{
@@ -48,34 +50,18 @@ const formations: Array<{
   lanes: [number, number, number]
   tone: string
 }> = [
-  { id: 'F01', name: '标准均衡', shape: '2-3-2', tag: '基准', desc: '中路和两翼都保留稳定人数，容错最高。', requirements: { DF: 2, MF: 3, FW: 2 }, lanes: [72, 78, 66], tone: 'text-[#B9EF3F]' },
-  { id: 'F02', name: '前场压迫', shape: '2-2-3', tag: '高压', desc: '前场三人压迫，适合体能充足的进攻组。', requirements: { DF: 2, MF: 2, FW: 3 }, lanes: [86, 66, 52], tone: 'text-[#FF6F59]' },
-  { id: 'F03', name: '强攻风暴', shape: '1-3-3', tag: '强攻', desc: '压上中前场，后场风险明显提高。', requirements: { DF: 1, MF: 3, FW: 3 }, lanes: [92, 74, 36], tone: 'text-[#FFC247]' },
-  { id: 'F04', name: '钢铁防线', shape: '3-2-2', tag: '稳守', desc: '三后卫保护禁区，反击时依赖前场效率。', requirements: { DF: 3, MF: 2, FW: 2 }, lanes: [58, 64, 88], tone: 'text-[#59C7EE]' },
-  { id: 'F05', name: '全员冲锋', shape: '1-2-4', tag: '搏命', desc: '四名前锋压制禁区，体能和失误代价很高。', requirements: { DF: 1, MF: 2, FW: 4 }, lanes: [98, 70, 24], tone: 'text-[#FF6F59]' },
-  { id: 'F06', name: '深度防守', shape: '3-3-1', tag: '低位', desc: '低位密集防守，适合保护领先或疲劳阵容。', requirements: { DF: 3, MF: 3, FW: 1 }, lanes: [42, 70, 96], tone: 'text-[#59C7EE]' },
-  { id: 'F07', name: '菱形控球', shape: '2-4-1', tag: '控球', desc: '中场四人控制节奏，依赖传球与决策。', requirements: { DF: 2, MF: 4, FW: 1 }, lanes: [64, 94, 70], tone: 'text-[#59C7EE]' },
-  { id: 'F08', name: '双翼展开', shape: '1-4-2', tag: '边路', desc: '中场与前场拉开宽度，制造传中和转移。', requirements: { DF: 1, MF: 4, FW: 2 }, lanes: [84, 76, 42], tone: 'text-[#FFC247]' },
+  { id: 'F01', name: '标准均衡', shape: '2-3-2', tag: '基准', desc: '中路和两翼都保留稳定人数，容错最高。', requirements: { DF: 2, MF: 3, FW: 2 }, lanes: [72, 78, 66], tone: 'text-mint' },
+  { id: 'F02', name: '前场压迫', shape: '2-2-3', tag: '高压', desc: '前场三人压迫，适合体能充足的进攻组。', requirements: { DF: 2, MF: 2, FW: 3 }, lanes: [86, 66, 52], tone: 'text-alarm' },
+  { id: 'F03', name: '强攻风暴', shape: '1-3-3', tag: '强攻', desc: '压上中前场，后场风险明显提高。', requirements: { DF: 1, MF: 3, FW: 3 }, lanes: [92, 74, 36], tone: 'text-gold' },
+  { id: 'F04', name: '钢铁防线', shape: '3-2-2', tag: '稳守', desc: '三后卫保护禁区，反击时依赖前场效率。', requirements: { DF: 3, MF: 2, FW: 2 }, lanes: [58, 64, 88], tone: 'text-ice' },
+  { id: 'F05', name: '全员冲锋', shape: '1-2-4', tag: '搏命', desc: '四名前锋压制禁区，体能和失误代价很高。', requirements: { DF: 1, MF: 2, FW: 4 }, lanes: [98, 70, 24], tone: 'text-alarm' },
+  { id: 'F06', name: '深度防守', shape: '3-3-1', tag: '低位', desc: '低位密集防守，适合保护领先或疲劳阵容。', requirements: { DF: 3, MF: 3, FW: 1 }, lanes: [42, 70, 96], tone: 'text-ice' },
+  { id: 'F07', name: '菱形控球', shape: '2-4-1', tag: '控球', desc: '中场四人控制节奏，依赖传球与决策。', requirements: { DF: 2, MF: 4, FW: 1 }, lanes: [64, 94, 70], tone: 'text-ice' },
+  { id: 'F08', name: '双翼展开', shape: '1-4-2', tag: '边路', desc: '中场与前场拉开宽度，制造传中和转移。', requirements: { DF: 1, MF: 4, FW: 2 }, lanes: [84, 76, 42], tone: 'text-gold' },
 ]
 
-function defaultSituationalRules(): SituationalRule[] {
-  return [
-    {
-      id: 'rule-behind-late',
-      name: '落后追分',
-      enabled: true,
-      condition: { minute_gte: 40, goal_diff_lte: -1 },
-      override: { tempo: 4, shooting_frequency: 4, defensive_line_height: 4, pressing_intensity: 4 },
-    },
-    {
-      id: 'rule-ahead-late',
-      name: '领先稳守',
-      enabled: true,
-      condition: { minute_gte: 40, goal_diff_gte: 1 },
-      override: { tempo: 1, defensive_line_height: 1, after_possession_won: 'hold_shape' },
-    },
-  ]
-}
+// Presets must not silently opt a manager into a late score-based change.
+function defaultSituationalRules(): SituationalRule[] { return [] }
 
 function defaultSetPieceTakers(): SetPieceTakers {
   return { penalty: [], free_kick: [], corner: [] }
@@ -188,38 +174,13 @@ const presets: Array<{ id: string; name: string; desc: string; teamInstructions:
   },
 ]
 
-const tacticFields: Array<{
-  key: TacticKey
-  label: string
-  left: string
-  right: string
-  max: number
-  group: '进攻组织' | '防守结构'
-}> = [
-  { key: 'passing_style', label: '传球倾向', left: '直塞', right: '短传', max: 4, group: '进攻组织' },
-  { key: 'attack_width', label: '进攻宽度', left: '收窄', right: '拉边', max: 4, group: '进攻组织' },
-  { key: 'attack_tempo', label: '进攻节奏', left: '控速', right: '快打', max: 4, group: '进攻组织' },
-  { key: 'crossing_strategy', label: '传中策略', left: '少传', right: '频繁', max: 4, group: '进攻组织' },
-  { key: 'shooting_mentality', label: '射门心态', left: '耐心', right: '果断', max: 4, group: '进攻组织' },
-  { key: 'playmaker_focus', label: '核心组织', left: '自由', right: '集中', max: 4, group: '进攻组织' },
-  { key: 'defensive_line_height', label: '防线高度', left: '低位', right: '压上', max: 4, group: '防守结构' },
-  { key: 'pressing_intensity', label: '逼抢强度', left: '回收', right: '压迫', max: 4, group: '防守结构' },
-  { key: 'defensive_compactness', label: '防线收缩', left: '展开', right: '密集', max: 2, group: '防守结构' },
-  { key: 'marking_strategy', label: '盯防策略', left: '区域', right: '盯人', max: 2, group: '防守结构' },
-  { key: 'offside_trap', label: '越位陷阱', left: '保守', right: '主动', max: 2, group: '防守结构' },
-  { key: 'tackling_aggression', label: '对抗强度', left: '克制', right: '凶狠', max: 3, group: '防守结构' },
-]
-
-const storageKey = 'lsl:tactics:v2'
-const legacyStorageKey = 'lsl:tactics:v1'
-
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
 
 const positionTone: Record<PlayerPosition, { bg: string; ink: string; ring: string; label: string; token: string; marker: string; fill: string }> = {
-  GK: { bg: 'bg-[#FFC247]', ink: 'text-[#173126]', ring: 'border-[#8B5A2B]', label: '门将', token: '/tactics/token-gk-pixel-v6.png', marker: '/tactics/avatar-marker-gk-football-pixel-v1.png', fill: '#FFC247' },
-  DF: { bg: 'bg-[#59C7EE]', ink: 'text-[#173126]', ring: 'border-[#59C7EE]', label: '后卫', token: '/tactics/token-df-pixel-v6.png', marker: '/tactics/avatar-marker-df-football-pixel-v1.png', fill: '#59C7EE' },
-  MF: { bg: 'bg-[#1F5F43]', ink: 'text-[#173126]', ring: 'border-[#1F5F43]', label: '中场', token: '/tactics/token-mf-pixel-v6.png', marker: '/tactics/avatar-marker-mf-football-pixel-v1.png', fill: '#1F5F43' },
-  FW: { bg: 'bg-[#FF6F59]', ink: 'text-[#FF6F59]', ring: 'border-[#FF6F59]', label: '前锋', token: '/tactics/token-fw-pixel-v6.png', marker: '/tactics/avatar-marker-fw-football-pixel-v1.png', fill: '#FF6F59' },
+  GK: { bg: 'bg-gold', ink: 'text-ink', ring: 'border-gold', label: '门将', token: '/tactics/token-gk-pixel-v6.png', marker: '/tactics/avatar-marker-gk-football-pixel-v1.png', fill: '#ffce58' },
+  DF: { bg: 'bg-ice', ink: 'text-ink', ring: 'border-ice', label: '后卫', token: '/tactics/token-df-pixel-v6.png', marker: '/tactics/avatar-marker-df-football-pixel-v1.png', fill: '#80c7ff' },
+  MF: { bg: 'bg-action', ink: 'text-ink', ring: 'border-line', label: '中场', token: '/tactics/token-mf-pixel-v6.png', marker: '/tactics/avatar-marker-mf-football-pixel-v1.png', fill: '#70dfbc' },
+  FW: { bg: 'bg-alarm', ink: 'text-alarm', ring: 'border-alarm', label: '前锋', token: '/tactics/token-fw-pixel-v6.png', marker: '/tactics/avatar-marker-fw-football-pixel-v1.png', fill: '#ff907f' },
 }
 
 const formationRows: Record<FormationId, Array<{ position: PlayerPosition; count: number; y: number }>> = {
@@ -283,31 +244,6 @@ function formatForm(form?: string) {
   return '普通'
 }
 
-function readStoredSetup() {
-  const raw = localStorage.getItem(storageKey) || localStorage.getItem(legacyStorageKey)
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw) as {
-      formationId?: FormationId
-      teamInstructions?: TeamInstructions
-      tactics?: TacticsSetup
-      preset?: string
-      starterIds?: Array<string | null>
-    }
-    if (!parsed.teamInstructions && parsed.tactics) {
-      parsed.teamInstructions = legacyToTeamInstructions(parsed.tactics)
-    }
-    if (parsed.teamInstructions) {
-      parsed.teamInstructions = normalizeTeamInstructions(parsed.teamInstructions)
-    }
-    return parsed
-  } catch {
-    localStorage.removeItem(storageKey)
-    localStorage.removeItem(legacyStorageKey)
-    return null
-  }
-}
-
 function formatRate(numerator: number, denominator: number) {
   if (!denominator) return '0%'
   return `${Math.round((numerator / denominator) * 100)}%`
@@ -369,9 +305,9 @@ const abilityOrder: Array<{ key: keyof PlayerAbility; label: string }> = [
 ]
 
 function abilityTone(value: number) {
-  if (value >= 16) return 'text-[#8B5A2B]'
-  if (value >= 11) return 'text-[#173126]'
-  return 'text-[#466353]'
+  if (value >= 16) return 'text-gold'
+  if (value >= 11) return 'text-ink'
+  return 'text-dim'
 }
 
 function FormationMiniShape({ formationId }: { formationId: FormationId }) {
@@ -387,10 +323,10 @@ function FormationMiniShape({ formationId }: { formationId: FormationId }) {
               key={`${row.position}-${i}`}
               className={clsx(
                 'absolute h-1 w-1 rounded-full',
-                row.position === 'GK' && 'bg-[#FFC247]',
-                row.position === 'DF' && 'bg-[#59C7EE]',
-                row.position === 'MF' && 'bg-[#1F5F43]',
-                row.position === 'FW' && 'bg-[#FF6F59]',
+                row.position === 'GK' && 'bg-gold',
+                row.position === 'DF' && 'bg-ice',
+                row.position === 'MF' && 'bg-action',
+                row.position === 'FW' && 'bg-alarm',
               )}
               style={{ left: `${left}%`, top: `${row.y}%`, transform: 'translate(-50%, -50%)' }}
             />
@@ -411,10 +347,10 @@ function TacticSlider({
   onChange: (key: TacticKey, value: number) => void
 }) {
   return (
-    <div className="border-2 border-[#1F5F43] bg-[#ECFFD8]/88 p-3">
+    <div className="border border-line bg-field p-3">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-sm font-black text-[#173126]">{field.label}</span>
-        <span className="stat-number text-sm text-[#FFC247]">{value}/{field.max}</span>
+        <span className="text-sm font-bold text-ink">{field.label}</span>
+        <span className="stat-number text-sm text-gold">{value}/{field.max}</span>
       </div>
       <input
         type="range"
@@ -423,9 +359,9 @@ function TacticSlider({
         step={1}
         value={value}
         onChange={(event) => onChange(field.key, Number(event.target.value))}
-        className="w-full accent-[#FFC247]"
+        className="w-full accent-gold"
       />
-      <div className="mt-1 flex items-center justify-between text-[11px] font-bold text-[#466353]">
+      <div className="mt-1 flex items-center justify-between text-xs font-bold text-dim">
         <span>{field.left}</span>
         <span>{field.right}</span>
       </div>
@@ -516,8 +452,8 @@ function PlayerPanel({
   const navigate = useNavigate()
   const tone = positionTone[player.position]
   const instruction = getPlayerInstruction(teamInstructions, player.id)
-  const fitnessColor = player.fitness >= 80 ? 'bg-[#B9EF3F]' : player.fitness >= 50 ? 'bg-[#FFC247]' : 'bg-[#FF6F59]'
-  const formColor = player.match_form === 'HOT' ? 'text-[#8B5A2B]' : player.match_form === 'GOOD' ? 'text-[#B9EF3F]' : player.match_form === 'LOW' ? 'text-[#FF6F59]' : 'text-[#A99E83]'
+  const fitnessColor = player.fitness >= 80 ? 'bg-mint' : player.fitness >= 50 ? 'bg-gold' : 'bg-alarm'
+  const formColor = player.match_form === 'HOT' ? 'text-gold' : player.match_form === 'GOOD' ? 'text-mint' : player.match_form === 'LOW' ? 'text-alarm' : 'text-[#A99E83]'
 
   return (
     <div className="space-y-4">
@@ -543,11 +479,11 @@ function PlayerPanel({
             onClick={() => navigate(`/players/${player.id}`)}
             className="block text-left transition-opacity hover:opacity-85"
           >
-            <h3 className="truncate text-base font-black text-[#173126]">{player.name}</h3>
+            <h3 className="truncate text-base font-bold text-ink">{player.name}</h3>
           </button>
-          <p className="mt-1 text-sm font-black text-[#FFC247]">{player.age}岁 · {tone.label}</p>
+          <p className="mt-1 text-sm font-bold text-gold">{player.age}岁 · {tone.label}</p>
           {slot && (
-            <p className="mt-0.5 text-[11px] font-black text-[#B9EF3F]">
+            <p className="mt-0.5 text-xs font-bold text-mint">
               当前首发 · 位置 {slot.position}-{slot.id.split('-')[1] ? Number(slot.id.split('-')[1]) + 1 : 1}
             </p>
           )}
@@ -556,64 +492,64 @@ function PlayerPanel({
           <button
             type="button"
             onClick={onClear}
-            className="grid h-7 w-7 shrink-0 place-items-center border-2 border-[#1F5F43] bg-[#FFF8DC] text-[#466353] hover:text-[#173126]"
+            className="grid h-7 w-7 shrink-0 place-items-center border border-line bg-field text-dim hover:text-ink"
           >
             <Cancel className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
-      <div className="space-y-2 border-2 border-[#1F5F43] bg-[#FFF8DC] p-3">
+      <div className="space-y-2 border border-line bg-field p-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-[#466353]">体能</span>
-          <span className="text-xs font-black text-[#173126]">{player.fitness}%</span>
+          <span className="text-xs font-bold text-dim">体能</span>
+          <span className="text-xs font-bold text-ink">{player.fitness}%</span>
         </div>
-        <div className="h-2 border border-[#1F5F43] bg-[#ECFFD8]">
+        <div className="h-2 border border-line bg-field">
           <div className={clsx('h-full', fitnessColor)} style={{ width: `${player.fitness}%` }} />
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-black text-[#466353]">状态</span>
-          <span className={clsx('text-xs font-black', formColor)}>{formatForm(player.match_form)}</span>
+          <span className="text-xs font-bold text-dim">状态</span>
+          <span className={clsx('text-xs font-bold', formColor)}>{formatForm(player.match_form)}</span>
         </div>
       </div>
 
-      <div className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3">
-        <p className="mb-2 text-[10px] font-black text-[#466353]">赛季数据</p>
+      <div className="border border-line bg-field p-3">
+        <p className="mb-2 text-xs font-bold text-dim">赛季数据</p>
         <div className="grid grid-cols-3 gap-y-1.5 text-xs">
-          <span className="font-black text-[#466353]">出场 <span className="text-[#173126]">{player.matches_played}</span></span>
-          <span className="font-black text-[#466353]">进球 <span className="text-[#173126]">{player.goals}</span></span>
-          <span className="font-black text-[#466353]">助攻 <span className="text-[#173126]">{player.assists}</span></span>
-          <span className="font-black text-[#466353]">场均 <span className="text-[#FFC247]">{player.average_rating.toFixed(1)}</span></span>
-          <span className="font-black text-[#466353]">黄牌 <span className="text-[#C77A00]">{player.yellow_cards}</span></span>
-          <span className="font-black text-[#466353]">红牌 <span className="text-[#FF6F59]">{player.red_cards}</span></span>
+          <span className="font-bold text-dim">出场 <span className="text-ink">{player.matches_played}</span></span>
+          <span className="font-bold text-dim">进球 <span className="text-ink">{player.goals}</span></span>
+          <span className="font-bold text-dim">助攻 <span className="text-ink">{player.assists}</span></span>
+          <span className="font-bold text-dim">场均 <span className="text-gold">{player.average_rating.toFixed(1)}</span></span>
+          <span className="font-bold text-dim">黄牌 <span className="text-gold">{player.yellow_cards}</span></span>
+          <span className="font-bold text-dim">红牌 <span className="text-alarm">{player.red_cards}</span></span>
           {getPositionStats(player).map((stat) => (
-            <span key={stat.label} className="font-black text-[#466353]">{stat.label} <span className="text-[#173126]">{stat.value}</span></span>
+            <span key={stat.label} className="font-bold text-dim">{stat.label} <span className="text-ink">{stat.value}</span></span>
           ))}
         </div>
       </div>
 
-      <div className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3">
-        <p className="mb-2 text-[10px] font-black text-[#466353]">能力值</p>
+      <div className="border border-line bg-field p-3">
+        <p className="mb-2 text-xs font-bold text-dim">能力值</p>
         <div className="grid grid-cols-3 gap-1.5">
           {abilityOrder.map((ability) => {
             const value = player.abilities[ability.key]
             return (
-              <div key={ability.key} className="border border-[#1F5F43] bg-[#ECFFD8] py-1 text-center">
-                <p className="text-[9px] font-black text-[#466353]">{ability.label}</p>
-                <p className={clsx('font-["Press_Start_2P"] text-[11px] font-black', abilityTone(value))}>{value}</p>
+              <div key={ability.key} className="border border-line bg-field py-1 text-center">
+                <p className="text-xs font-bold text-dim">{ability.label}</p>
+                <p className={clsx('font-["Press_Start_2P"] text-xs font-bold', abilityTone(value))}>{value}</p>
               </div>
             )
           })}
         </div>
       </div>
 
-      <div className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3">
+      <div className="border border-line bg-field p-3">
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-[10px] font-black text-[#466353]">个人战术指令</p>
+          <p className="text-xs font-bold text-dim">个人战术指令</p>
           <button
             type="button"
             onClick={() => onInstructionChange(updatePlayerInstruction(teamInstructions, player.id, defaultPlayerInstruction(player.id)))}
-            className="text-[9px] font-black text-[#FFC247] hover:text-[#173126]"
+            className="text-xs font-bold text-gold hover:text-ink"
           >
             重置默认
           </button>
@@ -621,9 +557,9 @@ function PlayerPanel({
         <div className="space-y-3">
           {instructionFields.map((field) => (
             <div key={field.key} className="space-y-1">
-              <div className="flex items-center justify-between text-[10px] font-black">
-                <span className="text-[#173126]">{field.label}</span>
-                <span className='font-["Press_Start_2P"] text-[#FFC247]'>{instruction[field.key]}</span>
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-ink">{field.label}</span>
+                <span className='font-["Press_Start_2P"] text-gold'>{instruction[field.key]}</span>
               </div>
               <input
                 type="range"
@@ -636,9 +572,9 @@ function PlayerPanel({
                     updatePlayerInstruction(teamInstructions, player.id, { [field.key]: Number(event.target.value) }),
                   )
                 }
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-none border border-[#1F5F43] bg-[#ECFFD8] accent-[#FFC247]"
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-none border border-line bg-field accent-gold"
               />
-              <div className="flex justify-between text-[9px] font-black text-[#466353]">
+              <div className="flex justify-between text-xs font-bold text-dim">
                 <span>{field.left}</span>
                 <span>{field.right}</span>
               </div>
@@ -676,19 +612,19 @@ function FormationSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 border-2 border-[#1F5F43] bg-[#ECFFD8] px-3 py-2 text-left transition-colors hover:border-[#FFC247]/55"
+        className="flex w-full items-center gap-3 border border-line bg-field px-3 py-2 text-left transition-colors hover:border-gold/40"
       >
         <div className="h-10 w-8 shrink-0">
           <FormationMiniShape formationId={current.id} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-black text-[#173126]">{current.shape}</p>
+          <p className="text-sm font-bold text-ink">{current.shape}</p>
         </div>
-        <ChevronDown className={clsx('h-4 w-4 shrink-0 text-[#466353] transition-transform', open && 'rotate-180')} />
+        <ChevronDown className={clsx('h-4 w-4 shrink-0 text-dim transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 border-2 border-[#1F5F43] bg-[#ECFFD8] p-2 shadow-pixel">
+        <div className="ls-shape-menu">
           <div className="grid grid-cols-2 gap-2">
             {formations.map((formation) => (
               <button
@@ -699,16 +635,16 @@ function FormationSelect({
                   setOpen(false)
                 }}
                 className={clsx(
-                  'flex flex-col items-center gap-1 border-2 p-2 text-center transition-all',
+                  'flex flex-col items-center gap-1 border p-2 text-center transition-all',
                   value === formation.id
-                    ? 'border-[#FFC247] bg-[#FFF8DC]'
-                    : 'border-[#1F5F43] bg-[#FFF8DC] hover:border-[#FFC247]/55',
+                    ? 'border-gold bg-field'
+                    : 'border-line bg-field hover:border-gold/40',
                 )}
               >
                 <div className="h-8 w-full">
                   <FormationMiniShape formationId={formation.id} />
                 </div>
-                <p className="text-[11px] font-black text-[#173126]">{formation.shape}</p>
+                <p className="text-sm font-bold text-ink">{formation.shape} · {formation.name}</p>
               </button>
             ))}
           </div>
@@ -744,17 +680,17 @@ function PresetSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 border-2 border-[#1F5F43] bg-[#ECFFD8] px-3 py-2 text-left transition-colors hover:border-[#FFC247]/55"
+        className="flex w-full items-center gap-3 border border-line bg-field px-3 py-2 text-left transition-colors hover:border-gold/40"
       >
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-black text-[#173126]">{current?.name || '自定义'}</p>
-          <p className="text-[10px] font-bold text-[#466353]">{current?.desc || '手动调整'}</p>
+          <p className="text-xs font-bold text-ink">{current?.name || '自定义'}</p>
+          <p className="text-xs font-bold text-dim">{current?.desc || '手动调整'}</p>
         </div>
-        <ChevronDown className={clsx('h-4 w-4 shrink-0 text-[#466353] transition-transform', open && 'rotate-180')} />
+        <ChevronDown className={clsx('h-4 w-4 shrink-0 text-dim transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 border-2 border-[#1F5F43] bg-[#ECFFD8] p-2 shadow-pixel">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 border border-line bg-field p-2 shadow-pixel">
           <div className="space-y-1">
             {presets.map((preset) => (
               <button
@@ -765,15 +701,15 @@ function PresetSelect({
                   setOpen(false)
                 }}
                 className={clsx(
-                  'flex w-full items-center gap-2 border-2 p-2 text-left transition-all',
+                  'flex w-full items-center gap-2 border p-2 text-left transition-all',
                   value === preset.id
-                    ? 'border-[#FFC247] bg-[#FFF8DC]'
-                    : 'border-[#1F5F43] bg-[#FFF8DC] hover:border-[#FFC247]/55',
+                    ? 'border-gold bg-field'
+                    : 'border-line bg-field hover:border-gold/40',
                 )}
               >
                 <div className="min-w-0">
-                  <p className="text-[11px] font-black text-[#173126]">{preset.name}</p>
-                  <p className="text-[10px] font-bold text-[#466353]">{preset.desc}</p>
+                  <p className="text-xs font-bold text-ink">{preset.name}</p>
+                  <p className="text-xs font-bold text-dim">{preset.desc}</p>
                 </div>
               </button>
             ))}
@@ -796,7 +732,7 @@ function BenchPlayerRow({
   onDragStart: (event: React.DragEvent<HTMLButtonElement>) => void
 }) {
   const tone = positionTone[player.position]
-  const fitnessColor = player.fitness >= 80 ? 'bg-[#B9EF3F]' : player.fitness >= 50 ? 'bg-[#FFC247]' : 'bg-[#FF6F59]'
+  const fitnessColor = player.fitness >= 80 ? 'bg-mint' : player.fitness >= 50 ? 'bg-gold' : 'bg-alarm'
 
   return (
     <button
@@ -805,10 +741,10 @@ function BenchPlayerRow({
       onClick={onClick}
       onDragStart={onDragStart}
       className={clsx(
-        'flex w-full items-center gap-3 border-2 p-2 text-left transition-all',
+        'flex w-full items-center gap-3 border p-2 text-left transition-all',
         selected
-          ? 'border-[#FFC247] bg-[#FFF8DC]'
-          : 'border-[#1F5F43] bg-[#ECFFD8] hover:border-[#FFC247]/55',
+          ? 'border-gold bg-field'
+          : 'border-line bg-field hover:border-gold/40',
       )}
     >
       <div className={clsx('relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2', tone.ring)}>
@@ -819,13 +755,9 @@ function BenchPlayerRow({
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-black text-[#173126]">{player.name}</p>
-        {player.short_description ? (
-          <p className="truncate text-[10px] font-black text-[#8B5A2B]">{player.short_description}</p>
-        ) : (
-          <p className="text-[10px] font-bold text-[#466353]">{tone.label} · OVR {player.ovr}</p>
-        )}
-        <div className="mt-1.5 h-1 border border-[#1F5F43] bg-[#ECFFD8]">
+        <p className="truncate text-sm font-bold text-ink">{player.name}</p>
+        <p className="truncate text-xs text-dim">{tone.label} · 能力 {player.ovr}</p>
+        <div className="mt-1.5 h-1 border border-line bg-field">
           <div className={clsx('h-full', fitnessColor)} style={{ width: `${player.fitness}%` }} />
         </div>
       </div>
@@ -847,12 +779,12 @@ function TacticsDesignPanel({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-black text-[#173126]">战术控制台</h2>
+        <h2 className="font-bold text-ink">战术控制台</h2>
         {activePreset === 'custom' && (
           <button
             type="button"
             onClick={() => onPreset('balanced')}
-            className="text-[10px] font-black text-[#FFC247] hover:text-[#173126]"
+            className="text-xs font-bold text-gold hover:text-ink"
           >
             重置
           </button>
@@ -861,9 +793,9 @@ function TacticsDesignPanel({
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {(['进攻组织', '防守结构'] as const).map((group) => (
-          <div key={group} className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3 shadow-pixel">
+          <div key={group} className="border border-line bg-field p-3 shadow-pixel">
             <div className="mb-2">
-              <h3 className="text-xs font-black text-[#173126]">{group}</h3>
+              <h3 className="text-xs font-bold text-ink">{group}</h3>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {tacticFields.filter((field) => field.group === group).map((field) => (
@@ -889,15 +821,15 @@ function PhaseSelect<T extends string>({
   onChange: (value: T) => void
 }) {
   return (
-    <div className="border-2 border-[#1F5F43] bg-[#ECFFD8]/88 p-3">
-      <label className="mb-2 block text-sm font-black text-[#173126]">{label}</label>
+    <div className="border border-line bg-field p-3">
+      <label className="mb-2 block text-sm font-bold text-ink">{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="w-full border-2 border-[#1F5F43] bg-[#FFF8DC] px-2 py-1.5 text-xs font-black text-[#173126] focus:border-[#FFC247] focus:outline-none"
+        className="w-full border border-line bg-field px-2 py-1.5 text-xs font-bold text-ink focus:border-gold focus:outline-none"
       >
         {options.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-[#FFF8DC]">
+          <option key={opt.value} value={opt.value} className="bg-field">
             {opt.label}
           </option>
         ))}
@@ -918,10 +850,10 @@ function PhaseSlider({
   onChange: (value: number) => void
 }) {
   return (
-    <div className="border-2 border-[#1F5F43] bg-[#ECFFD8]/88 p-3">
+    <div className="border border-line bg-field p-3">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-sm font-black text-[#173126]">{label}</span>
-        <span className="stat-number text-sm text-[#FFC247]">{value}/{max}</span>
+        <span className="text-sm font-bold text-ink">{label}</span>
+        <span className="stat-number text-sm text-gold">{value}/{max}</span>
       </div>
       <input
         type="range"
@@ -930,7 +862,7 @@ function PhaseSlider({
         step={1}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-[#FFC247]"
+        className="w-full accent-gold"
       />
     </div>
   )
@@ -954,12 +886,12 @@ function PhaseTacticsPanel({
 
   return (
     <div className="space-y-4">
-      <h2 className="font-black text-[#173126]">阶段战术</h2>
+      <h2 className="font-bold text-ink">阶段战术</h2>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <div className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3 shadow-pixel">
+        <div className="border border-line bg-field p-3 shadow-pixel">
           <div className="mb-2">
-            <h3 className="text-xs font-black text-[#173126]">持球进攻</h3>
+            <h3 className="text-xs font-bold text-ink">持球进攻</h3>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <PhaseSelect
@@ -992,9 +924,9 @@ function PhaseTacticsPanel({
           </div>
         </div>
 
-        <div className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3 shadow-pixel">
+        <div className="border border-line bg-field p-3 shadow-pixel">
           <div className="mb-2">
-            <h3 className="text-xs font-black text-[#173126]">转换阶段</h3>
+            <h3 className="text-xs font-bold text-ink">转换阶段</h3>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <PhaseSelect
@@ -1021,9 +953,9 @@ function PhaseTacticsPanel({
           </div>
         </div>
 
-        <div className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3 shadow-pixel">
+        <div className="border border-line bg-field p-3 shadow-pixel">
           <div className="mb-2">
-            <h3 className="text-xs font-black text-[#173126]">无球防守</h3>
+            <h3 className="text-xs font-bold text-ink">无球防守</h3>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <PhaseSelect
@@ -1052,9 +984,9 @@ function PhaseTacticsPanel({
           </div>
         </div>
 
-        <div className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-3 shadow-pixel">
+        <div className="border border-line bg-field p-3 shadow-pixel">
           <div className="mb-2">
-            <h3 className="text-xs font-black text-[#173126]">门将出球</h3>
+            <h3 className="text-xs font-bold text-ink">门将出球</h3>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <PhaseSelect
@@ -1292,14 +1224,14 @@ function SituationalRulesPanel({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-black text-[#173126]">情境规则</h2>
+        <h2 className="font-bold text-ink">情境规则</h2>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold text-[#466353]">{rules.length}/10</span>
+          <span className="text-xs font-bold text-dim">{rules.length}/10</span>
           <button
             type="button"
             onClick={addRule}
             disabled={rules.length >= 10}
-            className="border-2 border-[#1F5F43] bg-[#FFF8DC] px-2 py-1 text-[10px] font-black text-[#FFC247] hover:border-[#FFC247] disabled:opacity-40"
+            className="border border-line bg-field px-2 py-1 text-xs font-bold text-gold hover:border-gold disabled:opacity-40"
           >
             + 新增规则
           </button>
@@ -1307,7 +1239,7 @@ function SituationalRulesPanel({
       </div>
 
       {rules.length === 0 && (
-        <div className="border-2 border-dashed border-[#1F5F43] p-4 text-center text-xs font-bold text-[#466353]">
+        <div className="border border-dashed border-line p-4 text-center text-xs font-bold text-dim">
           暂无情境规则。点击右上角添加，或在预设中恢复默认规则。
         </div>
       )}
@@ -1316,7 +1248,7 @@ function SituationalRulesPanel({
         const conflicts = findSituationalConflicts(rules)
         if (conflicts.length === 0) return null
         return (
-          <div className="border-2 border-[#FF6F59] bg-[#FF6F59] p-3 text-xs font-black text-[#FF6F59]">
+          <div className="border border-alarm bg-alarm/15 p-3 text-xs font-bold text-alarm">
             <p className="mb-1">检测到规则冲突：</p>
             <ul className="list-inside list-disc space-y-1">
               {conflicts.map((conflict, i) => (
@@ -1362,14 +1294,14 @@ function SituationalRulesPanel({
               }}
               onDragEnd={() => setDraggingIndex(null)}
               className={clsx(
-                'border-2 bg-[#FFF8DC] p-3 shadow-pixel transition-opacity',
-                draggingIndex === index ? 'border-[#FFC247] opacity-60' : 'border-[#1F5F43]',
+                'border bg-field p-3 shadow-pixel transition-opacity',
+                draggingIndex === index ? 'border-gold opacity-60' : 'border-line',
               )}
             >
               <div className="mb-3 flex items-center gap-2">
                 <span
                   title="拖拽排序"
-                  className="cursor-grab pr-1 text-[10px] font-black text-[#466353] active:cursor-grabbing"
+                  className="cursor-grab pr-1 text-xs font-bold text-dim active:cursor-grabbing"
                 >
                   ⠿
                 </span>
@@ -1377,14 +1309,14 @@ function SituationalRulesPanel({
                   type="text"
                   value={rule.name}
                   onChange={(event) => updateRule(index, { name: event.target.value })}
-                  className="min-w-0 flex-1 border-2 border-[#1F5F43] bg-[#ECFFD8] px-2 py-1 text-xs font-black text-[#173126] focus:border-[#FFC247] focus:outline-none"
+                  className="min-w-0 flex-1 border border-line bg-field px-2 py-1 text-xs font-bold text-ink focus:border-gold focus:outline-none"
                 />
-                <label className="flex items-center gap-1.5 text-[10px] font-black text-[#173126]">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-ink">
                   <input
                     type="checkbox"
                     checked={rule.enabled}
                     onChange={(event) => updateRule(index, { enabled: event.target.checked })}
-                    className="accent-[#FFC247]"
+                    className="accent-gold"
                   />
                   启用
                 </label>
@@ -1392,14 +1324,14 @@ function SituationalRulesPanel({
                   type="button"
                   title="删除规则"
                   onClick={() => updateRules(rules.filter((_, i) => i !== index))}
-                  className="grid h-6 w-6 place-items-center border-2 border-[#1F5F43] bg-[#ECFFD8] text-[#466353] hover:text-[#FF6F59]"
+                  className="grid h-6 w-6 place-items-center border border-line bg-field text-dim hover:text-alarm"
                 >
                   <Delete className="h-3.5 w-3.5" />
                 </button>
               </div>
 
               {ruleConflicts.length > 0 && (
-                <div className="mb-2 text-[10px] font-black text-[#FF6F59]">
+                <div className="mb-2 text-xs font-bold text-alarm">
                   与
                   {ruleConflicts.map((c, ci) => (
                     <span key={ci}>
@@ -1413,16 +1345,16 @@ function SituationalRulesPanel({
 
               {/* Sentence editor: conditions */}
               <div className="mb-3 flex flex-wrap items-center gap-2 text-xs leading-7">
-                <span className="font-black text-[#466353]">当</span>
+                <span className="font-bold text-dim">当</span>
                 {conditionKeys.length === 0 && (
-                  <span className="font-bold text-[#466353]">（无条件，始终触发）</span>
+                  <span className="font-bold text-dim">（无条件，始终触发）</span>
                 )}
                 {conditionKeys.map((key, ci) => {
                   const field = situationalConditionFields.find((f) => f.key === key)!
                   return (
                     <div key={key} className="inline-flex items-center gap-1">
-                      {ci > 0 && <span className="font-black text-[#FFC247]">并且</span>}
-                      <span className="font-black text-[#173126]">{field.label}</span>
+                      {ci > 0 && <span className="font-bold text-gold">并且</span>}
+                      <span className="font-bold text-ink">{field.label}</span>
                       <input
                         type="number"
                         min={field.min}
@@ -1432,13 +1364,13 @@ function SituationalRulesPanel({
                           const num = Math.min(field.max, Math.max(field.min, Number(event.target.value)))
                           updateCondition(index, { [key]: num } as Partial<SituationalRuleCondition>)
                         }}
-                        className="w-14 border-2 border-[#1F5F43] bg-[#ECFFD8] px-1 py-0.5 text-center font-['Press_Start_2P'] text-[10px] font-black text-[#FFC247] focus:border-[#FFC247] focus:outline-none"
+                        className="w-14 border border-line bg-field px-1 py-0.5 text-center font-['Press_Start_2P'] text-xs font-bold text-gold focus:border-gold focus:outline-none"
                       />
                       <button
                         type="button"
                         title="移除条件"
                         onClick={() => removeConditionField(index, key)}
-                        className="grid h-5 w-5 place-items-center text-[#466353] hover:text-[#FF6F59]"
+                        className="grid h-5 w-5 place-items-center text-dim hover:text-alarm"
                       >
                         <Delete className="h-3 w-3" />
                       </button>
@@ -1453,7 +1385,7 @@ function SituationalRulesPanel({
                       event.target.value = ''
                     }
                   }}
-                  className="border-2 border-[#1F5F43] bg-[#ECFFD8] px-2 py-0.5 text-[10px] font-black text-[#FFC247]"
+                  className="border border-line bg-field px-2 py-0.5 text-xs font-bold text-gold"
                 >
                   <option value="">+ 并且…</option>
                   {situationalConditionFields
@@ -1468,17 +1400,17 @@ function SituationalRulesPanel({
 
               {/* Sentence editor: overrides */}
               <div className="flex flex-wrap items-center gap-2 text-xs leading-7">
-                <span className="font-black text-[#466353]">时，将</span>
+                <span className="font-bold text-dim">时，将</span>
                 {overrideKeys.length === 0 && (
-                  <span className="font-bold text-[#466353]">（无覆盖）</span>
+                  <span className="font-bold text-dim">（无覆盖）</span>
                 )}
                 {overrideKeys.map((key) => {
                   const field = situationalOverrideFields.find((f) => f.key === key)!
                   const value = rule.override[key] as number | string
                   return (
                     <div key={key} className="inline-flex items-center gap-1.5">
-                      <span className="font-black text-[#173126]">{field.label}</span>
-                      <span className="font-black text-[#466353]">调整为</span>
+                      <span className="font-bold text-ink">{field.label}</span>
+                      <span className="font-bold text-dim">调整为</span>
                       {field.type === 'slider' ? (
                         <>
                           <input
@@ -1490,9 +1422,9 @@ function SituationalRulesPanel({
                             onChange={(event) =>
                               updateOverride(index, { [key]: Number(event.target.value) } as SituationalRuleOverride)
                             }
-                            className="w-20 accent-[#FFC247]"
+                            className="w-20 accent-gold"
                           />
-                          <span className='font-["Press_Start_2P"] w-3 text-center text-[10px] font-black text-[#FFC247]'>
+                          <span className='font-["Press_Start_2P"] w-3 text-center text-xs font-bold text-gold'>
                             {value}
                           </span>
                         </>
@@ -1502,7 +1434,7 @@ function SituationalRulesPanel({
                           onChange={(event) =>
                             updateOverride(index, { [key]: event.target.value } as SituationalRuleOverride)
                           }
-                          className="border-2 border-[#1F5F43] bg-[#ECFFD8] px-1 py-0.5 text-[10px] font-black text-[#173126]"
+                          className="border border-line bg-field px-1 py-0.5 text-xs font-bold text-ink"
                         >
                           {field.options!.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1515,7 +1447,7 @@ function SituationalRulesPanel({
                         type="button"
                         title="移除覆盖"
                         onClick={() => removeOverride(index, key)}
-                        className="grid h-5 w-5 place-items-center text-[#466353] hover:text-[#FF6F59]"
+                        className="grid h-5 w-5 place-items-center text-dim hover:text-alarm"
                       >
                         <Delete className="h-3 w-3" />
                       </button>
@@ -1530,7 +1462,7 @@ function SituationalRulesPanel({
                       event.target.value = ''
                     }
                   }}
-                  className="border-2 border-[#1F5F43] bg-[#ECFFD8] px-2 py-0.5 text-[10px] font-black text-[#FFC247]"
+                  className="border border-line bg-field px-2 py-0.5 text-xs font-bold text-gold"
                 >
                   <option value="">+ 将…调整为…</option>
                   {situationalOverrideFields
@@ -1562,12 +1494,12 @@ function BenchPanel({
   onDragStart: (event: React.DragEvent<HTMLButtonElement>, player: TacticalPlayer, index: number) => void
 }) {
   return (
-    <div className="flex h-full min-h-0 flex-col border-2 border-[#1F5F43] bg-[#ECFFD8] p-3 shadow-pixel">
+    <div className="ls-panel ls-bench">
       <div className="mb-3 flex items-center gap-2">
-        <h2 className="font-black text-[#173126]">替补席</h2>
-        <span className="ml-auto text-[10px] font-bold text-[#466353]">{bench.length}人</span>
+        <h2 className="font-bold text-ink">非首发球员</h2>
+        <span className="ml-auto text-xs font-bold text-dim">{bench.length}人</span>
       </div>
-      <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+      <div className="ls-bench-list">
         {bench.length ? bench.map((player, index) => (
           <BenchPlayerRow
             key={player.id}
@@ -1577,7 +1509,7 @@ function BenchPanel({
             onDragStart={(event) => onDragStart(event, player, index)}
           />
         )) : (
-          <div className="flex h-24 items-center justify-center border-2 border-dashed border-[#1F5F43] text-xs font-bold text-[#466353]">
+          <div className="flex h-24 items-center justify-center border border-dashed border-line text-xs font-bold text-dim">
             暂无可用替补
           </div>
         )}
@@ -1600,9 +1532,9 @@ function PlayerDetailPanel({
   onInstructionChange: (next: TeamInstructions) => void
 }) {
   return (
-    <div className="flex h-full min-h-0 flex-col border-2 border-[#1F5F43] bg-[#ECFFD8] p-3 shadow-pixel">
-      <h2 className="mb-3 font-black text-[#173126]">球员详情</h2>
-      <div className="flex-1 overflow-y-auto pr-1">
+    <div className="ls-panel ls-player-instructions">
+      <h2 className="mb-3 font-bold text-ink">球员详情</h2>
+      <div className="ls-instruction-body">
         {player ? (
           <PlayerPanel
             player={player}
@@ -1612,8 +1544,8 @@ function PlayerDetailPanel({
             onInstructionChange={onInstructionChange}
           />
         ) : (
-          <div className="flex h-48 flex-col items-center justify-center gap-3 border-2 border-dashed border-[#1F5F43] p-4 text-center">
-            <p className="text-sm font-bold text-[#466353]">点击球场或替补球员查看详情</p>
+          <div className="flex h-48 flex-col items-center justify-center gap-3 border border-dashed border-line p-4 text-center">
+            <p className="text-sm font-bold text-dim">点击球场或替补球员查看详情</p>
           </div>
         )}
       </div>
@@ -1621,20 +1553,11 @@ function PlayerDetailPanel({
   )
 }
 
-function SaveButton({ saved, onSave }: { saved: boolean; onSave: () => void | Promise<void> }) {
-  return (
-    <button
-      onClick={onSave}
-      className={clsx(
-        'inline-flex items-center gap-1.5 border-2 px-3 py-2 text-xs font-black shadow-pixel-sm transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:brightness-110',
-        saved
-          ? 'border-[#1F5F43] bg-[#B9EF3F] text-[#1F5F43]'
-          : 'border-[#8B5A2B] bg-[#FFC247] text-[#ECFFD8]',
-      )}
-    >
-      {saved ? '已保存' : '保存方案'}
-    </button>
-  )
+function SaveButton({ saved, saving, onSave }: { saved: boolean, saving: boolean, onSave: () => Promise<void> }) {
+  return <button type="button" disabled={saving} aria-live="polite" onClick={onSave}
+    className={saved ? 'btn-secondary' : 'btn-primary'}>
+    {saving ? '保存中…' : saved ? '已保存' : '保存方案'}
+  </button>
 }
 
 const setPieceConfig: Record<
@@ -1670,10 +1593,10 @@ function SetPiecePanel({
         const ordered = [...value[kind]]
         while (ordered.length < 3) ordered.push('')
         return (
-          <div key={kind} className="border-2 border-[#1F5F43] bg-[#FFF8DC] p-4 shadow-pixel">
+          <div key={kind} className="border border-line bg-field p-4 shadow-pixel">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-black text-[#173126]">{cfg.label}主罚手</h2>
-              <span className="text-[10px] font-black text-[#466353]">按优先级排序，最多 3 人</span>
+              <h2 className="font-bold text-ink">{cfg.label}主罚手</h2>
+              <span className="text-xs font-bold text-dim">按优先级排序，最多 3 人</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               {[0, 1, 2].map((index) => {
@@ -1681,13 +1604,13 @@ function SetPiecePanel({
                 const selected = outfield.find((p) => p.id === selectedId)
                 return (
                   <div key={index} className="space-y-1">
-                    <label className="text-[10px] font-black text-[#466353]">
+                    <label className="text-xs font-bold text-dim">
                       {index === 0 ? '第一主罚手' : index === 1 ? '第二主罚手' : '第三主罚手'}
                     </label>
                     <select
                       value={selectedId || ''}
                       onChange={(e) => handleSelect(kind, index, e.target.value)}
-                      className="w-full border-2 border-[#1F5F43] bg-[#ECFFD8] px-2 py-2 text-xs font-black text-[#173126] focus:border-[#FFC247] focus:outline-none"
+                      className="w-full border border-line bg-field px-2 py-2 text-xs font-bold text-ink focus:border-gold focus:outline-none"
                     >
                       <option value="">未指定</option>
                       {outfield.map((player) => {
@@ -1700,7 +1623,7 @@ function SetPiecePanel({
                       })}
                     </select>
                     {selected && (
-                      <div className="flex gap-2 text-[9px] font-black text-[#466353]">
+                      <div className="flex gap-2 text-xs font-bold text-dim">
                         <span>点球 {selected.abilities.pk}</span>
                         <span>任意球 {selected.abilities.fk}</span>
                         <span>传中 {selected.abilities.cro}</span>
@@ -1730,116 +1653,62 @@ export default function Tactics() {
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null)
   const [panelPlayerId, setPanelPlayerId] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
-  const [hasLoadedStorage, setHasLoadedStorage] = useState(false)
+  const [benchOrder, setBenchOrder] = useState<string[]>([])
+  const [saving,setSaving] = useState(false)
+  const [loadError,setLoadError] = useState('')
+  const [attempt,setAttempt] = useState(0)
+  const previous = useRef<{set_piece_instructions: Record<string,unknown>,substitution_rules: Record<string,unknown>}>({
+    set_piece_instructions: {}, substitution_rules: {}
+  })
   const [dragOverSlot, setDragOverSlot] = useState<number | null>(null)
   const [activeTab, setActiveTab] = useState<TabId>('personnel')
   const [saveError, setSaveError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    async function fetchPlayers() {
+    setLoading(true)
+    setLoadError('')
+    async function load() {
       try {
-        const teamRes = await api.get<{ id: string }>('/teams/my-team')
-        if (!teamRes.success || !teamRes.data?.id) {
-          // No team context: fallback to localStorage defaults
-          setHasLoadedStorage(true)
-          return
-        }
-        setTeamId(teamRes.data.id)
-        const playersRes = await api.get<{ items: PlayerListItem[] }>(`/teams/${teamRes.data.id}/players?page_size=100`)
-        if (!cancelled && playersRes.success) {
-          setPlayers((playersRes.data?.items || []).filter((player) => player.status === 'ACTIVE'))
-        }
-      } catch {
-        // Keep the tactics editor usable when the local API is unavailable.
-        setHasLoadedStorage(true)
+        const team = await api.get<{ id: string }>('/teams/my-team')
+        if (!team.success || !team.data?.id) throw new Error('没有可编辑战术的球队')
+        const id = team.data.id
+        const [members,response] = await Promise.all([
+          api.get<{ items: PlayerListItem[] }>(`/teams/${id}/players?page_size=100`),
+          api.getTeamTactics(id)
+        ])
+        if (cancelled) return
+        if (!members.success || !response.success || !response.data) throw new Error('未能获取阵容和战术')
+        const players = members.data.items.filter(player=>player.status === 'ACTIVE')
+        const data = response.data
+        const formation = formations.find(f=>f.id === data.formation_id)
+        if (!formation) throw new Error('这套阵型暂时无法读取')
+        setPlayers(players)
+        setTeamId(id)
+        setFormationId(formation.id)
+        const loaded = normalizeTeamInstructions(data.team_instructions)
+        setTeamInstructions(loaded)
+        const matched = presets.find(preset=>tacticFields.every(field=>
+          preset.teamInstructions.legacy_team_sliders[field.key] === loaded.legacy_team_sliders[field.key]))
+        setActivePreset(matched ? matched.id : 'custom')
+        setStarterIds(data.lineup_player_ids.length ? getSlots(formation.id).map((_,i) =>
+          players.some(p=>p.id === data.lineup_player_ids[i]) ? data.lineup_player_ids[i] : null
+        ) : pickInitialLineup(players, formation.id))
+        setBenchOrder(data.bench_player_ids || [])
+        const takers = data.set_piece_takers || defaultSetPieceTakers()
+        setSetPieceTakers({penalty:(takers.penalty || []).slice(0,3),
+          free_kick:(takers.free_kick || []).slice(0,3),corner:(takers.corner || []).slice(0,3)})
+        previous.current = { set_piece_instructions: data.set_piece_instructions || {},
+          substitution_rules: data.substitution_rules || {} }
+      } catch (error) {
+        if (!cancelled) setLoadError(error instanceof Error ? error.message : '战术读取失败')
       } finally {
         if (!cancelled) setLoading(false)
       }
     }
-    fetchPlayers()
+    void load()
     return () => { cancelled = true }
-  }, [])
-
-  // Load saved tactics from API, fallback to localStorage
-  useEffect(() => {
-    if (!teamId || !players.length) return
-    const currentTeamId = teamId
-    let cancelled = false
-
-    async function fetchTactics() {
-      try {
-        const res = await api.getTeamTactics(currentTeamId)
-        if (cancelled) return
-        if (res.success && res.data) {
-          const data = res.data
-          if (formations.some((formation) => formation.id === data.formation_id)) {
-            setFormationId(data.formation_id as FormationId)
-          }
-          if (data.team_instructions) {
-            const loaded = normalizeTeamInstructions(data.team_instructions)
-            setTeamInstructions(loaded)
-            const loadedLegacy = loaded.legacy_team_sliders
-            const matchedPreset = presets.find((preset) =>
-              tacticFields.every((field) => preset.teamInstructions.legacy_team_sliders[field.key] === loadedLegacy[field.key])
-            )
-            setActivePreset(matchedPreset ? matchedPreset.id : 'custom')
-          }
-          if (data.lineup_player_ids && data.lineup_player_ids.length > 0) {
-            const validIds = data.lineup_player_ids
-              .filter((id): id is string => Boolean(id) && players.some((player) => player.id === id))
-              .slice(0, 8)
-            setStarterIds([...validIds, ...Array(Math.max(0, 8 - validIds.length)).fill(null)])
-          }
-          const loadedTakers = data.set_piece_takers || defaultSetPieceTakers()
-          setSetPieceTakers({
-            penalty: (loadedTakers.penalty || []).slice(0, 3),
-            free_kick: (loadedTakers.free_kick || []).slice(0, 3),
-            corner: (loadedTakers.corner || []).slice(0, 3),
-          })
-          return
-        }
-      } catch {
-        // Fallback to localStorage on API error
-      }
-
-      // Fallback: localStorage
-      const parsed = readStoredSetup()
-      if (!parsed) return
-      if (parsed.formationId && formations.some((formation) => formation.id === parsed.formationId)) {
-        setFormationId(parsed.formationId)
-      }
-      if (parsed.teamInstructions) {
-        const loaded = normalizeTeamInstructions(parsed.teamInstructions)
-        setTeamInstructions(loaded)
-        const loadedLegacy = loaded.legacy_team_sliders
-        const matchedPreset = presets.find((preset) =>
-          tacticFields.every((field) => preset.teamInstructions.legacy_team_sliders[field.key] === loadedLegacy[field.key])
-        )
-        setActivePreset(matchedPreset ? matchedPreset.id : 'custom')
-      } else if (parsed.preset) {
-        setActivePreset(parsed.preset)
-      }
-      if (parsed.starterIds) setStarterIds(parsed.starterIds.slice(0, 8))
-    }
-
-    fetchTactics()
-    setHasLoadedStorage(true)
-    return () => { cancelled = true }
-  }, [teamId, players])
-
-  useEffect(() => {
-    if (!hasLoadedStorage || !players.length) return
-    setStarterIds((current) => {
-      const slots = getSlots(formationId)
-      const valid = current.filter((id): id is string => Boolean(id) && players.some((player) => player.id === id))
-      if (valid.length) {
-        const unique = Array.from(new Set(valid)).slice(0, slots.length)
-        return [...unique, ...Array(Math.max(0, slots.length - unique.length)).fill(null)]
-      }
-      return pickInitialLineup(players, formationId)
-    })
-  }, [formationId, hasLoadedStorage, players])
+  }, [attempt])
 
   const playerById = useMemo(() => new Map(players.map((player) => [player.id, player])), [players])
   const slots = useMemo(() => getSlots(formationId), [formationId])
@@ -1848,7 +1717,18 @@ export default function Tactics() {
     player: starterIds[index] ? playerById.get(starterIds[index] || '') : undefined,
   })), [playerById, slots, starterIds])
   const starterIdSet = useMemo(() => new Set(starterIds.filter(Boolean)), [starterIds])
-  const bench = useMemo(() => players.filter((player) => !starterIdSet.has(player.id)).sort(sortPlayersForLineup), [players, starterIdSet])
+  const bench = useMemo(() => {
+    const priority = (id:string) => benchOrder.includes(id) ? benchOrder.indexOf(id) : Infinity
+    return players.filter(p => !starterIdSet.has(p.id))
+      .sort((a,b) => priority(a.id)-priority(b.id) || sortPlayersForLineup(a,b))
+  }, [players, starterIdSet, benchOrder])
+  const shiftReserve = (i:number, by:number) => {
+    const ids = bench.map(p=>p.id)
+    const [id] = ids.splice(i,1)
+    ids.splice(i+by,0,id)
+    setBenchOrder(ids)
+    setSaved(false)
+  }
   const selectedPlayer = useMemo(() => players.find((player) => player.id === panelPlayerId), [players, panelPlayerId])
   const selectedSlot = useMemo(() => lineup.find((slot) => slot.player?.id === panelPlayerId), [lineup, panelPlayerId])
 
@@ -1856,6 +1736,11 @@ export default function Tactics() {
     if (from.source === to.source && from.index === to.index) {
       setSelectedPlayerId(null)
       return
+    }
+    if (from.source === 'bench' && to.source === 'starter' && bench[from.index] && starterIds[to.index]) {
+      const ids = bench.map(p=>p.id)
+      ids[from.index] = starterIds[to.index]!
+      setBenchOrder(ids)
     }
     setStarterIds((current) => {
       const next = [...current]
@@ -1902,7 +1787,12 @@ export default function Tactics() {
   }
 
   const onBenchPlayerClick = (player: TacticalPlayer, _index: number) => {
-    setSelectedPlayerId(player.id)
+    const out = lineup.findIndex(slot=>slot.player?.id===selectedPlayerId)
+    if (out !== -1) {
+      movePlayer({source:'bench',index:_index},{source:'starter',index:out})
+    } else {
+      setSelectedPlayerId(player.id===selectedPlayerId ? null : player.id)
+    }
     setPanelPlayerId(player.id)
   }
 
@@ -1916,12 +1806,22 @@ export default function Tactics() {
     const preset = presets.find((item) => item.id === presetId)
     if (!preset) return
     setActivePreset(preset.id)
-    setTeamInstructions(preset.teamInstructions)
+    setTeamInstructions(current=>({...preset.teamInstructions, situational_rules: current.situational_rules,
+      player_instructions: current.player_instructions}))
     setSaved(false)
   }
 
   const onFormation = (nextFormationId: FormationId) => {
     setFormationId(nextFormationId)
+    // Preserve starters when switching shape, fitting their natural lines first.
+    setStarterIds(current=>{
+      const pool = current.map(id=>players.find(p=>p.id===id)).filter((p):p is TacticalPlayer=>!!p)
+      const preferred = getSlots(nextFormationId).map(slot=>{
+        const index = pool.findIndex(p=>p.position===slot.position)
+        return index<0 ? null : pool.splice(index,1)[0].id
+      })
+      return preferred.map(id=>id || pool.shift()?.id || null)
+    })
     setSelectedPlayerId(null)
     if (!panelPlayerId || !players.some((p) => p.id === panelPlayerId)) {
       setPanelPlayerId(null)
@@ -1942,19 +1842,13 @@ export default function Tactics() {
   const handleSave = async () => {
     setSaveError(null)
 
-    // Always keep a local draft backup
-    localStorage.setItem(storageKey, JSON.stringify({ formationId, teamInstructions, preset: activePreset, starterIds }))
-
-    if (!teamId) {
-      // Offline / not logged in: only localStorage
-      setSaved(true)
-      window.setTimeout(() => setSaved(false), 1800)
-      return
-    }
+    if (saving) return
+    if (!teamId) { setSaveError('无法取得球队，请重新打开战术板'); return }
 
     const validStarterIds = starterIds
       .filter((id): id is string => Boolean(id))
       .slice(0, 8)
+    if (new Set(validStarterIds).size !== 8) { setSaveError('请先补齐八名不同的首发球员'); return }
     const validBenchIds = bench
       .map((player) => player.id)
       .filter((id) => !validStarterIds.includes(id))
@@ -1970,10 +1864,10 @@ export default function Tactics() {
         free_kick: setPieceTakers.free_kick.slice(0, 3),
         corner: setPieceTakers.corner.slice(0, 3),
       },
-      set_piece_instructions: {},
-      substitution_rules: {},
+      ...previous.current,
     }
 
+    setSaving(true)
     try {
       const res = await api.saveTeamTactics(teamId, payload)
       if (res.success) {
@@ -1984,7 +1878,7 @@ export default function Tactics() {
       }
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : '保存失败')
-    }
+    } finally { setSaving(false) }
   }
 
   const autoPick = () => {
@@ -1999,12 +1893,15 @@ export default function Tactics() {
     setSelectedPlayerId(null)
   }
 
+  if (loadError) return <div role="alert" className="ls-panel ls-state">{loadError}<button className="ls-button" onClick={()=>setAttempt(a=>a+1)}>重试</button></div>
+
   if (loading) {
-    return <div className="max-w-[1440px] p-8 text-center text-[#466353]">加载战术室...</div>
+    return <div className="max-w-[1440px] p-8 text-center text-dim">加载战术室...</div>
   }
 
   return (
-    <div className="tactics-page mx-auto max-w-[1600px] space-y-4 text-[#173126]">
+    <div className="tactics-page mx-auto max-w-[1600px] space-y-4 text-ink" aria-busy={saving}>
+      <h1 className="sr-only">战术板</h1>
       <SegmentedTabs
         tabs={TABS.map((tab) => ({ value: tab.id, label: tab.label }))}
         value={activeTab}
@@ -2014,30 +1911,30 @@ export default function Tactics() {
       {/* Tab 1: Personnel */}
       {activeTab === 'personnel' && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-36">
+          <div className="ls-coaching-bar">
+            <div>
+              <div className="ls-select-shape">
                 <FormationSelect value={formationId} onChange={onFormation} />
               </div>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={autoPick}
-                className="border border-[#8B5A2B] px-3 py-2 text-[11px] font-black text-[#FFC247] hover:bg-[#FFF8DC]"
+                className="btn-secondary"
               >
                 自动排阵
               </button>
-              <SaveButton saved={saved} onSave={handleSave} />
+              <SaveButton saving={saving} saved={saved} onSave={handleSave} />
             </div>
           </div>
 
           {saveError && (
-            <div className="border-2 border-[#FF6F59] bg-[#FF6F59] px-3 py-2 text-xs font-black text-[#FF6F59]">
+            <div role="alert" className="border border-alarm bg-alarm/15 px-3 py-2 text-sm font-semibold text-alarm">
               保存失败：{saveError}
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[260px_1fr_340px]">
+          <div className="ls-tactics">
             <BenchPanel
               bench={bench}
               selectedPlayerId={selectedPlayerId}
@@ -2045,15 +1942,17 @@ export default function Tactics() {
               onDragStart={onBenchDragStart}
             />
 
-            <div className="flex flex-col items-center">
-              <div className="relative aspect-[1037/1517] h-[min(78vh,740px)] w-full max-w-[560px] overflow-hidden border-4 border-[#1F5F43] bg-[#ECFFD8] shadow-pixel-lg">
-                <img
-                  src="/tactics/hand-drawn-board-portrait-pixel-v2.png"
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover opacity-95"
-                />
-                <div className="absolute inset-0 bg-[#B9EF3F]/10 mix-blend-multiply" />
-
+            <div className="ls-board">
+              <div className="ls-field">
+                <svg viewBox="0 0 420 580" aria-hidden="true" preserveAspectRatio="none">
+                  <g stroke="currentColor" strokeWidth="2" fill="none">
+                    <rect x="14" y="14" width="392" height="552"/>
+                    <path d="M14 290h392M97 14v86h226V14M153 14v32h114V14M97 566v-86h226v86M153 566v-32h114v32"/>
+                    <circle cx="210" cy="290" r="57"/>
+                    <path d="M167 100q43 40 86 0M167 480q43-40 86 0M14 30q16 0 16-16M390 14q0 16 16 16M14 550q16 0 16 16M390 566q0-16 16-16"/>
+                    <g fill="currentColor"><circle cx="210" cy="290" r="2"/><circle cx="210" cy="77" r="2"/><circle cx="210" cy="503" r="2"/></g>
+                  </g>
+                </svg>
                 {lineup.map((slot, index) => {
                   const player = slot.player
                   const markerPosition = player?.position || slot.position
@@ -2084,59 +1983,26 @@ export default function Tactics() {
                         const payload = JSON.parse(event.dataTransfer.getData('application/json')) as { source: SelectionSource; index: number }
                         movePlayer(payload, { source: 'starter', index })
                       }}
-                      className="group absolute -translate-x-1/2 -translate-y-1/2 text-left"
-                      style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
+                      type="button" className="ls-slot"
+                      aria-label={positionTone[slot.position].label+' '+(player?.name || '空位')}
+                      aria-pressed={!!player && isSelected}
+                      data-target={isDragTarget}
+                      style={{left:slot.x+'%',top:((slot.y-24)*1.16+13)+'%'}}
                     >
-                      <div
-                        className={clsx(
-                          'relative h-[74px] w-[74px] transition-transform',
-                          isSelected && 'drop-shadow-[0_0_8px_rgba(255,244,184,0.9)]',
-                          isDragTarget && !isEmpty && 'scale-110',
-                          isEmpty && 'opacity-55 grayscale',
-                          !isEmpty && 'group-hover:-translate-y-0.5',
-                        )}
-                      >
-                        <img
-                          src={tone.marker}
-                          alt=""
-                          className="pointer-events-none absolute inset-0 h-full w-full object-contain [image-rendering:pixelated]"
-                        />
-                        <div
-                          className="absolute left-1/2 top-1/2 h-[48px] w-[48px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full"
-                          style={{ backgroundColor: tone.fill }}
-                        >
-                          {player?.avatar_url ? (
-                            <img
-                              src={`/${player.avatar_url}`}
-                              alt={player?.name || ''}
-                              className="h-full w-full object-cover object-top [image-rendering:pixelated]"
-                            />
-                          ) : (
-                            <img
-                              src={tone.token}
-                              alt=""
-                              className="absolute inset-0 h-full w-full object-contain [image-rendering:pixelated]"
-                            />
-                          )}
-                        </div>
-                        <span className="absolute -right-1 -top-2 rounded-full border-2 border-[#1F5F43] bg-[#FFF8DC] px-1.5 text-[10px] font-black text-[#173126] font-['Press_Start_2P']">
-                          {index + 1}
-                        </span>
+                      <div className="ls-piece">
+                        <img draggable={false} src={player?.avatar_url ? '/'+player.avatar_url : tone.token} alt=""/>
+                        {player && <b>{player.squad_number || markerPosition}</b>}
                       </div>
-                      <div className="absolute left-1/2 top-[74px] w-24 -translate-x-1/2 text-center">
-                        <p className={clsx(
-                          'truncate rounded-sm border border-[#1F5F43] px-1 text-[10px] font-black shadow-[2px_2px_0_rgba(31,95,67,0.34)]',
-                          isSelected ? 'bg-[#FFFFFF] text-[#173126]' : 'bg-[#FFF8DC] text-[#173126]',
-                        )}>
-                          {player?.name || '空位'}
-                        </p>
-                      </div>
-                      {isDragTarget && isEmpty && (
-                        <div className="absolute left-1/2 top-1/2 h-[74px] w-[74px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-[#FFC247] bg-[#FFC247]/10" />
-                      )}
+                      <span title={player?.name}>{isEmpty ? '空位' : player?.name.split(' ')[0]}</span>
                     </button>
                   )
                 })}
+              </div>
+              <div className="ls-field-help" role="status">
+                {selectedPlayerId ?
+                  <><span>已选 {playerById.get(selectedPlayerId)?.name}，再选一人交换</span>
+                  <button onClick={()=>setSelectedPlayerId(null)}>取消</button></> :
+                  '选择球员查看详情，点选第二人或拖动换位'}
               </div>
             </div>
 
@@ -2158,20 +2024,20 @@ export default function Tactics() {
       {/* Tab 2: Tactics */}
       {activeTab === 'tactics' && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-36">
+          <div className="ls-coaching-bar">
+            <div>
+              <div className="ls-select-shape">
                 <FormationSelect value={formationId} onChange={onFormation} />
               </div>
               <div className="w-44">
                 <PresetSelect value={activePreset} onChange={onPreset} />
               </div>
             </div>
-            <SaveButton saved={saved} onSave={handleSave} />
+            <SaveButton saving={saving} saved={saved} onSave={handleSave} />
           </div>
 
           {saveError && (
-            <div className="border-2 border-[#FF6F59] bg-[#FF6F59] px-3 py-2 text-xs font-black text-[#FF6F59]">
+            <div role="alert" className="border border-alarm bg-alarm/15 px-3 py-2 text-sm font-semibold text-alarm">
               保存失败：{saveError}
             </div>
           )}
@@ -2207,11 +2073,11 @@ export default function Tactics() {
       {activeTab === 'setpiece' && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-black text-[#173126]">定位球主罚手</h2>
-            <SaveButton saved={saved} onSave={handleSave} />
+            <h2 className="font-bold text-ink">定位球主罚手</h2>
+            <SaveButton saving={saving} saved={saved} onSave={handleSave} />
           </div>
           {saveError && (
-            <div className="border-2 border-[#FF6F59] bg-[#FF6F59] px-3 py-2 text-xs font-black text-[#FF6F59]">
+            <div role="alert" className="border border-alarm bg-alarm/15 px-3 py-2 text-sm font-semibold text-alarm">
               保存失败：{saveError}
             </div>
           )}
@@ -2226,15 +2092,19 @@ export default function Tactics() {
         </>
       )}
 
-      {/* Tab 4: Substitution */}
-      {activeTab === 'substitution' && (
-        <div className="flex min-h-[50vh] items-center justify-center">
-          <div className="flex flex-col items-center gap-4 border-2 border-[#1F5F43] bg-[#ECFFD8] p-8 text-center shadow-pixel">
-            <h2 className="text-lg font-black text-[#173126]">换人策略</h2>
-            <p className="text-sm font-bold text-[#466353]">暂未开发，敬请期待</p>
-          </div>
-        </div>
-      )}
+      {activeTab === 'substitution' && <section className="ls-panel ls-reserves">
+        <div className="ls-panel-title"><h2>替补名单</h2><SaveButton saved={saved} saving={saving} onSave={handleSave}/></div>
+        <p>前五人进入替补席。其余球员留在队中，可在人员调整中改为首发。</p>
+        {saveError && <p role="alert" className="text-alarm">{saveError}</p>}
+        {bench.map((p,i)=><div className="reserve-player" key={p.id} data-named={i<5}>
+          <span>{i<5 ? i+1 : '候补'}</span>
+          {p.avatar_url && <img src={'/'+p.avatar_url} width={40} height={40} alt=""/>}
+          <div><strong>{p.name}</strong><p>{positionTone[p.position].label} · 能力 {p.ovr} · 体能 {p.fitness}</p></div>
+          <button disabled={i===0 || saving} aria-label={'上移'+p.name} onClick={()=>shiftReserve(i,-1)}>↑</button>
+          <button disabled={i===bench.length-1 || saving} aria-label={'下移'+p.name} onClick={()=>shiftReserve(i,1)}>↓</button>
+        </div>)}
+        {!bench.length && <div className="ls-state">暂时没有可用的替补球员</div>}
+      </section>}
     </div>
   )
 }

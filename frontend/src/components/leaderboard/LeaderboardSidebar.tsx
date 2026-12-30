@@ -59,8 +59,8 @@ export function LeaderboardSidebar({ activeType, onChange }: LeaderboardSidebarP
           onClick={() => onChange(lb.type)}
           className={`text-left px-3 py-2 text-sm rounded-none transition-all ${
             activeType === lb.type
-              ? 'bg-[#B9EF3F] text-[#173126] font-bold'
-              : 'text-[#466353] hover:text-[#173126] hover:bg-[#FFF8DC]/80'
+              ? 'bg-mint text-night font-bold'
+              : 'text-dim hover:text-ink hover:bg-raised'
           }`}
         >
           {lb.label}

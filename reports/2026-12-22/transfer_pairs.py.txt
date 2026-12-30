@@ -1,0 +1,54 @@
+from sqlalchemy import select
+from app.services.contract_service import ContractService
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("case", ["pair", "resale", "withdraw"])
+async def test_transfer_pair_scope(db, transfer_setup, case):
+    d = transfer_setup
+    a, b = d["team_a"].id, d["team_b"].id
+    season = d["season"]
+    season.total_days = 28
+    # Both teams start with 12 outfield players and one goalkeeper.
+    for owner in (a, b):
+        db.add(Player(name="GK", race=PlayerRace.ASIAN, position=PlayerPosition.GK,
+                      height=190, birth_offset=-25, team_id=owner,
+                      contract_type=ContractType.NORMAL, contract_end_season=3,
+                      wage=Decimal("125000"), potential_max=55,
+                      personality=PlayerPersonality.PROFESSIONAL, status=PlayerStatus.ACTIVE))
+    await db.flush()
+    p, q, r = d["players_a"][1], d["players_b"][1], d["players_a"][2]
+    for player in (p, q, r):
+        await ContractService(db).sign_contract(player.id, player.team_id, ContractType.NORMAL,
+                                                2, Decimal("125000"), SquadRole.ROTATION)
+    svc = TransferService(db)
+    if case == "withdraw":
+        amount = await svc.calculate_market_value(p.id, a)
+        listing = await svc.list_player(p.id, a, amount)
+        print("timer before first bid", listing.decision_deadline_at is not None)
+        bid = await svc.create_offer(p.id, b, amount, listing.id)
+        await svc.cancel_listing(listing.id, a)
+        await db.commit()
+        await db.refresh(bid)
+        await db.refresh(listing)
+        print("withdraw", listing.status.value, bid.status.value)
+        return
+    async def trade(player, seller, buyer):
+        price = await svc.calculate_market_value(player.id, seller)
+        bid = await svc.create_offer(player.id, buyer, price)
+        await svc.accept_offer(bid.id, seller)
+        await db.flush()
+        assert player.team_id == buyer
+    await trade(p, a, b)
+    if case == "pair":
+        await trade(q, b, a)
+        await trade(r, a, b)
+    else:
+        await trade(p, b, a)
+    await db.commit()
+    rows = (await db.scalars(select(TransferRecord).where(
+        TransferRecord.season_id == season.id, TransferRecord.transfer_type == TransferType.CLUB_TRANSFER
+    ))).all()
+    print(case, "day", season.current_day, "records", len(rows),
+          "A to B", sum((x.from_team_id, x.to_team_id) == (a, b) for x in rows),
+          "B to A", sum((x.from_team_id, x.to_team_id) == (b, a) for x in rows),
+          "players", len({x.player_id for x in rows}))

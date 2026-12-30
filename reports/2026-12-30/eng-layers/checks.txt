@@ -1,0 +1,203 @@
+
+repro
+--- FAIL: TestLayerFollow (0.00s)
+    layers_test.go:16: keeper still present, cannot catch or leap 0 0 shot
+--- FAIL: TestLayerRebound (0.00s)
+    layers_test.go:36: rebound teleported to foot 0 parry controlled
+FAIL
+FAIL	match-engine/internal/pitch	0.472s
+FAIL
+
+archives21
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (12.88s)
+PASS
+exact19
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (13.43s)
+PASS
+exact18
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (15.41s)
+PASS
+exact17
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (10.51s)
+PASS
+exact16
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (12.01s)
+PASS
+exact15
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (12.72s)
+PASS
+exact14
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (10.21s)
+PASS
+exact13
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (11.76s)
+PASS
+exact12
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (11.66s)
+PASS
+exact11
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (13.95s)
+PASS
+exact10
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (9.90s)
+PASS
+exact9
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (7.66s)
+PASS
+exact8
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (7.77s)
+PASS
+exact7
+=== RUN   TestBroadcastMatchesOffline
+    round_test.go:76: pitch/6: 128 fixtures, 318102 events, 431 goals. Broadcast, offline and signed-off results agree.
+--- PASS: TestBroadcastMatchesOffline (46.90s)
+PASS
+ok  	match-engine/cmd/pitch-report	47.962s
+
+late21
+=== RUN   TestLayerAudit
+--- PASS: TestLayerAudit (36.16s)
+PASS
+=== RUN   TestLayerAudit
+--- PASS: TestLayerAudit (11.92s)
+PASS
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (12.02s)
+PASS
+exact20
+
+freshFinal21
+=== RUN   TestCarryAudit
+--- PASS: TestCarryAudit (13.95s)
+=== RUN   TestDefenceAudit
+--- PASS: TestDefenceAudit (16.89s)
+=== RUN   TestLayerChains
+--- PASS: TestLayerChains (10.90s)
+=== RUN   TestRebuildAudit
+--- PASS: TestRebuildAudit (12.15s)
+PASS
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (12.60s)
+=== RUN   TestFirstShotStyle
+    box_test.go:194: side 0, first shots out of 63, finisher 32 creator 14
+    box_test.go:194: side 1, first shots out of 63, finisher 32 creator 14
+--- PASS: TestFirstShotStyle (0.05s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (14.33s)
+=== RUN   TestShotProjection
+    keeper_test.go:101: live vs projection 4096, frame 352, in 2650
+--- PASS: TestShotProjection (0.04s)
+=== RUN   TestSweptGeometry
+    qualification_test.go:78: 4096 trajectories, post 242, bar 282, clear 3508
+--- PASS: TestSweptGeometry (0.02s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:125: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.01s)
+=== RUN   TestSpaceActions
+--- PASS: TestSpaceActions (21.78s)
+=== RUN   TestStyleChoices
+    style_test.go:145: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.328
+    style_test.go:145: scene 0 style 1 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 1.066
+    style_test.go:145: scene 0 style 2 shot/pass/loss/kept [119 1 0 8] release-or-cutoff 2.047
+    style_test.go:145: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.913
+    style_test.go:145: scene 1 style 0 shot/pass/loss/kept [120 8 0 0] release-or-cutoff 0.327
+    style_test.go:145: scene 1 style 1 shot/pass/loss/kept [41 87 0 0] release-or-cutoff 0.434
+    style_test.go:145: scene 1 style 2 shot/pass/loss/kept [88 30 1 9] release-or-cutoff 1.464
+    style_test.go:145: scene 1 style 3 shot/pass/loss/kept [104 24 0 0] release-or-cutoff 0.732
+    style_test.go:145: scene 2 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.307
+    style_test.go:145: scene 2 style 1 shot/pass/loss/kept [87 39 2 0] release-or-cutoff 0.610
+    style_test.go:145: scene 2 style 2 shot/pass/loss/kept [84 40 4 0] release-or-cutoff 0.902
+    style_test.go:145: scene 2 style 3 shot/pass/loss/kept [113 14 1 0] release-or-cutoff 0.632
+    style_test.go:145: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 3 style 1 shot/pass/loss/kept [66 62 0 0] release-or-cutoff 0.337
+    style_test.go:145: scene 3 style 2 shot/pass/loss/kept [124 4 0 0] release-or-cutoff 0.436
+    style_test.go:145: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.346
+    style_test.go:145: scene 4 style 1 shot/pass/loss/kept [116 12 0 0] release-or-cutoff 0.818
+    style_test.go:145: scene 4 style 2 shot/pass/loss/kept [99 26 0 3] release-or-cutoff 1.476
+    style_test.go:145: scene 4 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.803
+--- PASS: TestStyleChoices (1.81s)
+=== RUN   TestSpinFlight
+--- PASS: TestSpinFlight (0.00s)
+PASS
+repeated
+
+tacticsFinal
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (51.91s)
+=== RUN   TestFinishPanel
+    study_test.go:255: finish 1280 observations
+--- PASS: TestFinishPanel (142.19s)
+=== RUN   TestSpacePanel
+    study_test.go:255: panel 2688 observations
+--- PASS: TestSpacePanel (277.53s)
+=== RUN   TestPressValidation
+    study_test.go:255: validation 896 observations
+--- PASS: TestPressValidation (74.41s)
+PASS
+
+ablate21
+pairs control
+PASS
+pairs stride
+PASS
+pairs release
+PASS
+pairs depth
+PASS
+pairs race
+PASS
+pairs step
+PASS
+pairs screen
+PASS
+pairs leg
+PASS
+pairs keeper
+PASS
+
+morefinal21
+pairs control
+PASS
+pairs closing
+PASS
+same
+=== RUN   TestStillLoose
+fixture step speedAtFour nearestAtFour slowUnattendedSteps result steps
+33 56048 1.945 0.856 0 control 85
+82 67618 2.784 1.297 0 control 106
+110 45915 2.513 1.258 0 control 114
+120 62522 2.367 1.071 0 control 97
+--- PASS: TestStillLoose (1.61s)
+PASS
+ok  	match-engine/internal/pitch	2.090s
+
+official21
+Matched 24714 states across 9 mechanism tests
+Matched 24714 states across 9 mechanism tests
+changes.csv: OK
+contact.csv: OK
+effects.csv: OK
+exits.csv: OK
+keeper.csv: OK
+layers.csv: OK
+origin.csv: OK
+overall.csv: OK
+panel.csv: OK
+transitions.csv: OK
+
+253 passed, 13542 warnings in 79.53s (0:01:19)

@@ -1,0 +1,31 @@
+.balance-page { font-variant-numeric: tabular-nums }
+.balance-page .ls-panel { padding: clamp(16px,2.1vw,28px) }
+.balance-strip { display:grid; grid-template-columns: 1.25fr 1fr .74fr; background: linear-gradient(115deg,#1b3755,var(--panel) 70%); border-top:3px solid var(--gold) }
+.balance-strip > div { display:grid; gap:10px; align-content:space-between }
+.balance-strip > div+div { border-left:1px solid var(--line); padding-left:clamp(18px,3vw,40px) }
+.balance-strip span { font-size:14px; color:var(--dim) }
+.balance-strip strong,.balance-flow > strong { font-family:var(--mono); font-size:clamp(20px,2.1vw,31px); font-weight:600; letter-spacing:-.045em }
+.balance-strip small { font: 600 16px var(--sans, sans-serif); letter-spacing:0 }
+.balance-pair { display:grid; grid-template-columns:1fr 1fr; gap:var(--gap); margin-block:var(--gap) }
+.balance-head { display:flex; justify-content: space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:650 }
+a.balance-head { margin-bottom:10px }
+a.balance-head:hover { color:var(--gold) }
+.balance-graph { margin:16px 0; display:flex; gap:2px; height:10px; background:var(--night); overflow:hidden; border-radius:2px }
+.balance-entry { display:grid; grid-template-columns:10px minmax(7em,1fr) auto minmax(6.6em,auto); align-items:center; gap:9px; padding:13px 0; font-size:14px; border-top:1px solid var(--line) }
+.balance-entry strong { text-align:right }
+.balance-entry i { height:9px; width:9px }
+.balance-flow [data-order]{ background:#7992b0 }
+.balance-flow [data-order="0"] { background:#6be2bc }
+.balance-flow[data-income=false] [data-order="0"] { background:#ff9279 }
+.balance-flow [data-order="1"] { background:#72b8ff }
+.balance-flow [data-order="2"] { background:#ffce58 }
+.balance-flow [data-order="3"] { background:#b7a4ff }
+.balance-flow [data-order="4"] { background:#4ab3c0 }
+@media(max-width:1050px) { .balance-pair { grid-template-columns:100% } }
+@media(max-width:690px) {
+  .balance-strip { grid-template-columns: 1.3fr 1fr; row-gap:20px }
+  .balance-strip > div:first-child { grid-column:span 2 }
+  .balance-strip > div:nth-child(2) { border-left:0; padding-left:0 }
+  .balance-strip > div:first-child strong { font-size:30px }
+  .balance-entry { font-size:13px; grid-template-columns:9px 1fr auto auto; gap:8px }
+}

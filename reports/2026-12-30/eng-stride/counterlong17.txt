@@ -1,0 +1,12 @@
+=== RUN   TestStrideCounters
+    stride_counter_test.go:145: 10029 two-sided windows
+--- PASS: TestStrideCounters (8.56s)
+=== RUN   TestStrideForks
+    stride_fork_test.go:195: 19954 post-contact pairs
+--- PASS: TestStrideForks (10.34s)
+=== RUN   TestStrideCensus
+--- PASS: TestStrideCensus (16.03s)
+=== RUN   TestStrideLossCover
+--- PASS: TestStrideLossCover (0.00s)
+PASS
+ok  	match-engine/internal/pitch	35.416s

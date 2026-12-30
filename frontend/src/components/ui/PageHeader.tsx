@@ -15,14 +15,12 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <div className={clsx('fresh-page-header flex items-start justify-between gap-4 mb-6', className)}>
+    <header className={clsx('ls-page-title', className)}>
       <div>
-        <h1 className="text-2xl font-black text-[#173126]">{title}</h1>
-        {subtitle && (
-          <p className="text-sm font-bold text-[#466353] mt-1">{subtitle}</p>
-        )}
+        <h1>{title}</h1>
+        {subtitle && <p className="ls-subtitle">{subtitle}</p>}
       </div>
-      {action && <div>{action}</div>}
-    </div>
+      {action && <div className="ls-title-action">{action}</div>}
+    </header>
   )
 }

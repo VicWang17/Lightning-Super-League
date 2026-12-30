@@ -1,0 +1,31 @@
+from app.services.finance_service import FinanceService
+from app.models.finance import OverspendLevel
+from app.models.team import TeamFinance
+from sqlalchemy import select
+
+@pytest.mark.asyncio
+async def test_finance_limits(db,transfer_setup):
+    d=transfer_setup
+    s=d['season']
+    s.total_days=28
+    t=d['team_b'].id
+    f=FinanceService(db)
+    tf=await db.scalar(select(TeamFinance).where(TeamFinance.team_id==t))
+    sf=await f._get_or_create_team_season_finance(t,s.id)
+    for p in d['players_b']:
+        p.wage=Decimal("100000")
+    tf.balance=sf.current_balance=Decimal("2000000")
+    sf.transfer_budget=Decimal("200000")
+    sf.wage_cap=Decimal("1600000")
+    sf.projected_income=Decimal("1830000")
+    sf.wage_bill=Decimal("1200000")
+    await db.flush()
+    await f._update_overspend_level(sf)
+    print("before",sf.overspend_level.value,tf.balance,sf.transfer_budget,sf.wage_bill,sf.wage_cap)
+    print("bid",await f.can_place_transfer_bid(t,s.id,Decimal("1000000")))
+    print("sign",await f.can_sign_player(t,Decimal("700000"),season_id=s.id))
+    options=await f.generate_sponsor_options(t,s.id)
+    print("sponsors",[(o['policy'],str(o['base_amount']),str(o['win_bonus']),str(o['draw_bonus']),str(o['max_bonus'])) for o in options])
+    sf.overspend_level=OverspendLevel.RESTRICTED
+    print("restricted",await f.can_place_transfer_bid(t,s.id,Decimal("1000000")),
+          await f.can_sign_player(t,Decimal("700000"),season_id=s.id))

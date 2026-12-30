@@ -1,0 +1,23 @@
+=== RUN   TestDuelIncident
+    duel_review_test.go:564: pitch/10 10299 deflection 1 [4.766021788825714 19.27450057650635 0.3909598549875691]
+    duel_review_test.go:579: 67965 foul  [8.971112517984421 16.858882483548758 0.13843385925739496]
+    duel_review_test.go:579: 67965 penalty  [8.971112517984421 16.858882483548758 0.13843385925739496]
+    duel_review_test.go:579: 68105 shot penalty [9 21 0.11]
+    duel_review_test.go:579: 68115 post  [0.12583846233986476 18.322039443334457 1.0588121213062478]
+    duel_review_test.go:579: 68123 bounce  [4.051784123214311 22.444683926351132 0.11]
+    duel_review_test.go:579: 68132 end  [7.467627189874936 26.031668513010583 0.14736176721976904]
+--- PASS: TestDuelIncident (0.19s)
+=== RUN   TestDuelRelay
+--- PASS: TestDuelRelay (0.00s)
+=== RUN   TestDuelBody
+--- PASS: TestDuelBody (0.00s)
+=== RUN   TestDuelBlock
+--- PASS: TestDuelBlock (0.00s)
+=== RUN   TestDuelCover
+--- PASS: TestDuelCover (0.00s)
+=== RUN   TestDuelMouth
+--- PASS: TestDuelMouth (0.00s)
+=== RUN   TestDuelPenalty
+--- PASS: TestDuelPenalty (0.04s)
+PASS
+ok  	match-engine/internal/pitch	0.715s

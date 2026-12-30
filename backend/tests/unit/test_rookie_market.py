@@ -97,11 +97,12 @@ class TestRookieScore:
 class TestContractServiceRosterMax:
     """Test roster max increased to 18"""
 
-    def test_roster_max_is_18(self):
+    def test_roster_limits(self):
         from app.services.contract_service import ContractService
         assert ContractService.ROSTER_MAX == 18
-        assert ContractService.ROSTER_MIN == 8
+        assert ContractService.ROSTER_MIN == 12
 
-    def test_roster_lifecycle_max_is_18(self):
+    def test_roster_lifecycle_limits(self):
         from app.services.roster_lifecycle_service import RosterLifecycleService
         assert RosterLifecycleService.ROSTER_MAX == 18
+        assert RosterLifecycleService.ROSTER_MIN == 12

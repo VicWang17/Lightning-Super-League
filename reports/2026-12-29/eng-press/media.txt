@@ -1,0 +1,6 @@
+triangle (1080, 1200) 20.0 161 8.05
+Mean first-frame difference outside version caption 0.9008778043276251
+caught (1080, 1200) 20.0 161 8.05
+Mean first-frame difference outside version caption 0.9026018850391611
+escape (1080, 1200) 20.0 161 8.05
+Mean first-frame difference outside version caption 0.8782468250807558

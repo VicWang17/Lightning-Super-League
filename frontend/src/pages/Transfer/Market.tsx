@@ -171,7 +171,7 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
         <>
           <button
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#466353] hover:text-[#173126] transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-bold text-dim hover:text-ink transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             返回上一页
@@ -185,26 +185,26 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
 
       <section className="fresh-filter-strip">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7b927f]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-dim" />
           <input
             type="text"
             placeholder="搜索球员或球队..."
             value={filters.search}
             onChange={e => handleFilterChange('search', e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm outline-none focus:border-[#59C7EE] transition-colors"
+            className="w-full pl-9 pr-4 py-2 text-sm outline-none focus:border-ice transition-colors"
           />
         </div>
         <select
           value={filters.position}
           onChange={e => handleFilterChange('position', e.target.value)}
-          className="px-3 py-2 text-sm outline-none focus:border-[#59C7EE]"
+          className="px-3 py-2 text-sm outline-none focus:border-ice"
         >
           {positionOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <select
           value={filters.min_ovr}
           onChange={e => handleFilterChange('min_ovr', e.target.value)}
-          className="px-3 py-2 text-sm outline-none focus:border-[#59C7EE]"
+          className="px-3 py-2 text-sm outline-none focus:border-ice"
         >
           {ovrOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -213,20 +213,20 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
           placeholder="最低年龄"
           value={filters.min_age}
           onChange={e => handleFilterChange('min_age', e.target.value)}
-          className="w-24 px-3 py-2 text-sm outline-none focus:border-[#59C7EE]"
+          className="w-24 px-3 py-2 text-sm outline-none focus:border-ice"
         />
         <input
           type="number"
           placeholder="最高年龄"
           value={filters.max_age}
           onChange={e => handleFilterChange('max_age', e.target.value)}
-          className="w-24 px-3 py-2 text-sm outline-none focus:border-[#59C7EE]"
+          className="w-24 px-3 py-2 text-sm outline-none focus:border-ice"
         />
         {!forceListed && (
           <select
             value={filters.is_listed}
             onChange={e => handleFilterChange('is_listed', e.target.value)}
-            className="px-3 py-2 text-sm outline-none focus:border-[#59C7EE]"
+            className="px-3 py-2 text-sm outline-none focus:border-ice"
           >
             <option value="">全部状态</option>
             <option value="listed">仅挂牌</option>
@@ -242,7 +242,7 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
       )}
 
       {error && (
-        <div className="p-4 bg-[#FF6F59]/12 border-2 border-[#FF6F59]/40 text-[#FF6F59] text-sm font-bold">
+        <div className="p-4 bg-alarm/10 border border-alarm/40 text-alarm text-sm font-bold">
           {error}
         </div>
       )}
@@ -254,15 +254,14 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
             <span>共 {players.length} 名</span>
           </section>
 
-          <div className="space-y-2">
+          <div className="market-list is-listed">
             <div
-              className="fresh-roster-row text-[10px] font-black text-[#466353] uppercase tracking-wider opacity-80 pointer-events-none"
-              style={{ gridTemplateColumns: '56px minmax(0, 1fr) repeat(4, 72px) 110px 140px' }}
+              className="fresh-roster-row text-xs font-bold text-dim uppercase tracking-wider opacity-80 pointer-events-none"
             >
               <span className="text-center">头像</span>
               <span className="px-2">球员 / 球队</span>
               <span className="text-center">年龄</span>
-              <span className="text-center">OVR</span>
+              <span className="text-center">能力</span>
               <span className="text-center">潜力</span>
               <span className="text-center">估值</span>
               <span className="text-center">挂牌价</span>
@@ -273,7 +272,6 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
               <div
                 key={p.player_id}
                 className="fresh-roster-row group"
-                style={{ gridTemplateColumns: '56px minmax(0, 1fr) repeat(4, 72px) 110px 140px' }}
               >
                 <Avatar src={p.avatar_url} name={p.name} size="lg" />
 
@@ -281,33 +279,33 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
                   <div className="flex items-center gap-2">
                     <Link
                       to={`/players/${p.player_id}`}
-                      className="truncate text-sm font-black text-[#173126] hover:text-[#1F5F43] transition-colors"
+                      className="truncate text-sm font-bold text-ink hover:text-mint transition-colors"
                     >
                       {p.name}
                     </Link>
-                    <span className={clsx('px-1.5 py-0.5 text-[10px]', POSITION_COLORS[p.position as keyof typeof POSITION_COLORS] || 'bg-[#F8FFD2] text-[#173126] border border-[#1F5F43]/20')}>
+                    <span className={clsx('px-1.5 py-0.5 text-xs', POSITION_COLORS[p.position as keyof typeof POSITION_COLORS] || 'bg-panel text-ink border border-line')}>
                       {p.position}
                     </span>
                   </div>
-                  <p className="text-xs text-[#466353] truncate">{p.team_name}</p>
+                  <p className="text-xs text-dim truncate">{p.team_name}</p>
                 </div>
 
                 <div className="text-center">
-                  <strong className="text-sm font-black text-[#173126]">{p.age}</strong>
+                  <strong className="text-sm font-bold text-ink">{p.age}</strong>
                 </div>
                 <div className="text-center">
-                  <strong className="text-sm font-black text-[#173126]">{p.ovr}</strong>
+                  <strong className="text-sm font-bold text-ink">{p.ovr}</strong>
                 </div>
                 <div className="text-center">
-                  <span className={clsx('inline-block min-w-[24px] px-1 py-0.5 text-xs font-black border border-[#1F5F43]', potentialTone[p.potential_letter] || 'bg-white text-[#173126]')}>
+                  <span className={clsx('inline-block min-w-[24px] px-1 py-0.5 text-xs font-bold border border-line', potentialTone[p.potential_letter] || 'bg-panel text-ink')}>
                     {p.potential_letter}
                   </span>
                 </div>
                 <div className="text-center">
-                  <strong className="text-sm font-black text-[#173126]">{formatMoney(p.market_value)}</strong>
+                  <strong className="text-sm font-bold text-ink">{formatMoney(p.market_value)}</strong>
                 </div>
                 <div className="text-center">
-                  <strong className={clsx('text-sm font-black', p.is_listed ? 'text-[#C77A00]' : 'text-[#8B5A2B]/40')}>
+                  <strong className={clsx('text-sm font-bold', p.is_listed ? 'text-gold' : 'text-dim')}>
                     {p.is_listed && p.list_price ? formatMoney(p.list_price) : '—'}
                   </strong>
                 </div>
@@ -329,15 +327,15 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 bg-white border-2 border-[#1F5F43]/30 text-[#466353] hover:text-[#173126] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-2 bg-panel border border-line text-dim hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-sm font-black text-[#466353]">第 {page} / {totalPages} 页</span>
+              <span className="text-sm font-bold text-dim">第 {page} / {totalPages} 页</span>
               <button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="p-2 bg-white border-2 border-[#1F5F43]/30 text-[#466353] hover:text-[#173126] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-2 bg-panel border border-line text-dim hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -366,8 +364,8 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
       >
         {offerSuccess ? (
           <div className="space-y-3">
-            <p className="text-[#1F5F43] font-black">报价发送成功！</p>
-            <p className="text-sm font-bold text-[#466353]">报价金额：<span className="text-[#173126] font-black">{offerAmount}万</span></p>
+            <p className="text-mint font-bold">报价发送成功！</p>
+            <p className="text-sm font-bold text-dim">报价金额：<span className="text-ink font-bold">{offerAmount}万</span></p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -387,24 +385,24 @@ export default function TransferMarket({ embedded, forceListed }: TransferMarket
               {offerPlayer?.list_price && (
                 <div className="fresh-stat-tile">
                   <span>挂牌价</span>
-                  <strong className="text-[#C77A00]">{formatMoney(offerPlayer.list_price)}</strong>
+                  <strong className="text-gold">{formatMoney(offerPlayer.list_price)}</strong>
                 </div>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#466353] mb-1">报价金额（万）</label>
+              <label className="block text-xs font-bold text-dim mb-1">报价金额（万）</label>
               <input
                 type="number"
                 value={offerAmount}
                 onChange={e => setOfferAmount(e.target.value)}
-                className="w-full px-3 py-2 bg-white/90 border-2 border-[#1F5F43]/30 text-sm text-[#173126] outline-none focus:border-[#59C7EE]"
+                className="w-full px-3 py-2 bg-panel border border-line text-sm text-ink outline-none focus:border-ice"
                 placeholder="输入报价金额"
               />
             </div>
 
             {offerError && (
-              <div className="p-3 bg-[#FF6F59]/12 border-2 border-[#FF6F59]/40 text-[#FF6F59] text-sm font-bold">
+              <div className="p-3 bg-alarm/10 border border-alarm/40 text-alarm text-sm font-bold">
                 {offerError}
               </div>
             )}

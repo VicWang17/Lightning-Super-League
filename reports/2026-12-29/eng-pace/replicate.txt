@@ -1,0 +1,6 @@
+=== RUN   TestDurableReplayWithUnobservedTime
+    host_test.go:102: retry after restart {1 60 pending 等待下一次死球} <nil>
+--- FAIL: TestDurableReplayWithUnobservedTime (0.06s)
+FAIL
+FAIL	match-engine/internal/broadcast	0.564s
+FAIL

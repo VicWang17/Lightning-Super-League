@@ -88,3 +88,36 @@ class TestGameClockCache:
             select(GameClockState).where(GameClockState.id == "global")
         )
         assert result.scalar_one().mode == "paused"
+
+    async def test_concurrent_first_requests_share_clock(self, db_engine, clean_clock_cache, monkeypatch):
+        """Multiple browser requests see an empty world before the first transaction commits."""
+        import asyncio
+        from uuid import uuid4
+        from sqlalchemy import delete
+        from sqlalchemy.ext.asyncio import AsyncSession
+        from app.services import game_clock_state
+
+        if db_engine.dialect.name != "mysql":
+            pytest.skip("Two independent InnoDB transactions required")
+        key = str(uuid4())
+        monkeypatch.setattr(game_clock_state, "GLOBAL_CLOCK_ID", key)
+        gate = asyncio.Barrier(4)
+
+        async def read_first():
+            async with AsyncSession(db_engine, expire_on_commit=False) as session:
+                row = await session.get(GameClockState, key)
+                assert row is None
+                await gate.wait()
+                state = await GameClockStateService(session)._load_from_db()
+                await session.commit()
+                return state.virtual_anchor
+
+        try:
+            times = await asyncio.wait_for(
+                asyncio.gather(*(read_first() for _ in range(4)), return_exceptions=True), 15
+            )
+            assert all(isinstance(t, datetime) for t in times), times
+            assert len(set(times)) == 1
+        finally:
+            async with db_engine.begin() as conn:
+                await conn.execute(delete(GameClockState).where(GameClockState.id == key))

@@ -1,0 +1,16 @@
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkPaired/equal-4         	       1	3575056542 ns/op	         0 GD/game	        24.00 draws/128	         0 shotDiff/game	        52.00 wins/128
+BenchmarkPaired/formation-4     	       1	4083479959 ns/op	         1.375 GD/game	        30.00 draws/128	        14.20 shotDiff/game	        84.00 wins/128
+BenchmarkPaired/tactics-4       	       1	3368260709 ns/op	         4.016 GD/game	         2.000 draws/128	        58.16 shotDiff/game	       124.0 wins/128
+BenchmarkPaired/combined-4      	       1	3568886750 ns/op	         4.727 GD/game	         5.000 draws/128	        69.20 shotDiff/game	       122.0 wins/128
+BenchmarkPaired/press-4         	       1	5239120708 ns/op	         0.6406 GD/game	        29.00 draws/128	         4.852 shotDiff/game	        67.00 wins/128
+BenchmarkPaired/line-4          	       1	3248323375 ns/op	         0.7656 GD/game	        25.00 draws/128	         3.117 shotDiff/game	        72.00 wins/128
+BenchmarkPaired/tempo-4         	       1	3673666792 ns/op	         1.039 GD/game	        16.00 draws/128	         8.930 shotDiff/game	        79.00 wins/128
+BenchmarkPaired/shooting-4      	       1	3919103500 ns/op	         1.234 GD/game	        17.00 draws/128	        22.41 shotDiff/game	        82.00 wins/128
+BenchmarkPaired/combined-v16-4  	       1	3701610041 ns/op	         2.219 GD/game	        24.00 draws/128	        47.38 shotDiff/game	        96.00 wins/128
+BenchmarkPaired/formation-v16-4 	       1	3903860208 ns/op	        -1.141 GD/game	        28.00 draws/128	       -10.77 shotDiff/game	        19.00 wins/128
+PASS
+ok  	match-engine/internal/pitch	39.271s

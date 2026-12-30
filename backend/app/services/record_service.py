@@ -7,10 +7,11 @@ Record Service - 纪录检测与更新服务
 - TEAM: 球队纪录 (scope_target_id = team_id)
 """
 from datetime import datetime, date
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 from sqlalchemy import select, and_, or_, func
 
 from app.models.record import (
@@ -46,24 +47,61 @@ class RecordService:
         # 确保 fixture 已刷新到最新状态（含比分）
         await db.refresh(fixture)
 
-        # 1. 比赛级纪录（最大分差、单场总进球等）
-        await RecordService._check_match_level_records(fixture, db)
+        # Match records are compared hundreds of times per fixture. Read the
+        # relevant scopes once, and retain changed records only for this call.
+        targets = {fixture.home_team_id, fixture.away_team_id, fixture.league_id,
+                   fixture.cup_competition_id} - {None}
+        rows = await db.scalars(select(Record).where(or_(
+            Record.scope_target_id.is_(None), Record.scope_target_id.in_(targets)
+        )))
+        index = {}
+        for record in rows:
+            key = record.scope, record.scope_target_id, record.record_type
+            if key in index:
+                raise ValueError(f"Duplicate match record: {key}")
+            index[key] = record
+        db.info["fixture_records"] = (targets, index)
+        try:
+            # 1. 比赛级纪录（最大分差、单场总进球等）
+            await RecordService._check_match_level_records(fixture, db)
 
-        # 2. 球员单场纪录（单场进球最多、最快进球等）
-        if result.events or result.player_stats:
-            await RecordService._check_player_match_records(fixture, result, db)
+            # 2. 球员单场纪录（单场进球最多、最快进球等）
+            if result.events or result.player_stats:
+                await RecordService._check_player_match_records(fixture, result, db)
 
-        # 3. 连胜/连败 streak 纪录
-        await RecordService._check_streak_records(fixture, db)
+            # 3. 连胜/连败 streak 纪录
+            await RecordService._check_streak_records(fixture, db)
 
-        # 4. 球员生涯累计纪录 + 连续场次纪录（在 player_stats 更新之后检测）
-        if result.player_stats:
-            await RecordService._check_career_records_from_engine(fixture, result, db)
-            await RecordService._check_player_streaks(fixture, result, db)
+            # 4. 球员生涯累计纪录 + 连续场次纪录（在 player_stats 更新之后检测）
+            if result.player_stats:
+                await RecordService._check_career_records_from_engine(fixture, result, db)
+                await RecordService._check_player_streaks(fixture, result, db)
 
-        # 5. 赛季级纪录增量检测（单赛季最佳纪录）
-        if fixture.season_id:
-            await RecordService._check_season_records_incremental(fixture, result, db)
+            # 5. 赛季级纪录增量检测（单赛季最佳纪录）
+            if fixture.season_id:
+                await RecordService._check_season_records_incremental(fixture, result, db)
+
+            await db.flush()
+        finally:
+            db.info.pop("fixture_records", None)
+
+    @staticmethod
+    async def _record(db, scope, target, kind):
+        batch = db.info.get("fixture_records")
+        if batch is not None and (target is None or target in batch[0]):
+            return batch[1].get((scope, target, kind))
+        rows = await db.scalars(select(Record).where(
+            Record.scope == scope, Record.scope_target_id == target, Record.record_type == kind
+        ))
+        return rows.one_or_none()
+
+    @staticmethod
+    async def _store(db, record):
+        batch = db.info.get("fixture_records")
+        if batch is None:
+            await db.flush()
+        else:
+            batch[1][record.scope, record.scope_target_id, record.record_type] = record
 
     # ------------------------------------------------------------------
     # 1. 比赛级纪录
@@ -153,22 +191,24 @@ class RecordService:
         player_stats = result.player_stats or []
 
         # ---- 最快进球 ----
-        goal_events = [e for e in events if e.get("type") == "GOAL"]
+        goal_events = [e for e in events if e.get("type") == "GOAL" and not e.get("own_goal")]
         if goal_events:
-            # 按时间排序，找第一个
-            sorted_goals = sorted(
-                goal_events,
-                key=lambda e: (e.get("minute", 99), e.get("second", 99))
-            )
-            first_goal = sorted_goals[0]
-            minute = first_goal.get("minute", 0)
-            second = first_goal.get("second", 0)
-            total_seconds = minute * 60 + second
+            # Both legacy fractional minutes and exact tick clocks are supported.
+            # The log is chronological, including added time before the break.
+            def stamp(event):
+                hz = (result.engine_raw or {}).get("hz")
+                if hz and "clock_ticks" in event:
+                    return (Decimal(event["clock_ticks"] + event.get("added_ticks", 0)) / hz)
+                return Decimal(str(event.get("minute", 0))) * 60 + Decimal(str(event.get("second", 0)))
+
+            first_goal = min(goal_events, key=lambda e: e["tick"] if "tick" in e else stamp(e))
+            total_seconds = stamp(first_goal)
             player_id = first_goal.get("player_id")
+            goal_team = {"home": fixture.home_team_id, "away": fixture.away_team_id}.get(first_goal.get("team"))
 
             if player_id and total_seconds >= 0:
-                # 越小越好，存负数用于统一比较
-                value_num = -float(total_seconds)
+                value_num = -total_seconds
+                minute, second = divmod(int(total_seconds), 60)
                 value_str = f"{minute}分{second}秒" if second else f"{minute}分"
 
                 for scope, target_id in RecordService._scopes_for_fixture(fixture):
@@ -180,7 +220,7 @@ class RecordService:
                         value_str=value_str,
                         value_num=value_num,
                         holder_player_id=player_id,
-                        holder_team_id=first_goal.get("team_id"),
+                        holder_team_id=first_goal.get("team_id") or goal_team,
                         fixture_id=fixture.id,
                         season_id=fixture.season_id,
                         match_date=fixture.scheduled_at.date() if fixture.scheduled_at else None,
@@ -314,7 +354,7 @@ class RecordService:
                     if not player:
                         continue
 
-                    age = season_number + abs(player.birth_offset)
+                    age = player.age_at(season_number)
 
                     for scope, target_id in RecordService._scopes_for_fixture(
                         fixture, include_team=True, team_id=player.team_id
@@ -599,7 +639,7 @@ class RecordService:
 
             if team_id not in team_all_rows:
                 all_result = await db.execute(
-                    select(Fixture, MatchResultModel)
+                    select(Fixture, MatchResultModel).options(load_only(MatchResultModel.player_stats))
                     .join(MatchResultModel, MatchResultModel.fixture_id == Fixture.id)
                     .where(
                         and_(
@@ -616,7 +656,7 @@ class RecordService:
 
                 if fixture.cup_competition_id:
                     cup_result = await db.execute(
-                        select(Fixture, MatchResultModel)
+                        select(Fixture, MatchResultModel).options(load_only(MatchResultModel.player_stats))
                         .join(MatchResultModel, MatchResultModel.fixture_id == Fixture.id)
                         .where(
                             and_(
@@ -1429,17 +1469,11 @@ class RecordService:
         if not db:
             return False
 
+        # Compare at the column's precision too, otherwise a retry can
+        # incorrectly replace an equal record due to decimal rounding.
+        value_num = Decimal(str(value_num)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         # 查询现有纪录
-        result = await db.execute(
-            select(Record).where(
-                and_(
-                    Record.scope == scope,
-                    Record.record_type == record_type,
-                    Record.scope_target_id == scope_target_id,
-                )
-            )
-        )
-        record = result.scalar_one_or_none()
+        record = await RecordService._record(db, scope, scope_target_id, record_type)
 
         is_better = False
         if not record:
@@ -1477,7 +1511,7 @@ class RecordService:
                 record.context = context or {}
                 record.updated_at = datetime.utcnow()
 
-            await db.flush()
+            await RecordService._store(db, record)
             return True
 
         return False
@@ -1504,16 +1538,7 @@ class RecordService:
         if not db:
             return False
 
-        result = await db.execute(
-            select(Record).where(
-                and_(
-                    Record.scope == scope,
-                    Record.record_type == record_type,
-                    Record.scope_target_id == scope_target_id,
-                )
-            )
-        )
-        record = result.scalar_one_or_none()
+        record = await RecordService._record(db, scope, scope_target_id, record_type)
 
         if not record:
             record = Record(
@@ -1530,7 +1555,7 @@ class RecordService:
                 context={},
             )
             db.add(record)
-            await db.flush()
+            await RecordService._store(db, record)
             return True
 
         # 如果是同一保持者，累加
@@ -1544,7 +1569,7 @@ class RecordService:
             record.record_value = f"{int(new_val)}{unit}"
             record.record_value_numeric = Decimal(str(new_val))
             record.updated_at = datetime.utcnow()
-            await db.flush()
+            await RecordService._store(db, record)
             return True
         else:
             # 不同保持者，只保留较大值（这里累加型通常不需要比较，因为不同人不会共享次数）

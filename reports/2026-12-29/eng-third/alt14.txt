@@ -1,0 +1,14 @@
+feet13 20246 146
+feet14 20246 146
+sweep13 40694 191
+sweep14 40694 191
+feet
+  Duration: 00:00:07.30, start: 0.000000, bitrate: 1703 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1080x1200, 1701 kb/s, 20 fps, 20 tbr, 10240 tbn (default)
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 1080x1200, q=2-31, 200 kb/s, 20 fps, 20 tbn (default)
+frame=  146 fps=0.0 q=-0.0 Lsize=N/A time=00:00:07.30 bitrate=N/A speed=62.7x elapsed=0:00:00.11
+sweep
+  Duration: 00:00:09.55, start: 0.000000, bitrate: 1627 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1080x1200, 1624 kb/s, 20 fps, 20 tbr, 10240 tbn (default)
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 1080x1200, q=2-31, 200 kb/s, 20 fps, 20 tbn (default)
+frame=  191 fps=0.0 q=-0.0 Lsize=N/A time=00:00:09.55 bitrate=N/A speed=64.8x elapsed=0:00:00.14

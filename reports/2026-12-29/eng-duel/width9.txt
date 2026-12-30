@@ -1,0 +1,5 @@
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (18.79s)
+PASS
+ok  	match-engine/internal/pitch	19.226s

@@ -94,7 +94,7 @@ class League(Base):
     system: Mapped["LeagueSystem"] = relationship("LeagueSystem", back_populates="leagues")
     teams: Mapped[list["Team"]] = relationship("Team", back_populates="league")
     standings: Mapped[list["LeagueStanding"]] = relationship("LeagueStanding", back_populates="league")
-    fixtures: Mapped[list["Fixture"]] = relationship("Fixture")
+    fixtures: Mapped[list["Fixture"]] = relationship("Fixture", back_populates="league")
     
     def __repr__(self) -> str:
         return f"<League(id={self.id}, name={self.name}, level={self.level})>"

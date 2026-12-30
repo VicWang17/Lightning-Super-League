@@ -1,0 +1,6 @@
+ok  	match-engine/internal/pitch	3.383s
+ok  	match-engine/internal/pitch	1.480s
+join12 987801 13571 201
+join13 987801 13571 201
+exposed12 987782 53991 201
+exposed13 987782 53991 201

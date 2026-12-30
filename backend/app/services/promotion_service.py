@@ -68,7 +68,7 @@ class PromotionService:
         
         # 获取所有联赛
         leagues_result = await self.db.execute(
-            select(League).order_by(League.level)
+            select(League).order_by(League.level, League.name)
         )
         leagues = leagues_result.scalars().all()
         
@@ -79,6 +79,8 @@ class PromotionService:
         
         # 处理每个体系的升降级
         for system in await self._get_all_systems():
+            if system.zone_id != season.zone_id:
+                continue
             system_leagues = [l for l in leagues if l.system_id == system.id]
             
             await self._process_l1_l2_promotion(
@@ -95,7 +97,7 @@ class PromotionService:
     
     async def _get_all_systems(self) -> List[LeagueSystem]:
         """获取所有联赛体系"""
-        result = await self.db.execute(select(LeagueSystem))
+        result = await self.db.execute(select(LeagueSystem).order_by(LeagueSystem.code))
         return result.scalars().all()
     
     async def _get_league_standings(
@@ -287,6 +289,14 @@ class PromotionService:
         
         template = get_default_format().season
         preliminary_day = template.playoff_days[0]
+        existing = list(await self.db.scalars(select(Fixture).where(
+            Fixture.season_id == season.id, Fixture.fixture_type == FixtureType.PLAYOFF,
+            Fixture.season_day == preliminary_day)))
+        if existing:
+            pairs = sorted(pair for key, pair in playoff_teams.items() if "亚军预赛" in key)
+            if pairs != sorted((f.home_team_id, f.away_team_id) for f in existing):
+                raise ValueError("预选赛对阵冲突")
+            return existing
         preliminary_date = season.start_date + timedelta(days=preliminary_day - 1)
         preliminary_kickoff = preliminary_date.replace(hour=template.kickoff_hour, minute=0, second=0)
         
@@ -311,77 +321,116 @@ class PromotionService:
                     self.db.add(fixture)
                     fixtures.append(fixture)
         
-        await self.db.commit()
+        await self.db.flush()
         return fixtures
     
-    async def process_playoff_results(
-        self,
-        season: Season,
-        auto_promotions: List[Tuple[str, str, str]],
-        auto_relegations: List[Tuple[str, str, str]]
-    ) -> Dict[str, List[Tuple[str, str, str]]]:
+    async def create_playoff_finals(self, season: Season) -> List[Fixture]:
+        """Recover the bracket from persisted standings and preliminary results.
+
+        No transient field on Season or localised stage name participates in
+        selection. Match order and home designation have no bearing on ties.
         """
-        处理附加赛结果，确定最终升降级名单
-        
-        返回: {
-            'final_promotions': [(team_id, from_league, to_league)],
-            'final_relegations': [(team_id, from_league, to_league)]
-        }
-        """
-        final_promotions = list(auto_promotions)
-        final_relegations = list(auto_relegations)
+        from app.services.cup_progression import CupProgressionService
+
         template = get_default_format().season
-        final_playoff_day = template.playoff_days[1] if len(template.playoff_days) > 1 else 23
-        movement_day = template.promotion_day
-        
-        # 获取最终升降级处理日的附加赛结果
-        result = await self.db.execute(
-            select(Fixture).where(
-                and_(
-                    Fixture.season_id == season.id,
-                    Fixture.fixture_type == FixtureType.PLAYOFF,
-                    Fixture.season_day == movement_day,
-                    Fixture.status == FixtureStatus.FINISHED
-                )
-            )
-        )
-        day24_fixtures = result.scalars().all()
-        
-        # 获取附加赛决赛结果
-        result = await self.db.execute(
-            select(Fixture).where(
-                and_(
-                    Fixture.season_id == season.id,
-                    Fixture.fixture_type == FixtureType.PLAYOFF,
-                    Fixture.season_day == final_playoff_day,
-                    Fixture.status == FixtureStatus.FINISHED
-                )
-            )
-        )
-        day23_fixtures = result.scalars().all()
-        
-        # 根据比赛结果确定升降级
-        for fixture in day24_fixtures:
-            if fixture.home_score > fixture.away_score:
-                winner_id = fixture.home_team_id
-                loser_id = fixture.away_team_id
-            elif fixture.away_score > fixture.home_score:
-                winner_id = fixture.away_team_id
-                loser_id = fixture.home_team_id
-            else:
-                winner_id = fixture.home_team_id
-                loser_id = fixture.away_team_id
-            
-            stage = fixture.cup_stage or ""
-            
-            if "L1-L2" in stage or "超级-甲级" in stage:
-                pass
-        
-        return {
-            'final_promotions': final_promotions,
-            'final_relegations': final_relegations
-        }
-    
+        prelim_day, final_day = template.playoff_days
+        kickoff = (season.start_date + timedelta(days=final_day - 1)).replace(
+            hour=template.kickoff_hour, minute=0, second=0, microsecond=0)
+        preliminary = list(await self.db.scalars(select(Fixture).where(
+            Fixture.season_id == season.id,
+            Fixture.fixture_type == FixtureType.PLAYOFF,
+            Fixture.season_day == prelim_day,
+            Fixture.status == FixtureStatus.FINISHED,
+        )))
+        decider = CupProgressionService(self.db)
+        winners = {frozenset((f.home_team_id, f.away_team_id)): await decider._fixture_winner(f)
+                   for f in preliminary}
+        if len(winners) != len(preliminary):
+            raise ValueError("重复的附加赛预选赛")
+        existing = list(await self.db.scalars(select(Fixture).where(
+            Fixture.season_id == season.id,
+            Fixture.fixture_type == FixtureType.PLAYOFF,
+            Fixture.season_day == final_day,
+        )))
+        fixtures = []
+        for system in await self._get_all_systems():
+            if system.zone_id != season.zone_id:
+                continue
+            leagues = list(await self.db.scalars(select(League)
+                .where(League.system_id == system.id).order_by(League.level, League.name)))
+            if [l.level for l in leagues] != [1, 2, 3, 3, 4, 4, 4, 4]:
+                raise ValueError(f"不完整的联赛体系 {system.code}")
+            table = {l.id: await self._get_league_standings(l.id, season.id) for l in leagues}
+            if any(len(table[l.id]) != l.max_teams for l in leagues):
+                raise ValueError(f"积分榜不完整 {system.code}")
+            l1, l2, l3a, l3b, l4a, l4b, l4c, l4d = leagues
+
+            def challenger(league):
+                return table[league.id][league.promotion_spots].team_id
+
+            def qualify(left, right):
+                key = frozenset((challenger(left), challenger(right)))
+                if key not in winners:
+                    raise ValueError(f"预选赛尚无胜者 {left.name} / {right.name}")
+                return winners.pop(key)
+
+            for key, upper, away in (
+                ("L1-L2", l1, challenger(l2)),
+                ("L2L3", l2, qualify(l3a, l3b)),
+                ("L3AL4", l3a, qualify(l4a, l4b)),
+                ("L3BL4", l3b, qualify(l4c, l4d)),
+            ):
+                home = table[upper.id][-(upper.relegation_spots + 1)].team_id
+                fixtures.append(Fixture(
+                    season_id=season.id, fixture_type=FixtureType.PLAYOFF, season_day=final_day,
+                    scheduled_at=kickoff, round_number=2, cup_stage=f"F_{key}_{system.code}",
+                    home_team_id=home, away_team_id=away, status=FixtureStatus.SCHEDULED,
+                ))
+        if winners:
+            raise ValueError("发现未归属的附加赛预选赛")
+        if existing:
+            pairs = lambda rows: sorted((f.home_team_id, f.away_team_id) for f in rows)
+            if pairs(existing) != pairs(fixtures):
+                raise ValueError("已生成的附加赛对阵不一致")
+            return existing
+        self.db.add_all(fixtures)
+        await self.db.flush()
+        return fixtures
+
+    async def process_playoff_results(
+        self, season: Season, auto_promotions: List[Tuple[str, str, str]],
+        auto_relegations: List[Tuple[str, str, str]],
+    ) -> Dict[str, List[Tuple[str, str, str]]]:
+        """Swap only when the challenger wins. Resolve tiers from this season's table."""
+        from app.services.cup_progression import CupProgressionService
+
+        finals = await self.create_playoff_finals(season)
+        table = {team: league for team, league in await self.db.execute(
+            select(LeagueStanding.team_id, League)
+            .join(League, League.id == LeagueStanding.league_id)
+            .where(LeagueStanding.season_id == season.id)
+        )}
+        decider = CupProgressionService(self.db)
+        promoted, relegated = [], []
+        for fixture in finals:
+            if fixture.status != FixtureStatus.FINISHED:
+                raise ValueError(f"附加赛尚未结束 {fixture.id}")
+            winner = await decider._fixture_winner(fixture)
+            loser = fixture.home_team_id if winner == fixture.away_team_id else fixture.away_team_id
+            source, target = table[winner], table[loser]
+            if source.system_id != target.system_id or abs(source.level - target.level) != 1:
+                raise ValueError(f"附加赛级别错误 {fixture.id}")
+            if source.level > target.level:
+                promoted.append((winner, source.id, target.id))
+                relegated.append((loser, target.id, source.id))
+        combined_up = list(auto_promotions) + promoted
+        combined_down = list(auto_relegations) + relegated
+        movements = combined_up + combined_down
+        if len({m[0] for m in movements}) != len(movements) or len(combined_up) != len(combined_down):
+            raise ValueError("升降级名单不平衡或存在重复球队")
+        return dict(final_promotions=combined_up, final_relegations=combined_down,
+                    playoff_promotions=promoted, playoff_relegations=relegated)
+
     async def apply_team_movements(
         self,
         promotions: List[Tuple[str, str, str]],
@@ -431,4 +480,4 @@ class PromotionService:
                     team.current_league_id = to_league_id
                     print(f"     ⬇️ {team.name:12s} ({from_league_name} → {to_league_name})")
         
-        await self.db.commit()
+        await self.db.flush()

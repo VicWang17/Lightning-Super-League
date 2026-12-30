@@ -1,0 +1,56 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (26.46s)
+PASS
+pitch/15 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (24.83s)
+PASS
+pitch/14 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (29.68s)
+PASS
+pitch/13 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (28.81s)
+PASS
+pitch/12 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (29.92s)
+PASS
+pitch/11 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (27.68s)
+PASS
+pitch/10 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (22.83s)
+PASS
+pitch/9 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (25.87s)
+PASS
+pitch/8 identical
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (22.22s)
+PASS
+pitch/7 identical
+=== RUN   TestBroadcastMatchesOffline
+    round_test.go:76: pitch/6: 128 fixtures, 318102 events, 431 goals. Broadcast, offline and signed-off results agree.
+--- PASS: TestBroadcastMatchesOffline (27.40s)
+PASS
+ok  	match-engine/cmd/pitch-report	27.936s
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (25.75s)
+PASS
+identical16
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (27.24s)
+PASS
+identical17
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (21.13s)
+=== RUN   TestStrideCensus
+--- PASS: TestStrideCensus (24.12s)
+PASS
+ok  	match-engine/internal/pitch	45.553s
+identical

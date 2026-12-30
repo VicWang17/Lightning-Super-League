@@ -1,231 +1,82 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { clsx } from 'clsx'
-import { ChevronRight, Loader } from '../../components/ui/pixel-icons'
-import { api } from '../../api/client'
-import { PageHeader } from '../../components/ui/PageHeader'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import api from '../../api/client'
 import { FinanceTabs } from '../../components/finance/FinanceTabs'
+import { ClubScreen, money } from '../../hooks/useBriefing'
+import '../../styles/finance.css'
 
-interface FinanceData {
-  current_balance: number
-  total_income: number
-  total_expense: number
-  financial_health: string
-  wage_cap_info: {
-    wage_cap: number
-    wage_bill: number
-    wage_pressure_pct: number
-    status: string
-  }
-  income_breakdown: {
-    broadcast: number
-    sponsor: number
-    match_bonus: number
-    cup_prize: number
-    league_prize: number
-    other: number
-  }
-  expense_breakdown: {
-    wage: number
-    youth: number
-    transfer: number
-    penalty: number
-    other: number
-  }
+type FinanceData=Awaited<ReturnType<typeof api.getFinanceOverview>>['data']
+const health:Record<string,string>={A:'优秀',B:'健康',C:'紧张',D:'危险'}
+const source:Record<string,string>={broadcast:'转播收入',sponsor:'商业赞助',season_ticket:'赛季套票',
+  match_bonus:'比赛奖金',cup_prize:'杯赛奖金',league_prize:'联赛排名奖',transfer:'球员转会',other:'其他',
+  wage:'球员工资',youth:'青训投入',medical:'医疗',penalty:'罚金'}
+
+function Flow({data,income}: {data:FinanceData,income:boolean}){
+  const details=income?data.income_breakdown:data.expense_breakdown
+  const entries=Object.entries(details).map(([key,v])=>({key,value:Number(v)})).filter(e=>e.value>0)
+    .sort((a,b)=>b.value-a.value)
+  const total=Number(income?data.total_income:data.total_expense)
+  const label=income?'收入':'支出'
+  const difference=Math.round(total*100)-entries.reduce((sum,e)=>sum+Math.round(e.value*100),0)
+  return <section className="balance-flow ls-panel" data-income={income}>
+    <Link className="balance-head" to={income?'/finance/income':'/finance/expense'}>
+      <span>赛季{label}</span><span className="text-ice text-sm">明细 →</span>
+    </Link>
+    <strong className={income?'text-mint':'text-alarm'}>{money(total)}</strong>
+    <div className="balance-graph">{entries.map(({key,value},i)=>
+      <div key={key} data-order={i} style={{width:100*value/total+'%'}} title={(source[key]||'其他')+' '+money(value)}/>)}</div>
+    {!entries.length && <p className="text-dim text-sm">暂时没有{label}记录</p>}
+    {entries.map(({key,value},i)=><div className="balance-entry" key={key}>
+      <i data-order={i}/><span>{source[key]||'其他'}</span>
+      <span className="text-dim">{(100*value/total).toFixed(1)}%</span><strong>{money(value)}</strong>
+    </div>)}
+    {difference!==0 && <p role="alert" className="text-alarm">分类与合计相差 {money(difference/100)}，请核对流水。</p>}
+  </section>
 }
 
-const ratingConfig: Record<string, { tone: string; label: string }> = {
-  A: { tone: 'lime', label: '优秀' },
-  B: { tone: 'sky', label: '健康' },
-  C: { tone: 'amber', label: '紧张' },
-  D: { tone: 'coral', label: '危险' },
+export default function FinanceOverview(){
+  return <ClubScreen>{club=><Overview key={club.club.id+club.season.id} team={club.club.id} season={club.season.id} day={club.season.day} />}</ClubScreen>
 }
 
-const toneClasses: Record<string, string> = {
-  lime: 'bg-[#B9EF3F] text-[#1F5F43] border-[#1F5F43]',
-  sky: 'bg-[#59C7EE] text-[#173126] border-[#1F5F43]',
-  amber: 'bg-[#FFC247] text-[#8B5A2B] border-[#1F5F43]',
-  coral: 'bg-[#FF6F59] text-[#F8FFD2] border-[#1F5F43]',
-}
-
-function formatWan(value: number) {
-  return (value / 10000).toFixed(1)
-}
-
-function Meter({ label, value, total, tone }: { label: string; value: number; total: number; tone: string }) {
-  const pct = total > 0 ? Math.min(100, (value / total) * 100) : 0
-  return (
-    <div className="fresh-meter">
-      <div>
-        <span>{label}</span>
-        <strong>{formatWan(value)}万</strong>
-      </div>
-      <div className="fresh-meter-track">
-        <div className={`fresh-meter-fill tone-${tone}`} style={{ width: `${pct}%` }} />
-      </div>
+function Overview({team,season,day}: {team:string,season:string,day:number}){
+  const [data,setData]=useState<FinanceData|null>(null)
+  const [error,setError]=useState('')
+  const [retry,setRetry]=useState(0)
+  useEffect(()=>{
+    let active=true
+    setError('')
+    api.getFinanceOverview(team,season).then(res=>{
+      if(!res.data || !res.success) throw new Error(res.message||'无法读取财务数据')
+      if(active) setData(res.data)
+    }).catch(e=>{if(active) setError(e.message)})
+    return ()=>{active=false}
+  },[team,season,day,retry])
+  if(error || !data) return <section className="ls-panel ls-state">
+    {error||'正在读取财务数据…'}{error && <button className="ls-button" onClick={()=>setRetry(i=>i+1)}>重试</button>}
+  </section>
+  const net=(Math.round(Number(data.total_income)*100)-Math.round(Number(data.total_expense)*100))/100
+  const cap=data.wage_cap_info
+  const pct=Number(cap.wage_cap)>0?Number(cap.wage_bill)/Number(cap.wage_cap)*100:0
+  return <div className="balance-page">
+    <FinanceTabs />
+    <section className="balance-strip ls-panel">
+      <div><span>俱乐部余额</span><strong className="text-gold">{money(data.current_balance)}</strong></div>
+      <div><span>本季净收支</span><strong className={net>=0?'text-mint':'text-alarm'}>{net>0?'+':''}{money(net)}</strong></div>
+      <div><span>财务评级</span><strong>{data.financial_health} <small>{health[data.financial_health]}</small></strong></div>
+    </section>
+    <div className="balance-pair">
+      <Flow data={data} income />
+      <Flow data={data} income={false}/>
     </div>
-  )
-}
-
-export default function FinanceOverview() {
-  const navigate = useNavigate()
-  const [data, setData] = useState<FinanceData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    async function load() {
-      try {
-        setLoading(true)
-        const teamRes = await api.get<{ id: string }>('/teams/my-team')
-        if (!teamRes.success || !teamRes.data?.id) {
-          setError('未找到球队信息')
-          return
-        }
-        const teamId = teamRes.data.id
-        const financeRes = await api.getFinanceOverview(teamId)
-        if (!cancelled && financeRes.success && financeRes.data) {
-          setData(financeRes.data)
-        }
-      } catch (e: any) {
-        if (!cancelled) setError(e.message || '加载失败')
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-    load()
-    return () => { cancelled = true }
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader className="w-8 h-8 text-[#1F5F43] animate-spin" />
+    <section className="balance-pay ls-panel">
+      <div className="balance-head"><h2>工资压力</h2>
+        <span className={pct>=100?'text-alarm':pct>90?'text-gold':'text-mint'}>{pct.toFixed(1)}%</span>
       </div>
-    )
-  }
-
-  if (error || !data) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <p className="text-[#FF6F59] font-black">{error || '数据加载失败'}</p>
+      <div className="balance-graph"><div style={{width:Math.min(100,pct)+'%',background:pct>=100?'var(--alarm)':pct>90?'var(--gold)':'var(--mint)'}}/></div>
+      <div className="balance-head text-sm text-dim">
+        <span>季薪 {money(cap.wage_bill)}</span><span>工资参考线 {money(cap.wage_cap)}</span>
       </div>
-    )
-  }
-
-  const balance = data.current_balance
-  const totalIncome = data.total_income
-  const totalExpense = data.total_expense
-  const healthRating = data.financial_health || 'B'
-  const rating = ratingConfig[healthRating] || ratingConfig.B
-  const cap = data.wage_cap_info
-
-  const incomeItems = [
-    { label: '转播收入', value: data.income_breakdown.broadcast, tone: 'sky' as const },
-    { label: '商业赞助', value: data.income_breakdown.sponsor, tone: 'amber' as const },
-    { label: '比赛奖金', value: data.income_breakdown.match_bonus, tone: 'lime' as const },
-    { label: '杯赛奖金', value: data.income_breakdown.cup_prize, tone: 'coral' as const },
-    { label: '联赛分红', value: data.income_breakdown.league_prize, tone: 'amber' as const },
-  ].filter(i => i.value > 0)
-
-  const expenseItems = [
-    { label: '球员工资', value: data.expense_breakdown.wage, tone: 'coral' as const },
-    { label: '青训投入', value: data.expense_breakdown.youth, tone: 'lime' as const },
-    { label: '转会支出', value: data.expense_breakdown.transfer, tone: 'amber' as const },
-    { label: '罚金', value: data.expense_breakdown.penalty, tone: 'coral' as const },
-  ].filter(i => i.value > 0)
-
-  const wageTone = cap.wage_pressure_pct > 90 ? 'coral' : cap.wage_pressure_pct > 70 ? 'amber' : 'lime'
-
-  return (
-    <div className="fresh-page-shell space-y-6">
-      <button
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1 text-sm font-bold text-[#466353] hover:text-[#173126] transition-colors"
-      >
-        <ChevronRight className="w-4 h-4 rotate-180" />
-        返回上一页
-      </button>
-
-      <PageHeader title="财务总览" subtitle="球队财务总览与预算管理" />
-
-      <FinanceTabs />
-
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="fresh-stat-tile">
-          <span>当前余额</span>
-          <strong className={clsx(balance >= 0 ? 'text-[#173126]' : 'text-[#FF6F59]')}>
-            {formatWan(balance)}万
-          </strong>
-        </div>
-        <div className="fresh-stat-tile">
-          <span>赛季总收入</span>
-          <strong>{formatWan(totalIncome)}万</strong>
-        </div>
-        <div className="fresh-stat-tile">
-          <span>赛季总支出</span>
-          <strong>{formatWan(totalExpense)}万</strong>
-        </div>
-        <div className="fresh-stat-tile">
-          <span>财务评级</span>
-          <div className="flex items-center gap-2 mt-1">
-            <strong>{healthRating}</strong>
-            <span className={clsx('px-2 py-0.5 text-[10px] font-black border-2', toneClasses[rating.tone])}>
-              {rating.label}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <section className="fresh-ticket space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <h3 className="text-lg font-black text-[#173126]">工资压力监控</h3>
-          <span className={clsx('px-2 py-0.5 text-[10px] font-black border-2', toneClasses[wageTone])}>
-            {cap.wage_pressure_pct}%
-          </span>
-        </div>
-        <div className="fresh-meter-track h-4">
-          <div className={`fresh-meter-fill tone-${wageTone}`} style={{ width: `${Math.min(cap.wage_pressure_pct, 100)}%` }} />
-        </div>
-        <div className="flex items-center justify-between text-xs font-bold text-[#466353]">
-          <span>当前: {formatWan(cap.wage_bill)}万</span>
-          <span>参考线: {formatWan(cap.wage_cap)}万</span>
-        </div>
-        {cap.wage_pressure_pct > 90 && (
-          <div className="p-2 bg-[#FF6F59]/12 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-xs font-black">
-            工资压力偏高，会影响财务健康
-          </div>
-        )}
-      </section>
-
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="fresh-ticket space-y-4">
-          <h3 className="text-lg font-black text-[#173126]">收入构成</h3>
-          {incomeItems.map((item) => (
-            <Meter key={item.label} label={item.label} value={item.value} total={totalIncome} tone={item.tone} />
-          ))}
-          {incomeItems.length === 0 && (
-            <p className="text-sm font-bold text-[#466353]">暂无收入记录</p>
-          )}
-          <Link to="/finance/income" className="inline-flex items-center gap-1 text-sm font-black text-[#1F5F43] hover:text-[#173126] transition-colors">
-            查看明细 <ChevronRight className="w-3 h-3" />
-          </Link>
-        </div>
-
-        <div className="fresh-ticket space-y-4">
-          <h3 className="text-lg font-black text-[#173126]">支出构成</h3>
-          {expenseItems.map((item) => (
-            <Meter key={item.label} label={item.label} value={item.value} total={totalExpense} tone={item.tone} />
-          ))}
-          {expenseItems.length === 0 && (
-            <p className="text-sm font-bold text-[#466353]">暂无支出记录</p>
-          )}
-          <Link to="/finance/expense" className="inline-flex items-center gap-1 text-sm font-black text-[#1F5F43] hover:text-[#173126] transition-colors">
-            查看明细 <ChevronRight className="w-3 h-3" />
-          </Link>
-        </div>
-      </section>
-    </div>
-  )
+      {pct>90 && <p className="text-gold mt-4 text-sm">工资占比偏高，签约前请检查剩余额度。</p>}
+    </section>
+  </div>
 }

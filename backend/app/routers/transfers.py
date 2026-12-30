@@ -5,12 +5,15 @@ Transfer Market API - 转会市场路由
 from typing import Optional
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, Query
+from secrets import compare_digest
+
+from fastapi import APIRouter, Depends, Query, Header, HTTPException
+from app.config import get_settings
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc, asc, func
 from sqlalchemy.orm import aliased
 
-from app.dependencies import get_db, get_current_user
+from app.dependencies import get_db, get_current_user, require_team_manager
 from app.schemas import BaseSchema, ResponseSchema, PaginatedResponse
 from app.models import (
     Player,
@@ -100,19 +103,24 @@ async def get_transfer_market(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
+    search: Optional[str] = None,
 ):
     """获取可交易球员列表（含挂牌状态）"""
-    season_result = await db.execute(select(Season).where(Season.status == SeasonStatus.ONGOING).order_by(desc(Season.season_number)).limit(1))
-    season = season_result.scalar_one_or_none()
-    current_season_number = season.season_number if season else 0
+    from app.models.league import League
 
-    # 查询所有有队非退役球员
-    query = select(Player, Team).join(Team, Player.team_id == Team.id).where(
-        and_(
-            Player.team_id.isnot(None),
-            Player.status != PlayerStatus.RETIRED,
-        )
-    )
+    query = (select(Player, Team, TransferListing, League.level)
+             .join(Team, Player.team_id == Team.id)
+             .outerjoin(League, Team.current_league_id == League.id)
+             .outerjoin(TransferListing, and_(
+                 TransferListing.player_id == Player.id,
+                 TransferListing.seller_team_id == Team.id,
+                 TransferListing.status == TransferListingStatus.ACTIVE,
+             ))
+             .where(Player.status != PlayerStatus.RETIRED))
+    if is_listed is not None:
+        query = query.where(TransferListing.id.isnot(None) if is_listed else TransferListing.id.is_(None))
+    if search and search.strip():
+        query = query.where(Player.name.contains(search.strip(), autoescape=True))
     if position:
         query = query.where(Player.position == position)
     if min_ovr:
@@ -120,42 +128,23 @@ async def get_transfer_market(
     if max_ovr:
         query = query.where(Player.ovr <= max_ovr)
     if min_age:
-        query = query.where(Player.birth_offset <= -min_age)
+        query = query.where(Player.age >= min_age)
     if max_age:
-        query = query.where(Player.birth_offset >= -max_age)
+        query = query.where(Player.age <= max_age)
 
     # 计数
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    query = query.order_by(desc(Player.ovr)).offset((page - 1) * page_size).limit(page_size)
+    query = query.order_by(desc(Player.ovr), Player.id).offset((page - 1) * page_size).limit(page_size)
     result = await db.execute(query)
     rows = result.all()
 
-    transfer_service = TransferService(db)
     items = []
-    for player, team in rows:
-        age = current_season_number + abs(player.birth_offset)
-        market_value = await transfer_service.calculate_market_value(player.id, team.id)
-
-        # 查询是否挂牌
-        listing_result = await db.execute(
-            select(TransferListing).where(
-                and_(
-                    TransferListing.player_id == player.id,
-                    TransferListing.status == TransferListingStatus.ACTIVE,
-                )
-            )
-        )
-        listing = listing_result.scalar_one_or_none()
-
-        if is_listed is not None:
-            if is_listed and not listing:
-                continue
-            if not is_listed and listing:
-                continue
-
+    for player, team, listing, level in rows:
+        age = player.age
+        market_value = TransferService.value_for(player, level or 3)
         item = {
             "player_id": player.id,
             "name": player.name,
@@ -209,7 +198,7 @@ async def get_listings(
             "name": player.name,
             "position": player.position.value,
             "ovr": player.ovr,
-            "age": abs(player.birth_offset),
+            "age": player.age,
             "list_price": float(listing.list_price),
             "market_value": float(listing.market_value_snapshot),
             "seller_team_id": listing.seller_team_id,
@@ -269,7 +258,7 @@ async def get_public_offers(
     )
 
 
-@router.get("/offers/received", response_model=ResponseSchema[PaginatedResponse[dict]], summary="收到的报价")
+@router.get("/offers/received", response_model=ResponseSchema[PaginatedResponse[dict]], summary="收到的报价", dependencies=[Depends(require_team_manager)])
 async def get_received_offers(
     team_id: str = Query(..., description="球队ID"),
     status: Optional[str] = Query(None),
@@ -278,7 +267,10 @@ async def get_received_offers(
     db: AsyncSession = Depends(get_db),
 ):
     """获取某球队收到的报价"""
-    query = select(TransferOffer, Player).join(Player, TransferOffer.player_id == Player.id).where(
+    now = await TransferService(db).clock_service.now()
+    query = select(TransferOffer, Player, TransferNegotiation).join(
+        Player, TransferOffer.player_id == Player.id
+    ).outerjoin(TransferNegotiation, TransferNegotiation.id == TransferOffer.negotiation_id).where(
         TransferOffer.receiver_team_id == team_id
     )
     if status:
@@ -292,9 +284,7 @@ async def get_received_offers(
     rows = (await db.execute(query)).all()
 
     items = []
-    for offer, player in rows:
-        negotiation = await db.execute(select(TransferNegotiation).where(TransferNegotiation.id == offer.negotiation_id))
-        neg = negotiation.scalar_one_or_none()
+    for offer, player, neg in rows:
         items.append({
             "offer_id": offer.id,
             "negotiation_id": offer.negotiation_id,
@@ -305,7 +295,11 @@ async def get_received_offers(
             "status": offer.status.value,
             "buyer_team_id": offer.buyer_team_id,
             "expires_at": offer.expires_at.isoformat(),
-            "can_counter": neg.counter_used if neg else False,
+            "can_counter": bool(
+                neg and neg.status == NegotiationStatus.OPEN and not neg.counter_used
+                and offer.status == OfferStatus.PENDING_RESPONSE
+                and offer.offer_kind == OfferKind.INITIAL and offer.expires_at > now
+            ),
         })
 
     return ResponseSchema(
@@ -314,7 +308,7 @@ async def get_received_offers(
     )
 
 
-@router.get("/offers/sent", response_model=ResponseSchema[PaginatedResponse[dict]], summary="发出的报价")
+@router.get("/offers/sent", response_model=ResponseSchema[PaginatedResponse[dict]], summary="发出的报价", dependencies=[Depends(require_team_manager)])
 async def get_sent_offers(
     team_id: str = Query(..., description="球队ID"),
     status: Optional[str] = Query(None),
@@ -373,7 +367,7 @@ async def get_player_valuation(
         return ResponseSchema(success=False, message="球员不存在", code=404)
 
     season = await transfer_service._get_current_season()
-    age = (season.season_number if season else 0) + abs(player.birth_offset)
+    age = player.age
     market_value = await transfer_service.calculate_market_value(player_id, team_id)
 
     return ResponseSchema(
@@ -393,8 +387,10 @@ async def list_player_for_sale(
     player_id: str,
     req: ListPlayerRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """将球员挂牌出售"""
+    await require_team_manager(req.team_id, db, user)
     transfer_service = TransferService(db)
     try:
         listing = await transfer_service.list_player(player_id, req.team_id, req.list_price)
@@ -411,7 +407,7 @@ async def list_player_for_sale(
         return ResponseSchema(success=False, message=str(e), code=400)
 
 
-@router.post("/listings/{listing_id}/cancel", response_model=ResponseSchema[dict], summary="撤销挂牌")
+@router.post("/listings/{listing_id}/cancel", response_model=ResponseSchema[dict], summary="撤销挂牌", dependencies=[Depends(require_team_manager)])
 async def cancel_player_listing(
     listing_id: str,
     team_id: str = Query(..., description="球队ID"),
@@ -430,8 +426,10 @@ async def cancel_player_listing(
 async def create_transfer_offer(
     req: CreateOfferRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """向其他球队球员发送转会报价"""
+    await require_team_manager(req.buyer_team_id, db, user)
     transfer_service = TransferService(db)
     try:
         offer = await transfer_service.create_offer(
@@ -458,8 +456,10 @@ async def accept_transfer_offer(
     offer_id: str,
     actor_team_id: str = Query(..., description="操作方球队ID"),
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """接受转会报价"""
+    await require_team_manager(actor_team_id, db, user)
     transfer_service = TransferService(db)
     try:
         record = await transfer_service.accept_offer(offer_id, actor_team_id)
@@ -480,8 +480,10 @@ async def reject_transfer_offer(
     offer_id: str,
     actor_team_id: str = Query(..., description="操作方球队ID"),
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """拒绝转会报价"""
+    await require_team_manager(actor_team_id, db, user)
     transfer_service = TransferService(db)
     try:
         offer = await transfer_service.reject_offer(offer_id, actor_team_id)
@@ -495,8 +497,10 @@ async def counter_transfer_offer(
     offer_id: str,
     req: CounterOfferRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """对初始报价发起反报价"""
+    await require_team_manager(req.seller_team_id, db, user)
     transfer_service = TransferService(db)
     try:
         counter = await transfer_service.create_counter_offer(offer_id, req.seller_team_id, req.amount)
@@ -518,8 +522,10 @@ async def create_final_transfer_offer(
     negotiation_id: str,
     req: FinalOfferRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """对反报价提交最终报价"""
+    await require_team_manager(req.buyer_team_id, db, user)
     transfer_service = TransferService(db)
     try:
         final = await transfer_service.create_final_offer(negotiation_id, req.buyer_team_id, req.amount)
@@ -540,7 +546,7 @@ async def create_final_transfer_offer(
 # 解约
 # =====================================================================
 
-@router.post("/players/{player_id}/release/preview", response_model=ResponseSchema[ReleasePreviewResponse], summary="解约预览")
+@router.post("/players/{player_id}/release/preview", response_model=ResponseSchema[ReleasePreviewResponse], summary="解约预览", dependencies=[Depends(require_team_manager)])
 async def preview_release(
     player_id: str,
     team_id: str = Query(..., description="球队ID"),
@@ -555,7 +561,7 @@ async def preview_release(
         return ResponseSchema(success=False, message=str(e), code=400)
 
 
-@router.post("/players/{player_id}/release", response_model=ResponseSchema[dict], summary="解约球员")
+@router.post("/players/{player_id}/release", response_model=ResponseSchema[dict], summary="解约球员", dependencies=[Depends(require_team_manager)])
 async def release_player(
     player_id: str,
     team_id: str = Query(..., description="球队ID"),
@@ -647,9 +653,13 @@ async def get_transfer_history(
 
 @router.post("/admin/ai-scan", response_model=ResponseSchema[dict], summary="触发AI转会扫描")
 async def trigger_ai_transfer_scan(
+    x_ai_scan_key: str | None = Header(None),
     db: AsyncSession = Depends(get_db),
 ):
     """手动触发 AI 转会市场扫描（开发/测试用）"""
+    expected = get_settings().AI_SCAN_API_KEY
+    if not expected or not x_ai_scan_key or not compare_digest(expected.encode(), x_ai_scan_key.encode()):
+        raise HTTPException(403, "仅内部任务可以触发转会扫描")
     ai_service = AITransferService(db)
     stats = await ai_service.run_ai_transfer_market_scan()
     return ResponseSchema(success=True, data=stats)

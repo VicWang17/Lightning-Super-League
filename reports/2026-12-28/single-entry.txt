@@ -1,0 +1,3 @@
+Results before attempt 0
+Waited seconds 95.528
+Existing result True events 1849

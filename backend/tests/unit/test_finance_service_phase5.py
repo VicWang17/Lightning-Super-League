@@ -178,9 +178,14 @@ class TestFreeSigningRestrictions:
         sf = await service._get_or_create_team_season_finance(team.id, season.id)
         sf.overspend_level = OverspendLevel.NONE
         sf.wage_cap = Decimal("1000000.00")
-        sf.wage_bill = Decimal("900000.00")
+        # The roster, not the cached season total, determines remaining space.
+        from app.services.player_generator import PlayerGenerator
+        player = PlayerGenerator().generate_player(team)
+        player.wage = Decimal("900000.00")
+        db.add(player)
         await db.flush()
-
+        assert await service.can_sign_free_player(team.id, season.id, Decimal("100000")) == (True, "")
+        assert sf.wage_bill == Decimal("900000.00")
         can, reason = await service.can_sign_free_player(team.id, season.id, Decimal("200000"))
         assert can is False
         assert "工资帽" in reason or "wage cap" in reason.lower()

@@ -1,0 +1,67 @@
+=== RUN   TestDecisionAudit
+--- PASS: TestDecisionAudit (6.37s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 99035,
+          "Corners": 75,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 206,
+          "Games": 128,
+          "Goals": 627,
+          "GroundBounces": 14070,
+          "Headers": 11442,
+          "HighSpeedChanges": 0,
+          "Injuries": 32,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7152365,
+          "LongestExtraWait": 42,
+          "MaxBallSpeed": 27.31546312713337,
+          "MaxPlayerStep": 0.4363803033011549,
+          "Offsides": 17,
+          "Red": 12,
+          "Restarts": 9368,
+          "Saves": 3699,
+          "Shots": 5312,
+          "Steps": 8698826
+        }
+--- PASS: TestRoundQualification (8.86s)
+=== RUN   TestAttributeCoverage
+    study_test.go:208: abilities 1472 observations
+--- PASS: TestAttributeCoverage (40.88s)
+=== RUN   TestShotAudit
+    study_test.go:208: shots 256 observations
+--- PASS: TestShotAudit (7.71s)
+=== RUN   TestTacticalStudy
+    study_test.go:208: factor 9088 observations
+    study_test.go:208: holdout 2048 observations
+--- PASS: TestTacticalStudy (229.80s)
+=== RUN   TestInstructionProbe
+    study_test.go:208: instructions 128 observations
+--- PASS: TestInstructionProbe (2.20s)
+=== RUN   TestStyleChoices
+    style_test.go:143: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 0 style 1 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.487
+    style_test.go:143: scene 0 style 2 shot/pass/loss/kept [86 8 34 0] release-or-cutoff 1.162
+    style_test.go:143: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.462
+    style_test.go:143: scene 1 style 0 shot/pass/loss/kept [110 18 0 0] release-or-cutoff 0.422
+    style_test.go:143: scene 1 style 1 shot/pass/loss/kept [0 128 0 0] release-or-cutoff 0.425
+    style_test.go:143: scene 1 style 2 shot/pass/loss/kept [12 110 6 0] release-or-cutoff 0.802
+    style_test.go:143: scene 1 style 3 shot/pass/loss/kept [24 104 0 0] release-or-cutoff 0.484
+    style_test.go:143: scene 2 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.512
+    style_test.go:143: scene 2 style 1 shot/pass/loss/kept [104 24 0 0] release-or-cutoff 0.797
+    style_test.go:143: scene 2 style 2 shot/pass/loss/kept [116 12 0 0] release-or-cutoff 0.850
+    style_test.go:143: scene 2 style 3 shot/pass/loss/kept [120 8 0 0] release-or-cutoff 0.787
+    style_test.go:143: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 3 style 1 shot/pass/loss/kept [124 4 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 3 style 2 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.425
+    style_test.go:143: scene 4 style 1 shot/pass/loss/kept [126 2 0 0] release-or-cutoff 0.775
+    style_test.go:143: scene 4 style 2 shot/pass/loss/kept [54 12 62 0] release-or-cutoff 1.545
+    style_test.go:143: scene 4 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.716
+--- PASS: TestStyleChoices (0.43s)
+PASS
+ok  	match-engine/internal/pitch	296.677s

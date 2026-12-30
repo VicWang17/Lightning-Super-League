@@ -1,0 +1,1965 @@
+{
+  "world": "safe23",
+  "source": "reports/2026-12-23/safe-source.sha256",
+  "events": 10112,
+  "event_counts": {
+    "season_start": 4,
+    "match_preview_reminder": 64,
+    "training_reminder": 85,
+    "season_finance_initialized": 4,
+    "tactics_reminder": 64,
+    "match_day": 85,
+    "match_result_notification": 6437,
+    "training_day": 84,
+    "ai_transfer_market_scan": 84,
+    "ai_transfer_offer_response": 387,
+    "youth_training": 42,
+    "wages_paid": 18,
+    "youth_refresh": 6,
+    "cup_progression": 21,
+    "transfer_listing_deadline": 2325,
+    "transfer_offer_expires": 381,
+    "budget_window_opened": 3,
+    "promotion_relegation": 9,
+    "budget_window_closed": 3,
+    "season_finance_closed": 3,
+    "season_end": 3
+  },
+  "repeated_event_ids": 0,
+  "matches_by_day": {
+    "2026-12-28": 128,
+    "2026-12-29": 128,
+    "2026-12-30": 128,
+    "2026-12-31": 112,
+    "2027-01-01": 128,
+    "2027-01-02": 80,
+    "2027-01-03": 128,
+    "2027-01-04": 48,
+    "2027-01-05": 128,
+    "2027-01-06": 24,
+    "2027-01-07": 128,
+    "2027-01-08": 12,
+    "2027-01-09": 128,
+    "2027-01-10": 6,
+    "2027-01-11": 128,
+    "2027-01-12": 128,
+    "2027-01-13": 128,
+    "2027-01-14": 128,
+    "2027-01-15": 128,
+    "2027-01-16": 128,
+    "2027-01-17": 1,
+    "2027-01-18": 0,
+    "2027-01-19": 12,
+    "2027-01-20": 0,
+    "2027-01-21": 16,
+    "2027-01-22": 0,
+    "2027-01-23": 0,
+    "2027-01-24": 0,
+    "2027-01-25": 128,
+    "2027-01-26": 128,
+    "2027-01-27": 128,
+    "2027-01-28": 112,
+    "2027-01-29": 128,
+    "2027-01-30": 80,
+    "2027-01-31": 128,
+    "2027-02-01": 48,
+    "2027-02-02": 128,
+    "2027-02-03": 24,
+    "2027-02-04": 128,
+    "2027-02-05": 12,
+    "2027-02-06": 128,
+    "2027-02-07": 6,
+    "2027-02-08": 128,
+    "2027-02-09": 128,
+    "2027-02-10": 128,
+    "2027-02-11": 128,
+    "2027-02-12": 128,
+    "2027-02-13": 128,
+    "2027-02-14": 1,
+    "2027-02-15": 0,
+    "2027-02-16": 12,
+    "2027-02-17": 0,
+    "2027-02-18": 16,
+    "2027-02-19": 0,
+    "2027-02-20": 0,
+    "2027-02-21": 0,
+    "2027-02-22": 128,
+    "2027-02-23": 128,
+    "2027-02-24": 128,
+    "2027-02-25": 112,
+    "2027-02-26": 128,
+    "2027-02-27": 80,
+    "2027-02-28": 128,
+    "2027-03-01": 48,
+    "2027-03-02": 128,
+    "2027-03-03": 24,
+    "2027-03-04": 128,
+    "2027-03-05": 12,
+    "2027-03-06": 128,
+    "2027-03-07": 6,
+    "2027-03-08": 128,
+    "2027-03-09": 128,
+    "2027-03-10": 128,
+    "2027-03-11": 128,
+    "2027-03-12": 128,
+    "2027-03-13": 128,
+    "2027-03-14": 1,
+    "2027-03-15": 0,
+    "2027-03-16": 12,
+    "2027-03-17": 0,
+    "2027-03-18": 16,
+    "2027-03-19": 0,
+    "2027-03-20": 0,
+    "2027-03-21": 0,
+    "2027-03-22": 128
+  },
+  "total_matches": 6437,
+  "checkpoints": 300,
+  "checkpoints_with_issues": {},
+  "milestones": [
+    {
+      "point": "start",
+      "clock": "2026-12-28 00:00:00",
+      "queue": {
+        "pending": 192
+      },
+      "seasons": [
+        [
+          1,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 0,
+      "players": {
+        "ACTIVE": 3840
+      },
+      "ownership": {
+        "signed": 3840,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "e77e835a45684bf50b94e80667cf7029a58915bfd6965c3cf58afa37eb2714e2",
+      "roster_violations": 0,
+      "money": {
+        "balance": "3680000000.00",
+        "income": "0.00",
+        "expense": "0.00",
+        "ledger_entries": 0
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 0,
+      "results": 0,
+      "scores": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "cups": 0
+    },
+    {
+      "point": "000001_season_start",
+      "clock": "2026-12-28 08:00:00",
+      "queue": {
+        "completed": 1,
+        "pending": 191
+      },
+      "seasons": [
+        [
+          1,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 0,
+      "players": {
+        "ACTIVE": 3840
+      },
+      "ownership": {
+        "signed": 3840,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "e77e835a45684bf50b94e80667cf7029a58915bfd6965c3cf58afa37eb2714e2",
+      "roster_violations": 0,
+      "money": {
+        "balance": "3680000000.00",
+        "income": "0.00",
+        "expense": "0.00",
+        "ledger_entries": 0
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 0,
+      "results": 0,
+      "scores": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "cups": 0
+    },
+    {
+      "point": "000006_match_day",
+      "clock": "2026-12-28 20:00:00",
+      "queue": {
+        "completed": 6,
+        "pending": 314
+      },
+      "seasons": [
+        [
+          1,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 0,
+      "players": {
+        "ACTIVE": 3826,
+        "SUSPENDED": 11,
+        "INJURED": 3
+      },
+      "ownership": {
+        "signed": 3840,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "ee86cf5218561190f7ef0dcd61cdad5e0c506d19f4faa38ab5110e87f0a63c9d",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4100002400.00",
+        "income": "531403000.00",
+        "expense": "111400600.00",
+        "ledger_entries": 1073
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 128,
+      "results": 128,
+      "scores": "80dcd0e376850619977825f67220c92d72087e8fa22d093447096f152a155eab",
+      "cups": 0
+    },
+    {
+      "point": "000154_promotion_relegation",
+      "clock": "2027-01-17 23:00:00",
+      "queue": {
+        "completed": 3059,
+        "pending": 204
+      },
+      "seasons": [
+        [
+          1,
+          21,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 21,
+      "players": {
+        "ACTIVE": 5850,
+        "INJURED": 43,
+        "SUSPENDED": 25
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "d47f4f7e1a97e7f506a8e0cafe305ed1f1efe10645d758c77958b19a4ad4aa90",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4042756677.00",
+        "income": "773769902.13",
+        "expense": "411013225.13",
+        "ledger_entries": 3776
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2075,
+      "results": 2075,
+      "scores": "29dfda603bdc9b53fbbb7215d75da685ef146633d7447344eb5687bb939dcb14",
+      "cups": 5
+    },
+    {
+      "point": "000165_promotion_relegation",
+      "clock": "2027-01-19 23:00:00",
+      "queue": {
+        "completed": 3175,
+        "pending": 193
+      },
+      "seasons": [
+        [
+          1,
+          23,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 23,
+      "players": {
+        "ACTIVE": 5870,
+        "SUSPENDED": 24,
+        "INJURED": 24
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "2d411bbc97c675c1bc9c76152e0fd97d186d412c84edd89d61c0000938b0145f",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4041515570.80",
+        "income": "805300919.94",
+        "expense": "443785349.14",
+        "ledger_entries": 3785
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2087,
+      "results": 2087,
+      "scores": "c9c13589885a5d9f6aeba25b79fc019473c978f762b738d29d48bb611ca55cb5",
+      "cups": 5
+    },
+    {
+      "point": "000173_match_day",
+      "clock": "2027-01-21 20:00:00",
+      "queue": {
+        "completed": 3279,
+        "pending": 153
+      },
+      "seasons": [
+        [
+          1,
+          25,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 24,
+      "players": {
+        "ACTIVE": 5874,
+        "SUSPENDED": 26,
+        "INJURED": 18
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "56570dc2c9d591874541566b84530f281234d6417e924daa9c306e8a2f7025fa",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4018758351.67",
+        "income": "805818419.94",
+        "expense": "467060068.27",
+        "ledger_entries": 4046
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "000178_match_day",
+      "clock": "2027-01-22 20:00:00",
+      "queue": {
+        "completed": 3346,
+        "pending": 134
+      },
+      "seasons": [
+        [
+          1,
+          26,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 25,
+      "players": {
+        "ACTIVE": 5880,
+        "SUSPENDED": 26,
+        "INJURED": 12
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "56570dc2c9d591874541566b84530f281234d6417e924daa9c306e8a2f7025fa",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4018758351.67",
+        "income": "805818419.94",
+        "expense": "467060068.27",
+        "ledger_entries": 4046
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "000182_match_day",
+      "clock": "2027-01-23 20:00:00",
+      "queue": {
+        "completed": 3394,
+        "pending": 122
+      },
+      "seasons": [
+        [
+          1,
+          27,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 26,
+      "players": {
+        "ACTIVE": 5881,
+        "SUSPENDED": 26,
+        "INJURED": 11
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "56570dc2c9d591874541566b84530f281234d6417e924daa9c306e8a2f7025fa",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4018758351.67",
+        "income": "805818419.94",
+        "expense": "467060068.27",
+        "ledger_entries": 4046
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "000185_promotion_relegation",
+      "clock": "2027-01-23 23:00:00",
+      "queue": {
+        "completed": 3397,
+        "pending": 167
+      },
+      "seasons": [
+        [
+          1,
+          27,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 27,
+      "players": {
+        "ACTIVE": 5883,
+        "SUSPENDED": 26,
+        "INJURED": 9
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "28dabe41c39aa99cd54043148e8535f227abc125fbde790aea7144cdabfe72ad",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4018758351.67",
+        "income": "805818419.94",
+        "expense": "467060068.27",
+        "ledger_entries": 4046
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "000188_match_day",
+      "clock": "2027-01-24 20:00:00",
+      "queue": {
+        "completed": 3448,
+        "pending": 116
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 27,
+      "players": {
+        "ACTIVE": 5883,
+        "SUSPENDED": 26,
+        "INJURED": 9
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "28dabe41c39aa99cd54043148e8535f227abc125fbde790aea7144cdabfe72ad",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4018758351.67",
+        "income": "805818419.94",
+        "expense": "467060068.27",
+        "ledger_entries": 4046
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "000190_season_finance_closed",
+      "clock": "2027-01-24 22:00:00",
+      "queue": {
+        "completed": 3450,
+        "pending": 114
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 28,
+      "players": {
+        "ACTIVE": 5885,
+        "SUSPENDED": 26,
+        "INJURED": 7
+      },
+      "ownership": {
+        "signed": 3870,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "41165c643a84651f93b52490649bbb294794bf7156c3a22f49c50641fccd6f04",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4043158351.67",
+        "income": "830218419.94",
+        "expense": "467060068.27",
+        "ledger_entries": 4302
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "000192_season_end",
+      "clock": "2027-01-24 23:00:00",
+      "queue": {
+        "completed": 3452,
+        "pending": 352
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 28,
+      "players": {
+        "ACTIVE": 5900,
+        "RETIRED": 11,
+        "INJURED": 7
+      },
+      "ownership": {
+        "signed": 4066,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "40862642089f98d27928f1e3eeb873f2f3efc168085e8847dbd0f68684aca8cd",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4037632641.67",
+        "income": "830218419.94",
+        "expense": "472585778.27",
+        "ledger_entries": 4841
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "003613_season_start",
+      "clock": "2027-01-25 08:00:00",
+      "queue": {
+        "completed": 3501,
+        "pending": 303
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 28,
+      "players": {
+        "ACTIVE": 5900,
+        "RETIRED": 11,
+        "INJURED": 7
+      },
+      "ownership": {
+        "signed": 4066,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "a012b831f2cc45bec05e51dcc760894b280c3dda997633f38d5783d5894b9cd0",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4037121477.17",
+        "income": "839930545.45",
+        "expense": "482809068.28",
+        "ledger_entries": 4843
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 2103,
+      "results": 2103,
+      "scores": "064f595408e3fec96853856e9b95c9789e8f1e2f1a1995b128505042a9058cbf",
+      "cups": 5
+    },
+    {
+      "point": "003691_match_day",
+      "clock": "2027-02-04 20:00:00",
+      "queue": {
+        "completed": 5042,
+        "pending": 339
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          11,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 38,
+      "players": {
+        "ACTIVE": 7888,
+        "INJURED": 54,
+        "RETIRED": 11,
+        "SUSPENDED": 19
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "ccd6f4f6e2cf5587e4ddc70e37e90d77edc4a7b45ced1e5222136e3510720936",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4441326458.99",
+        "income": "1522315826.71",
+        "expense": "760989367.72",
+        "ledger_entries": 7453
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 3263,
+      "results": 3263,
+      "scores": "ce6092c956aad406904782d98a3e759ca2249b771c6a949e08b6aef82af9c9e7",
+      "cups": 5
+    },
+    {
+      "point": "003699_match_day",
+      "clock": "2027-02-05 20:00:00",
+      "queue": {
+        "completed": 5213,
+        "pending": 213
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          12,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 39,
+      "players": {
+        "ACTIVE": 7894,
+        "INJURED": 46,
+        "RETIRED": 11,
+        "SUSPENDED": 21
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "9378e4ba7a4b4ca7a5a4d1d02fdd81986a978f077eb2db1c0a60110bee21bd28",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4418603877.81",
+        "income": "1537882772.46",
+        "expense": "799278894.65",
+        "ledger_entries": 7742
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 3275,
+      "results": 3275,
+      "scores": "b0546ad4dc0ea53fb622ab17bb7b9b8363a1fac814376e6f493d2dc7f5e0fd69",
+      "cups": 5
+    },
+    {
+      "point": "003766_promotion_relegation",
+      "clock": "2027-02-14 23:00:00",
+      "queue": {
+        "completed": 6543,
+        "pending": 170
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          21,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 49,
+      "players": {
+        "ACTIVE": 7870,
+        "SUSPENDED": 37,
+        "INJURED": 54,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "e010ae116186d1f55a3bc83f60714f4be9ebe712e4544e1c2ae14d5e729faf3a",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4402169920.84",
+        "income": "1648133761.63",
+        "expense": "925963840.79",
+        "ledger_entries": 8688
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4178,
+      "results": 4178,
+      "scores": "27b31f58e0d9a5a07b40fe912d83d3dc576e550e9b6ccd13f39e8e01e12fc4cd",
+      "cups": 10
+    },
+    {
+      "point": "003777_promotion_relegation",
+      "clock": "2027-02-16 23:00:00",
+      "queue": {
+        "completed": 6640,
+        "pending": 148
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          23,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 51,
+      "players": {
+        "ACTIVE": 7891,
+        "SUSPENDED": 40,
+        "INJURED": 30,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "e26b74b1d772d9cdbfd4cc69bd9d9bc58bd2ccecd8275b09c66bd5b2fa9b97f1",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4401933465.19",
+        "income": "1661716418.98",
+        "expense": "939782953.79",
+        "ledger_entries": 8695
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4190,
+      "results": 4190,
+      "scores": "d4ed157e2a4231b6a9a9284c4dbe2691177876c92b9338ad9c0821255f586155",
+      "cups": 10
+    },
+    {
+      "point": "003785_match_day",
+      "clock": "2027-02-18 20:00:00",
+      "queue": {
+        "completed": 6712,
+        "pending": 119
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          25,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 52,
+      "players": {
+        "ACTIVE": 7906,
+        "SUSPENDED": 37,
+        "INJURED": 18,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "4a6b2b36a9d30a11b87709f4d8af653b85bb1b6065c31edd96d132c57368dac4",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4378958681.71",
+        "income": "1673645207.98",
+        "expense": "974686526.27",
+        "ledger_entries": 8958
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "003790_match_day",
+      "clock": "2027-02-19 20:00:00",
+      "queue": {
+        "completed": 6767,
+        "pending": 106
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          26,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 53,
+      "players": {
+        "ACTIVE": 7912,
+        "SUSPENDED": 37,
+        "INJURED": 12,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "da15905b9d5bfdbd8308afa83fca02d19209fef1a55050cc4bf46ae2b2fe5b29",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4378468103.20",
+        "income": "1682966199.70",
+        "expense": "984498096.50",
+        "ledger_entries": 8960
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "003794_match_day",
+      "clock": "2027-02-20 20:00:00",
+      "queue": {
+        "completed": 6805,
+        "pending": 104
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          27,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 54,
+      "players": {
+        "ACTIVE": 7914,
+        "SUSPENDED": 37,
+        "INJURED": 10,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "da15905b9d5bfdbd8308afa83fca02d19209fef1a55050cc4bf46ae2b2fe5b29",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4378468103.20",
+        "income": "1682966199.70",
+        "expense": "984498096.50",
+        "ledger_entries": 8960
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "003797_promotion_relegation",
+      "clock": "2027-02-20 23:00:00",
+      "queue": {
+        "completed": 6808,
+        "pending": 140
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          27,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 55,
+      "players": {
+        "ACTIVE": 7915,
+        "SUSPENDED": 37,
+        "INJURED": 9,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "491cdbb7bef8efa3983082e2af2ebbf237ff28e6b039af3f351b360d359d631b",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4378468103.20",
+        "income": "1682966199.70",
+        "expense": "984498096.50",
+        "ledger_entries": 8960
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "003800_match_day",
+      "clock": "2027-02-21 20:00:00",
+      "queue": {
+        "completed": 6842,
+        "pending": 106
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 55,
+      "players": {
+        "ACTIVE": 7915,
+        "SUSPENDED": 37,
+        "INJURED": 9,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "7e797248babd071ae7bb775c6e8043df6a29fdf378708facf7b574758c45b69d",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4378077849.16",
+        "income": "1690381026.46",
+        "expense": "992303177.30",
+        "ledger_entries": 8962
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "003802_season_finance_closed",
+      "clock": "2027-02-21 22:00:00",
+      "queue": {
+        "completed": 6844,
+        "pending": 104
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 56,
+      "players": {
+        "ACTIVE": 7917,
+        "SUSPENDED": 37,
+        "INJURED": 7,
+        "RETIRED": 11
+      },
+      "ownership": {
+        "signed": 4072,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "ef2ae9fe1c60495c065d0d49154ebc53a1aa101ddcb685d7e15b53d9e8bd76db",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4402477849.16",
+        "income": "1714781026.46",
+        "expense": "992303177.30",
+        "ledger_entries": 9218
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "003804_season_end",
+      "clock": "2027-02-21 23:00:00",
+      "queue": {
+        "completed": 6846,
+        "pending": 321
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 56,
+      "players": {
+        "ACTIVE": 7931,
+        "INJURED": 7,
+        "RETIRED": 34
+      },
+      "ownership": {
+        "signed": 4145,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "fea18bdd792068155049fefec9b5dcead8deafcf1ac4fbc54a0d0310153a6146",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4394053832.66",
+        "income": "1714781026.46",
+        "expense": "1000727193.80",
+        "ledger_entries": 9992
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "006976_season_start",
+      "clock": "2027-02-22 08:00:00",
+      "queue": {
+        "completed": 6884,
+        "pending": 283
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 56,
+      "players": {
+        "ACTIVE": 7931,
+        "INJURED": 7,
+        "RETIRED": 34
+      },
+      "ownership": {
+        "signed": 4145,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "fea18bdd792068155049fefec9b5dcead8deafcf1ac4fbc54a0d0310153a6146",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4394053832.66",
+        "income": "1714781026.46",
+        "expense": "1000727193.80",
+        "ledger_entries": 9992
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 4206,
+      "results": 4206,
+      "scores": "efba03a3b52374ad14135ff2a62bb7a409182e1e05e0bfdf0d8d74309def3466",
+      "cups": 10
+    },
+    {
+      "point": "007129_promotion_relegation",
+      "clock": "2027-03-14 23:00:00",
+      "queue": {
+        "completed": 9695,
+        "pending": 144
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          21,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 77,
+      "players": {
+        "ACTIVE": 9898,
+        "INJURED": 54,
+        "RETIRED": 34,
+        "SUSPENDED": 36
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "119186165d1a26a8eb70791354fe477d353fc56be8813d88eda674daa3642afd",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4736998656.10",
+        "income": "2389173341.83",
+        "expense": "1332174685.73",
+        "ledger_entries": 13821
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6281,
+      "results": 6281,
+      "scores": "4882609563ade9b76f9bd306797aa3d6a9be1bcad49d282c853a67a1e1bea804",
+      "cups": 15
+    },
+    {
+      "point": "007140_promotion_relegation",
+      "clock": "2027-03-16 23:00:00",
+      "queue": {
+        "completed": 9772,
+        "pending": 130
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          23,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 79,
+      "players": {
+        "ACTIVE": 9921,
+        "RETIRED": 34,
+        "SUSPENDED": 32,
+        "INJURED": 35
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "ec790e56463a6a73137ce8b67e315de99e561f5547ecf347aa9f45134aecc7d1",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4737624156.10",
+        "income": "2389798841.83",
+        "expense": "1332174685.73",
+        "ledger_entries": 13828
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6293,
+      "results": 6293,
+      "scores": "86840d41eca85767453d9035cb85a349d65ecf3f821f793d312c1375e31c1d08",
+      "cups": 15
+    },
+    {
+      "point": "007148_match_day",
+      "clock": "2027-03-18 20:00:00",
+      "queue": {
+        "completed": 9833,
+        "pending": 109
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          25,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 80,
+      "players": {
+        "ACTIVE": 9933,
+        "RETIRED": 34,
+        "INJURED": 23,
+        "SUSPENDED": 32
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "0f0103bd8c7d88900c50b4e06b8c0847b41a98063f7e25b594d963c94e2627bf",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4715256378.99",
+        "income": "2390283341.83",
+        "expense": "1355026962.84",
+        "ledger_entries": 14090
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "007153_match_day",
+      "clock": "2027-03-19 20:00:00",
+      "queue": {
+        "completed": 9880,
+        "pending": 92
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          26,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 81,
+      "players": {
+        "ACTIVE": 9941,
+        "RETIRED": 34,
+        "INJURED": 15,
+        "SUSPENDED": 32
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "cdd7419ee2a93da3cf3f0a4e2d06a584ff9efb5eb3c716f64d7ccf0806aa58b2",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4713727555.85",
+        "income": "2419330981.49",
+        "expense": "1385603425.64",
+        "ledger_entries": 14092
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "007157_match_day",
+      "clock": "2027-03-20 20:00:00",
+      "queue": {
+        "completed": 9911,
+        "pending": 88
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          27,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 82,
+      "players": {
+        "ACTIVE": 9944,
+        "RETIRED": 34,
+        "INJURED": 12,
+        "SUSPENDED": 32
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "cdd7419ee2a93da3cf3f0a4e2d06a584ff9efb5eb3c716f64d7ccf0806aa58b2",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4713727555.85",
+        "income": "2419330981.49",
+        "expense": "1385603425.64",
+        "ledger_entries": 14092
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "007160_promotion_relegation",
+      "clock": "2027-03-20 23:00:00",
+      "queue": {
+        "completed": 9914,
+        "pending": 121
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          27,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 83,
+      "players": {
+        "ACTIVE": 9947,
+        "RETIRED": 34,
+        "INJURED": 9,
+        "SUSPENDED": 32
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "3692977befce3bdd6beb4750919cd4cda794bafba7bc4768e095c69d53174349",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4713727555.85",
+        "income": "2419330981.49",
+        "expense": "1385603425.64",
+        "ledger_entries": 14092
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "007163_match_day",
+      "clock": "2027-03-21 20:00:00",
+      "queue": {
+        "completed": 9945,
+        "pending": 90
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          28,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 83,
+      "players": {
+        "ACTIVE": 9947,
+        "RETIRED": 34,
+        "INJURED": 9,
+        "SUSPENDED": 32
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "3692977befce3bdd6beb4750919cd4cda794bafba7bc4768e095c69d53174349",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4713727555.85",
+        "income": "2419330981.49",
+        "expense": "1385603425.64",
+        "ledger_entries": 14092
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "007165_season_finance_closed",
+      "clock": "2027-03-21 22:00:00",
+      "queue": {
+        "completed": 9947,
+        "pending": 88
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          28,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 84,
+      "players": {
+        "ACTIVE": 9949,
+        "RETIRED": 34,
+        "INJURED": 7,
+        "SUSPENDED": 32
+      },
+      "ownership": {
+        "signed": 4147,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "f27941256d535057bd9df77f05fe3aaf91e6892968bc75dfabdc9b35d01ef6a2",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4738127555.85",
+        "income": "2443730981.49",
+        "expense": "1385603425.64",
+        "ledger_entries": 14348
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "007167_season_end",
+      "clock": "2027-03-21 23:00:00",
+      "queue": {
+        "completed": 9949,
+        "pending": 305
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          4,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 84,
+      "players": {
+        "ACTIVE": 9968,
+        "RETIRED": 47,
+        "INJURED": 7
+      },
+      "ownership": {
+        "signed": 4161,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "5536d6fba9c48ee8e719a27c737610d41d024a5c0e18b333e6cbfc39f61746b4",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4727015918.15",
+        "income": "2443730981.49",
+        "expense": "1396715063.34",
+        "ledger_entries": 15287
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "010063_season_start",
+      "clock": "2027-03-22 08:00:00",
+      "queue": {
+        "completed": 9979,
+        "pending": 275
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          4,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 84,
+      "players": {
+        "ACTIVE": 9968,
+        "RETIRED": 47,
+        "INJURED": 7
+      },
+      "ownership": {
+        "signed": 4161,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "5536d6fba9c48ee8e719a27c737610d41d024a5c0e18b333e6cbfc39f61746b4",
+      "roster_violations": 0,
+      "money": {
+        "balance": "4727015918.15",
+        "income": "2443730981.49",
+        "expense": "1396715063.34",
+        "ledger_entries": 15287
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6309,
+      "results": 6309,
+      "scores": "84f71a6c0b4f57a948c05ab8db3d1223b70adee022fa386ef58307e270396d9e",
+      "cups": 15
+    },
+    {
+      "point": "010068_match_day",
+      "clock": "2027-03-22 20:00:00",
+      "queue": {
+        "completed": 9984,
+        "pending": 398
+      },
+      "seasons": [
+        [
+          1,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          2,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          3,
+          28,
+          28,
+          "FINISHED"
+        ],
+        [
+          4,
+          1,
+          28,
+          "ONGOING"
+        ]
+      ],
+      "daily_recovery": 84,
+      "players": {
+        "ACTIVE": 9950,
+        "RETIRED": 47,
+        "INJURED": 15,
+        "SUSPENDED": 10
+      },
+      "ownership": {
+        "signed": 4161,
+        "missing": 0,
+        "duplicates": 0,
+        "wrong_team": 0,
+        "terms": 0
+      },
+      "orphan_contracts": 0,
+      "teams": "46158dfded9f1803bfe2cf637b850aea02b3220ee975bd44ff5ef13b107c5f25",
+      "roster_violations": 0,
+      "money": {
+        "balance": "5114187321.78",
+        "income": "2973844981.49",
+        "expense": "1539657659.71",
+        "ledger_entries": 16369
+      },
+      "ledger_gaps": {},
+      "season_ledger_gaps": 0,
+      "finished": 6437,
+      "results": 6437,
+      "scores": "bc5dd547c596e6807818709eb3d139e3cb3e0af55842dce8e11fbe5942ad8e9a",
+      "cups": 15
+    }
+  ]
+}

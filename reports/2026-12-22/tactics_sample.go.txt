@@ -1,0 +1,48 @@
+package engine
+
+import (
+	"match-engine/internal/config"
+	"match-engine/internal/domain"
+	"testing"
+)
+
+func TestLSLPlanning(t *testing.T) {
+	for k := 0; k < 3; k++ {
+		a, b := domain.DefaultTeamInstructions(), domain.DefaultTeamInstructions()
+		var x, y func(domain.TacticalSummary) int
+		switch k {
+		case 0:
+			a.InPossession.AttackRoute = "center"
+			b.InPossession.AttackRoute = "both_wings"
+			x = sumCenterEvents
+			y = sumWingEvents
+		case 1:
+			a.InPossession.PassingRisk = 0
+			b.InPossession.PassingRisk = 4
+			x = sumSafePassEvents
+			y = sumRiskyPassEvents
+		case 2:
+			a.InPossession.BuildUpStyle = "short"
+			b.InPossession.BuildUpStyle = "long_ball"
+			x = func(s domain.TacticalSummary) int {
+				return s.EventCounts[config.EventShortPass] + s.EventCounts[config.EventBuildUp] + s.EventCounts[config.EventPivotPass]
+			}
+			y = func(s domain.TacticalSummary) int {
+				return s.EventCounts[config.EventLongPass] + s.EventCounts[config.EventPassOverTop] + s.EventCounts[config.EventLobPass]
+			}
+		}
+		var stats [2][2]int
+		for i := 1; i <= 250; i++ {
+			for h := 0; h <= 1; h++ {
+				teams := [2]domain.TeamSetup{teamWithInstructions("A", a), teamWithInstructions("B", b)}
+				result := NewSimulator(uint64(i)).Simulate(domain.SimulateRequest{MatchID: "lsl", HomeAdvantage: false, HomeTeam: teams[h], AwayTeam: teams[1-h]})
+				for j := 0; j < 2; j++ {
+					s := result.TacticalSummaries[j^h]
+					stats[j][0] += x(s)
+					stats[j][1] += y(s)
+				}
+			}
+		}
+		t.Log(k, stats)
+	}
+}

@@ -1,0 +1,35 @@
+# Read-only scope review, test-only in-memory synthetic teams.
+from app.models.league import LeagueStanding
+from app.services.honor_service import HonorService
+from app.models.season import Season, SeasonStatus
+from sqlalchemy import select, cast, String
+
+@pytest.mark.asyncio
+async def test_honor_retry(db, transfer_setup):
+    service = HonorService(db)
+    team = transfer_setup['team_a']
+    season = transfer_setup['season']
+    for _ in range(2):
+        await service.award_cup_champion(team.id,season.id,'test-cup','闪电杯')
+        await service.award_league_champion(team.id,season.id,transfer_setup['league'].id,'测试联赛',1)
+        honors = await service.get_team_honors(team.id)
+        print('cup and league totals', honors.total_cup_titles, honors.total_league_titles)
+    team.name = 'Renamed'
+    await db.flush()
+    after = await service.get_team_honors(team.id)
+    print('after rename',len(after.honors), 'honor fields', sorted(after.honors[0].model_dump()))
+
+@pytest.mark.asyncio
+async def test_world_ranking(db, transfer_setup):
+    d=transfer_setup
+    service=HonorService(db)
+    a,b,s,l=d['team_a'],d['team_b'],d['season'],d['league']
+    db.add(LeagueStanding(league_id=l.id,season_id=s.id,team_id=a.id,played=14,won=14,points=42))
+    await service.award_cup_champion(a.id,s.id,'test-a','闪电杯')
+    await service.award_cup_champion(b.id,s.id,'test-b','杰尼杯')
+    for status in (SeasonStatus.ONGOING,SeasonStatus.FINISHED):
+        s.status=status
+        await db.flush()
+        stored=await db.scalar(select(cast(Season.status,String)).where(Season.id==s.id))
+        rows=await service.calculate_world_rankings()
+        print('status',stored, 'rows',[(r.team_name,r.league_score,r.cup_score) for r in rows])

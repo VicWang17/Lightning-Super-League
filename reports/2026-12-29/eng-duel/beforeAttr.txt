@@ -1,0 +1,54 @@
+=== RUN   TestAttributeImpact
+    attribute_skill_test.go:98:
+        ========== ATTRIBUTE IMPACT (+3, 200 matches each) ==========
+    attribute_skill_test.go:143: BASELINE: Win 43.0% | Goals 1.41-1.23 | Shots 7.2-6.9 | PassAcc 80.5-79.3 | Drib 13.2-13.0 | Tack 5.3-5.1 | Poss 50.2
+    attribute_skill_test.go:159: SHO +3: Win 45.0% (delta +2.0%) | Goals 1.62-1.24 | Shots 7.3-6.4 | PassAcc 79.7-79.1 | Drib 12.9-12.8 | Tack 5.0-5.1 | Poss 50.7
+    attribute_skill_test.go:169: SHO +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: PAS +3: Win 40.0% (delta -3.0%) | Goals 1.44-1.48 | Shots 8.2-6.7 | PassAcc 81.8-81.2 | Drib 13.8-12.1 | Tack 4.5-5.5 | Poss 52.8
+    attribute_skill_test.go:169: PAS +3: win rate 40.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DRI +3: Win 45.0% (delta +2.0%) | Goals 1.48-1.41 | Shots 8.0-6.8 | PassAcc 79.4-79.5 | Drib 12.8-12.8 | Tack 4.9-5.4 | Poss 51.4
+    attribute_skill_test.go:169: DRI +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: SPD +3: Win 37.5% (delta -5.5%) | Goals 1.30-1.35 | Shots 7.3-6.4 | PassAcc 79.2-78.6 | Drib 13.2-12.4 | Tack 4.9-5.5 | Poss 52.2
+    attribute_skill_test.go:169: SPD +3: win rate 37.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: STR +3: Win 40.0% (delta -3.0%) | Goals 1.43-1.34 | Shots 7.2-7.1 | PassAcc 79.4-79.9 | Drib 12.2-13.1 | Tack 5.2-5.5 | Poss 50.8
+    attribute_skill_test.go:169: STR +3: win rate 40.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DEF +3: Win 41.2% (delta -1.7%) | Goals 1.55-1.29 | Shots 7.8-6.0 | PassAcc 78.3-78.2 | Drib 13.4-12.6 | Tack 4.8-5.5 | Poss 52.0
+    attribute_skill_test.go:169: DEF +3: win rate 41.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: HEA +3: Win 42.5% (delta -0.5%) | Goals 1.41-1.16 | Shots 7.2-6.3 | PassAcc 80.1-79.6 | Drib 12.9-12.8 | Tack 4.8-5.6 | Poss 51.4
+    attribute_skill_test.go:169: HEA +3: win rate 42.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: FIN +3: Win 38.8% (delta -4.2%) | Goals 1.52-1.31 | Shots 6.9-6.8 | PassAcc 79.6-79.7 | Drib 13.2-13.0 | Tack 5.1-4.9 | Poss 50.4
+    attribute_skill_test.go:169: FIN +3: win rate 38.8% below minimum 55.0% — attribute may be ineffective
+    attribute_skill_test.go:159: BAL +3: Win 30.0% (delta -13.0%) | Goals 1.35-1.51 | Shots 7.2-7.1 | PassAcc 79.8-79.8 | Drib 13.1-13.2 | Tack 5.2-5.2 | Poss 51.1
+    attribute_skill_test.go:169: BAL +3: win rate 30.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: ACC +3: Win 38.8% (delta -4.2%) | Goals 1.48-1.31 | Shots 7.6-7.1 | PassAcc 79.7-79.9 | Drib 12.9-13.1 | Tack 5.3-5.3 | Poss 50.4
+    attribute_skill_test.go:169: ACC +3: win rate 38.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: CRO +3: Win 41.2% (delta -1.7%) | Goals 1.51-1.32 | Shots 7.5-7.1 | PassAcc 79.9-79.7 | Drib 13.4-12.8 | Tack 5.0-5.2 | Poss 49.6
+    attribute_skill_test.go:169: CRO +3: win rate 41.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: CON +3: Win 36.2% (delta -6.7%) | Goals 1.30-1.51 | Shots 7.4-7.3 | PassAcc 79.9-81.0 | Drib 12.8-12.1 | Tack 4.8-5.0 | Poss 50.8
+    attribute_skill_test.go:169: CON +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: VIS +3: Win 45.0% (delta +2.0%) | Goals 1.64-1.30 | Shots 8.0-7.7 | PassAcc 80.7-80.8 | Drib 14.0-12.8 | Tack 5.0-5.2 | Poss 51.3
+    attribute_skill_test.go:169: VIS +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: TKL +3: Win 37.5% (delta -5.5%) | Goals 1.29-1.27 | Shots 7.5-6.5 | PassAcc 79.8-78.8 | Drib 12.9-12.0 | Tack 4.5-5.5 | Poss 51.5
+    attribute_skill_test.go:169: TKL +3: win rate 37.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: COM +3: Win 33.8% (delta -9.2%) | Goals 1.39-1.38 | Shots 7.4-7.0 | PassAcc 79.6-78.6 | Drib 12.2-12.7 | Tack 5.5-4.6 | Poss 54.3
+    attribute_skill_test.go:169: COM +3: win rate 33.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: POS +3: Win 43.8% (delta +0.8%) | Goals 1.70-1.32 | Shots 7.9-6.5 | PassAcc 79.5-78.3 | Drib 13.4-12.3 | Tack 5.0-4.1 | Poss 57.5
+    attribute_skill_test.go:169: POS +3: win rate 43.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: SET +3: Win 42.5% (delta -0.5%) | Goals 1.45-1.31 | Shots 6.9-6.5 | PassAcc 79.8-79.9 | Drib 12.6-12.3 | Tack 4.9-4.8 | Poss 53.9
+    attribute_skill_test.go:169: SET +3: win rate 42.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DEC +3: Win 36.2% (delta -6.7%) | Goals 1.36-1.44 | Shots 7.1-6.8 | PassAcc 80.0-77.4 | Drib 13.3-12.2 | Tack 5.0-4.4 | Poss 57.0
+    attribute_skill_test.go:169: DEC +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DEC +3: Win 36.2% (delta -6.7%) | Goals 1.36-1.44 | Shots 7.1-6.8 | PassAcc 80.0-77.4 | Drib 13.3-12.2 | Tack 5.0-4.4 | Poss 57.0
+    attribute_skill_test.go:169: DEC +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:174:
+        --- GK ATTRIBUTE TEST ---
+    attribute_skill_test.go:180: GK SAV +5: Win 53.8% | Conceded 1.18
+    attribute_skill_test.go:182: GK SAV +5: win rate 53.8% below 55%
+    attribute_skill_test.go:180: GK REF +5: Win 51.2% | Conceded 1.30
+    attribute_skill_test.go:182: GK REF +5: win rate 51.2% below 55%
+    attribute_skill_test.go:180: GK POS +5: Win 43.8% | Conceded 1.45
+    attribute_skill_test.go:182: GK POS +5: win rate 43.8% below 55%
+--- FAIL: TestAttributeImpact (68.73s)
+FAIL
+FAIL	match-engine/internal/engine	69.784s
+FAIL

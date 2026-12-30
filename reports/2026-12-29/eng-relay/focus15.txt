@@ -1,0 +1,52 @@
+=== RUN   TestRelayFocus
+    relay_review_test.go:334: repeat 6412 owner 22 facing 0.98 foot 0.42 challenge 0.40 ready 0
+    relay_review_test.go:334: repeat 6413 owner 22 facing 0.89 foot 0.38 challenge 0.40 ready -1
+    relay_review_test.go:334: repeat 6418 owner 22 facing 1.00 foot 0.43 challenge 0.34 ready 0
+    relay_review_test.go:334: repeat 6419 owner 22 facing 0.97 foot 0.42 challenge 0.33 ready -1
+    relay_review_test.go:334: repeat 6420 owner 22 facing 0.86 foot 0.37 challenge 0.32 ready -2
+    relay_review_test.go:334: repeat 6424 owner 22 facing 1.00 foot 0.43 challenge 0.27 ready 1
+    relay_review_test.go:334: repeat 6425 owner 22 facing 1.00 foot 0.43 challenge 0.26 ready 0
+    relay_review_test.go:334: repeat 6426 owner 22 facing 0.96 foot 0.41 challenge 0.25 ready -1
+    relay_review_test.go:334: repeat 6427 owner 22 facing 0.85 foot 0.37 challenge 0.24 ready -2
+    relay_review_test.go:334: repeat 6428 owner 22 facing 0.67 foot 0.29 challenge 0.22 ready 4
+    relay_review_test.go:334: repeat 6432 owner 22 facing 0.99 foot 0.42 challenge 0.17 ready 0
+    relay_review_test.go:334: repeat 6437 owner 22 facing 0.98 foot 0.42 challenge 0.10 ready 0
+    relay_review_test.go:338: repeat 758501 6378
+    relay_review_test.go:334: bare 8160 owner 20 facing 0.98 foot 0.42 challenge 0.88 ready 0
+    relay_review_test.go:334: bare 8161 owner 20 facing 1.00 foot 0.43 challenge 0.83 ready -1
+    relay_review_test.go:334: bare 8162 owner 20 facing 1.00 foot 0.43 challenge 0.78 ready -2
+    relay_review_test.go:334: bare 8163 owner 20 facing 0.99 foot 0.42 challenge 0.74 ready -3
+    relay_review_test.go:334: bare 8164 owner 20 facing 0.96 foot 0.41 challenge 0.70 ready -4
+    relay_review_test.go:334: bare 8190 owner 21 facing 0.55 foot 0.39 challenge 0.00 ready 15
+    relay_review_test.go:334: bare 8205 owner 21 facing 0.98 foot 0.42 challenge 0.32 ready 0
+    relay_review_test.go:334: bare 8206 owner 21 facing 0.89 foot 0.38 challenge 0.26 ready -1
+    relay_review_test.go:334: bare 8207 owner 21 facing 0.73 foot 0.31 challenge 0.21 ready -2
+    relay_review_test.go:334: bare 8230 owner 22 facing 1.00 foot 0.43 challenge 0.33 ready 0
+    relay_review_test.go:334: bare 8231 owner 22 facing 0.96 foot 0.41 challenge 0.33 ready -1
+    relay_review_test.go:334: bare 8232 owner 22 facing 0.85 foot 0.36 challenge 0.32 ready -2
+    relay_review_test.go:334: bare 8233 owner 22 facing 0.67 foot 0.29 challenge 0.30 ready -3
+    relay_review_test.go:334: bare 8234 owner 22 facing 0.44 foot 0.19 challenge 0.29 ready -4
+    relay_review_test.go:334: bare 8235 owner 22 facing 0.18 foot 0.08 challenge 0.26 ready -5
+    relay_review_test.go:334: bare 8236 owner 22 facing -0.10 foot -0.04 challenge 0.22 ready -6
+    relay_review_test.go:334: bare 8272 owner 19 facing 0.91 foot 0.39 challenge 0.22 ready 0
+    relay_review_test.go:334: bare 8273 owner 19 facing 0.99 foot 0.43 challenge 0.17 ready -1
+    relay_review_test.go:334: bare 8274 owner 19 facing 0.99 foot 0.43 challenge 0.12 ready -2
+    relay_review_test.go:334: bare 8275 owner 19 facing 0.92 foot 0.40 challenge 0.07 ready -3
+    relay_review_test.go:334: bare 8276 owner 19 facing 0.78 foot 0.34 challenge 0.02 ready -4
+    relay_review_test.go:338: bare 758501 8140
+    relay_review_test.go:334: instant 42505 owner 22 facing 0.98 foot 0.42 challenge 0.36 ready 0
+    relay_review_test.go:334: instant 42506 owner 22 facing 0.88 foot 0.38 challenge 0.36 ready -1
+    relay_review_test.go:334: instant 42507 owner 22 facing 0.71 foot 0.30 challenge 0.36 ready -2
+    relay_review_test.go:334: instant 42508 owner 22 facing 0.59 foot 0.25 challenge 0.35 ready -3
+    relay_review_test.go:334: instant 42509 owner 22 facing 0.58 foot 0.25 challenge 0.33 ready -4
+    relay_review_test.go:334: instant 42533 owner 21 facing 1.00 foot 0.43 challenge 0.04 ready 1
+    relay_review_test.go:334: instant 42534 owner 21 facing 0.99 foot 0.43 challenge 0.04 ready 0
+    relay_review_test.go:334: instant 42535 owner 21 facing 0.92 foot 0.40 challenge 0.04 ready -1
+    relay_review_test.go:334: instant 42536 owner 21 facing 0.77 foot 0.33 challenge 0.04 ready 4
+    relay_review_test.go:338: instant 758502 42487
+--- PASS: TestRelayFocus (0.31s)
+PASS
+ok  	match-engine/internal/pitch	1.088s
+webgl instant 152 [[0,49.878,25.214,22],[51,55.838,22.103,-1],[102,64.55,23.253,-1],[151,64.55,23.253,-1]]
+webgl bare 152 [[0,26.207,30.393,-1],[51,14.071,18.637,21],[102,15.264,20.336,-1],[151,17.226,18.558,-1]]
+webgl repeat 152 [[0,17.869,8.894,-1],[51,7.984,17.563,22],[102,-0.55,23.274,-1],[151,-0.55,23.274,-1]]

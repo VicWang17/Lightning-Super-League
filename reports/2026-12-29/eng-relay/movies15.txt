@@ -1,0 +1,30 @@
+plant14 identical all frames and events
+plant15 identical all frames and events
+third14 identical all frames and events
+third15 identical all frames and events
+recover14 55093 101
+recover15 55093 101
+switch14 identical all frames and events
+switch15 identical all frames and events
+risk14 identical all frames and events
+risk15 identical all frames and events
+escape14 52212 101
+escape15 52212 101
+plant
+  Duration: 00:00:05.05, start: 0.000000, bitrate: 2117 kb/s
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:05.05 bitrate=N/A speed=47.1x elapsed=0:00:00.10    
+third
+  Duration: 00:00:05.05, start: 0.000000, bitrate: 2131 kb/s
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:05.05 bitrate=N/A speed=  32x elapsed=0:00:00.15    
+recover
+  Duration: 00:00:05.05, start: 0.000000, bitrate: 2157 kb/s
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:05.05 bitrate=N/A speed=32.9x elapsed=0:00:00.15    
+switch
+  Duration: 00:00:05.05, start: 0.000000, bitrate: 2328 kb/s
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:05.05 bitrate=N/A speed=44.3x elapsed=0:00:00.11    
+risk
+  Duration: 00:00:05.05, start: 0.000000, bitrate: 2178 kb/s
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:05.05 bitrate=N/A speed=59.9x elapsed=0:00:00.08    
+escape
+  Duration: 00:00:05.05, start: 0.000000, bitrate: 2234 kb/s
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:05.05 bitrate=N/A speed=41.2x elapsed=0:00:00.12    

@@ -1,0 +1,7 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (16.79s)
+=== RUN   TestLineAudit
+--- PASS: TestLineAudit (12.67s)
+PASS
+ok  	match-engine/internal/pitch	30.101s
+128 digests, 384 match records identical

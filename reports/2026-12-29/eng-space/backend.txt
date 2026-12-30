@@ -1,0 +1,2 @@
+./scripts/sandbox test -q tests
+253 passed, 13633 warnings in 28.69s

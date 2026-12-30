@@ -1,0 +1,15 @@
+field
+frame=472
+out_time=00:00:23.600000
+turn
+frame=81
+out_time=00:00:04.050000
+lost
+frame=81
+out_time=00:00:04.050000
+read
+frame=81
+out_time=00:00:04.050000
+attack
+frame=81
+out_time=00:00:04.050000

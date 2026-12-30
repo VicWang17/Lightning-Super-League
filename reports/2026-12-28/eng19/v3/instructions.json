@@ -1,0 +1,37 @@
+{
+  "route": {
+    "pairs": 16,
+    "Events": 0,
+    "Motion": 0
+  },
+  "transition": {
+    "pairs": 16,
+    "Events": 0,
+    "Motion": 0
+  },
+  "personal": {
+    "pairs": 16,
+    "Events": 0,
+    "Motion": 0
+  },
+  "keeper": {
+    "pairs": 16,
+    "Events": 0,
+    "Motion": 0
+  },
+  "trigger": {
+    "pairs": 16,
+    "Events": 0,
+    "Motion": 0
+  },
+  "rules": {
+    "pairs": 16,
+    "Events": 0,
+    "Motion": 0
+  },
+  "legacy": {
+    "pairs": 16,
+    "Events": 16,
+    "Motion": 16
+  }
+}

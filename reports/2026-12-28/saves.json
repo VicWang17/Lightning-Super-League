@@ -1,0 +1,19 @@
+{
+  "artifacts": {
+    "safe23_matchday.sql.gz": "b70d0fb08cd5031b16e2006104aed911c2046bdf80fa9ad0be6e4dce92afd182",
+    "safe23_preclose.sql.gz": "cdec840d57bab62fcbe59e8831f8c656d317c2cdc8978bf387a37266105a527c",
+    "safe23_s4d1.sql.gz": "d1e3c1bfa67add9237c04a25d3f5fb7b6a68c834584e137ae27e1b11b9081faf",
+    "safe23_season1.sql.gz": "3eeb14ce1c0bfb270492b63eb85397fa66ab0401b7be6f010ad4e9cc269cf8cd",
+    "safe23_season2.sql.gz": "3d3bc44e697c0239e672982a4e754c188f096341d3a2e7246ae8b6d4dbca94ef",
+    "safe23_season3.sql.gz": "672127914d8059fbede9b6d81d7aef665187e1e07c2c4b4ebbb8da6b28ac2ad8"
+  },
+  "verified": true,
+  "final_clock": "2027-03-22 21:00:00",
+  "mode": "step",
+  "event_queue": {
+    "completed": 10112,
+    "pending": 270
+  },
+  "match_results": 6437,
+  "record_precision_warnings": 5
+}

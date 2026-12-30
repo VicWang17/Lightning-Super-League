@@ -1,0 +1,8 @@
+throw (1080, 1200) 20.0 161 8.05
+Mean first-frame difference outside version caption 0.9024132704986947
+cover (1080, 1200) 20.0 161 8.05
+Mean first-frame difference outside version caption 0.9510968405681667
+counter (1080, 1200) 20.0 161 8.05
+Mean first-frame difference outside version caption 0.9096259790256206
+pair (1080, 1200) 20.0 161 8.05
+Mean first-frame difference outside version caption 0.9472935749369441

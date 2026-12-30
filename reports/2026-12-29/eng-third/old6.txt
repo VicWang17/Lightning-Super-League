@@ -1,0 +1,5 @@
+=== RUN   TestBroadcastMatchesOffline
+    round_test.go:76: pitch/6: 128 fixtures, 318102 events, 431 goals. Broadcast, offline and signed-off results agree.
+--- PASS: TestBroadcastMatchesOffline (16.12s)
+PASS
+ok  	match-engine/cmd/pitch-report	16.388s

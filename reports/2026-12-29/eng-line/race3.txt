@@ -1,0 +1,128 @@
+=== RUN   TestDuelBranches
+    duel_branch_test.go:71: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelBranches (0.00s)
+=== RUN   TestDuelIncident
+    duel_branch_test.go:159: requires December 29 locked fixtures
+--- SKIP: TestDuelIncident (0.00s)
+=== RUN   TestDuelSpotKicks
+    duel_branch_test.go:206: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelSpotKicks (0.00s)
+=== RUN   TestDuelReview
+    duel_review_test.go:190: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelReview (0.00s)
+=== RUN   TestDuelClips
+    duel_review_test.go:224: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelClips (0.00s)
+=== RUN   TestDuelBreaks
+    duel_review_test.go:286: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelBreaks (0.00s)
+=== RUN   TestDuelRelay
+--- PASS: TestDuelRelay (0.00s)
+=== RUN   TestDuelBody
+--- PASS: TestDuelBody (0.01s)
+=== RUN   TestDuelBlock
+--- PASS: TestDuelBlock (0.00s)
+=== RUN   TestDuelCover
+--- PASS: TestDuelCover (0.00s)
+=== RUN   TestDuelMouth
+--- PASS: TestDuelMouth (0.00s)
+=== RUN   TestDuelPenalty
+--- PASS: TestDuelPenalty (0.43s)
+=== RUN   TestDuelWidth
+    flank_review_test.go:118: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelWidth (0.00s)
+=== RUN   TestDuelSwitches
+    flank_review_test.go:214: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelSwitches (0.00s)
+=== RUN   TestShotCredit
+--- PASS: TestShotCredit (0.03s)
+=== RUN   TestShotProjection
+    keeper_test.go:101: live vs projection 4096, frame 352, in 2650
+--- PASS: TestShotProjection (0.25s)
+=== RUN   TestKeeperCommitment
+--- PASS: TestKeeperCommitment (0.01s)
+=== RUN   TestShotRecovery
+--- PASS: TestShotRecovery (0.03s)
+=== RUN   TestShotExecution
+    keeper_test.go:237: RMS yaw in radians 0.04512600479953108 0.10260015659336646
+--- PASS: TestShotExecution (0.01s)
+=== RUN   TestPostGoalCrossing
+--- PASS: TestPostGoalCrossing (0.00s)
+=== RUN   TestPenaltyWaitingPositions
+--- PASS: TestPenaltyWaitingPositions (0.00s)
+=== RUN   TestShotAcrossGoalLine
+--- PASS: TestShotAcrossGoalLine (0.00s)
+=== RUN   TestLineEffort
+    lines_test.go:45: load 0.5128, after rest 0.1573, 10m from standing 2.084s tired 1.971s recovered 1.926s fresh
+--- PASS: TestLineEffort (0.00s)
+=== RUN   TestLineThrow
+--- PASS: TestLineThrow (0.04s)
+=== RUN   TestLineHandoff
+--- PASS: TestLineHandoff (0.01s)
+=== RUN   TestLineChoice
+--- PASS: TestLineChoice (0.00s)
+=== RUN   TestLineSnapshot
+--- PASS: TestLineSnapshot (2.13s)
+=== RUN   TestLineSupportAndRecovery
+--- PASS: TestLineSupportAndRecovery (0.00s)
+=== RUN   TestLineAcceleration
+--- PASS: TestLineAcceleration (0.01s)
+=== RUN   TestTimedHeaderAndKeeper
+--- PASS: TestTimedHeaderAndKeeper (0.00s)
+=== RUN   TestPressTiming
+--- PASS: TestPressTiming (0.01s)
+=== RUN   TestPressLateralCover
+--- PASS: TestPressLateralCover (0.00s)
+=== RUN   TestPressRead
+--- PASS: TestPressRead (0.00s)
+=== RUN   TestPressRecovery
+--- PASS: TestPressRecovery (0.36s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.11s)
+=== RUN   TestShotAudit
+    study_test.go:311: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestShotAudit (0.00s)
+PASS
+ok  	match-engine/internal/pitch	5.414s
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.02s)
+=== RUN   TestShotLedger
+--- PASS: TestShotLedger (0.01s)
+PASS
+ok  	match-engine/internal/scorecard	1.272s
+=== RUN   TestRestartDuringCelebration
+    celebration_test.go:36: 1x reconnected 17935, cursor 812
+    celebration_test.go:36: 1x final 67394, 2760 events
+    celebration_test.go:36: 30x reconnected 17935, cursor 812
+    celebration_test.go:36: 30x final 67394, 2760 events
+--- PASS: TestRestartDuringCelebration (7.21s)
+=== RUN   TestRestartDuringDuel
+    celebration_test.go:63: 1x reconnected 2597, cursor 131
+    celebration_test.go:63: 1x reconnected 2598, cursor 132
+    celebration_test.go:63: 1x final 67547, 2730 events
+    celebration_test.go:63: 30x reconnected 2597, cursor 131
+    celebration_test.go:63: 30x reconnected 2598, cursor 132
+    celebration_test.go:63: 30x final 67547, 2730 events
+--- PASS: TestRestartDuringDuel (6.27s)
+=== RUN   TestRestartDuringPress
+    celebration_test.go:88: 1x reconnected 80, cursor 4
+    celebration_test.go:88: 1x reconnected 90, cursor 5
+    celebration_test.go:88: 1x final 67547, 2730 events
+    celebration_test.go:88: 30x reconnected 80, cursor 4
+    celebration_test.go:88: 30x reconnected 90, cursor 5
+    celebration_test.go:88: 30x final 67547, 2730 events
+--- PASS: TestRestartDuringPress (6.45s)
+=== RUN   TestRestartDuringRecovery
+    celebration_test.go:197: 1x reconnected 1856, cursor 96
+    celebration_test.go:197: 1x reconnected 1936, cursor 97
+    celebration_test.go:197: 1x final 67547, 2730 events
+    celebration_test.go:197: 30x reconnected 1856, cursor 96
+    celebration_test.go:197: 30x reconnected 1936, cursor 97
+    celebration_test.go:197: 30x final 67547, 2730 events
+--- PASS: TestRestartDuringRecovery (5.77s)
+=== RUN   TestDurableReplayWithUnobservedTime
+2026/12/29 17:12:55 trial "trial" unavailable during recovery: invalid character 'y' looking for beginning of value
+--- PASS: TestDurableReplayWithUnobservedTime (2.36s)
+PASS
+ok  	match-engine/internal/broadcast	29.564s

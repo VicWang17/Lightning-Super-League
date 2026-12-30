@@ -209,21 +209,17 @@ class TestFinanceOverview:
 
         overview = await service.get_overview(team.id, season.id)
 
-        # Phase 5: 初始化时扣除 youth_budget
-        # locked_total = 10000000 + 350000 + 200000 = 10550000
-        # youth_budget = 10550000 * 0.15 = 1582500
-        # 初始后余额 = 10000000 + 550000 - 1582500 = 8967500
-        # 测试交易: +350000(match) +200000(sponsor) -150000(wage) = +400000
-        # 最终余额 = 8967500 + 400000 = 9367500
-        # 总计收入: 550000 + 350000 + 200000 = 1100000
-        # 总支出: 1582500(youth) + 150000(wage) = 1732500
-        assert overview["current_balance"] == Decimal("9367500.00")
-        assert overview["total_income"] == Decimal("1100000.00")
-        assert overview["total_expense"] == Decimal("1732500.00")
-        assert overview["income_breakdown"]["broadcast"] == Decimal("350000.00")
+        # 当前一级基准，转播 65 万、赞助 155 万、套票 110 万。青训按
+        # (330 万收入 + 100 万可用储备) × 10% 实扣。另有收入 55 万、工资 15 万。
+        assert overview["current_balance"] == Decimal("13270000.00")
+        assert overview["total_income"] == Decimal("3850000.00")
+        assert overview["total_expense"] == Decimal("580000.00")
+        assert overview["income_breakdown"]["broadcast"] == Decimal("650000.00")
+        assert overview["income_breakdown"]["sponsor"] == Decimal("1750000.00")
         assert overview["income_breakdown"]["match_bonus"] == Decimal("350000.00")
         assert overview["expense_breakdown"]["wage"] == Decimal("150000.00")
-        assert overview["expense_breakdown"]["youth"] == Decimal("1582500.00")
+        assert overview["expense_breakdown"]["youth"] == Decimal("430000.00")
+        assert overview["opening_balance"] + overview["total_income"] - overview["total_expense"] == overview["current_balance"]
 
     async def test_wage_cap_pressure_calculation(self, db):
         """工资压力百分比应计算正确"""
@@ -305,16 +301,16 @@ class TestInitializeSeasonFinance:
         sf = await service.initialize_season_finance(team.id, season.id)
         await db.flush()
 
-        # Phase 2/5: 初始化后发放广播+赞助收入，再扣除 youth_budget
-        # level 1: broadcast=350000, sponsor=200000
-        # locked_total = 10000000 + 550000 = 10550000
-        # youth_budget = 10550000 * 0.15 = 1582500
+        # 对照 economy_config，包含套票，只有 10% 期初现金进入预算基数。
         assert sf.opening_balance == Decimal("10000000.00")
-        assert sf.current_balance == Decimal("8967500.00")   # +350000 +200000 - 1582500(youth)
-        assert sf.transfer_budget == Decimal("2637500.00")   # 25% of 10550000
-        assert sf.youth_budget == Decimal("1582500.00")      # 15% of 10550000
-        assert sf.wage_budget == Decimal("5275000.00")       # 50% of 10550000
-        assert sf.reserve_budget == Decimal("1055000.00")    # 10% of 10550000
+        assert sf.projected_income == Decimal("3300000.00")
+        assert sf.locked_budget_total == Decimal("4300000.00")
+        assert sf.current_balance == Decimal("12870000.00")
+        assert sf.transfer_budget == Decimal("1075000.00")
+        assert sf.youth_budget == Decimal("430000.00")
+        assert sf.wage_budget == Decimal("2365000.00")
+        assert sf.reserve_budget == Decimal("430000.00")
+        assert sf.transfer_budget + sf.youth_budget + sf.wage_budget + sf.reserve_budget == sf.locked_budget_total
         assert sf.financial_health == FinancialHealth.B
         assert sf.overspend_level == OverspendLevel.NONE
 

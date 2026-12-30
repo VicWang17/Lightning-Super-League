@@ -1,514 +1,139 @@
-import { useEffect, useState, useCallback } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { clsx } from 'clsx'
-import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Mail as MailIcon,
-  Check,
-  ChevronRight,
-  SquareAlert,
-  ArrowBigUp,
-  Cancel,
-} from '../../components/ui/pixel-icons'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
-import {
-  type MailItem,
-  type MailDetail,
-  type MailListResponse,
-  MailCategory,
-  MAIL_CATEGORY_LABELS,
-  MAIL_CATEGORY_COLORS,
-} from '../../types/mail'
+import { MAIL_CATEGORY_LABELS, type MailDetail, type MailListResponse, MailCategory } from '../../types/mail'
+import { PageHeader } from '../../components/ui/PageHeader'
+import '../../styles/mail.css'
 
-const CATEGORY_CONFIG: {
-  key: MailCategory | 'all'
-  label: string
-}[] = [
-  { key: 'all', label: '全部邮件' },
-  { key: MailCategory.MATCH_PREVIEW, label: MAIL_CATEGORY_LABELS[MailCategory.MATCH_PREVIEW] },
-  { key: MailCategory.MATCH_RESULT, label: MAIL_CATEGORY_LABELS[MailCategory.MATCH_RESULT] },
-  { key: MailCategory.SPONSOR, label: MAIL_CATEGORY_LABELS[MailCategory.SPONSOR] },
-  { key: MailCategory.TRANSFER, label: MAIL_CATEGORY_LABELS[MailCategory.TRANSFER] },
-  { key: MailCategory.FINANCE, label: MAIL_CATEGORY_LABELS[MailCategory.FINANCE] },
-  { key: MailCategory.SYSTEM, label: MAIL_CATEGORY_LABELS[MailCategory.SYSTEM] },
-]
+const categories = Object.values(MailCategory)
+const PAGE_SIZE = 30
+const date = (value:string) => new Date(/[Z+]|-\d\d:\d\d$/.test(value) ? value : value+'Z').toLocaleString('zh-CN',{
+  month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai',
+})
 
-function CategoryBadge({ category }: { category: MailCategory }) {
-  return (
-    <span
-      className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold border"
-      style={{
-        color: MAIL_CATEGORY_COLORS[category],
-        borderColor: `${MAIL_CATEGORY_COLORS[category]}40`,
-        backgroundColor: `${MAIL_CATEGORY_COLORS[category]}15`,
-      }}
-    >
-      {MAIL_CATEGORY_LABELS[category]}
-    </span>
-  )
+function linkTo(mail: MailDetail){
+  const route=mail.related_url || ''
+  if(!/^\/[A-Za-z0-9]/.test(route)) return
+  const [path,query]=route.split('?')
+  const legacy: Record<string,string>={
+    '/tactics':'/team/tactics', '/training':'/training/weekly', '/finance/sponsor':'/finance/overview',
+    '/league':'/leagues', '/schedule':'/match/schedule', '/contracts':'/team/players',
+    '/medical':'/team/players','/season/summary':'/leagues',
+  }
+  if(path.startsWith('/fixtures/')) return '/match/pre?id='+encodeURIComponent(path.slice(10))
+  if(path.startsWith('/matches/')) return '/match/'+encodeURIComponent(path.slice(9))
+  return (legacy[path] || path)+(query?'?'+query:'')
 }
 
-function formatTime(dateStr: string): string {
-  const date = new Date(dateStr)
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-
-  if (days === 0) {
-    const hours = Math.floor(diff / (1000 * 60 * 60))
-    if (hours === 0) {
-      const mins = Math.floor(diff / (1000 * 60))
-      return mins <= 1 ? '刚刚' : `${mins}分钟前`
-    }
-    return `${hours}小时前`
+export default function MailPage(){
+  const [params,setParams]=useSearchParams()
+  const category=categories.find(c=>c===params.get('category'))
+  const unread=params.get('filter')==='unread'
+  const id=params.get('id')
+  const page=Math.max(0,Math.floor(Number(params.get('page'))||1)-1)
+  const [list,setList]=useState<MailListResponse|null>(null)
+  const [reading,setReading]=useState<MailDetail|null>(null)
+  const [revision,setRevision]=useState(0)
+  const [listError,setListError]=useState('')
+  const [readError,setReadError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const change=(patch: Record<string,string|null>)=>{
+    const next=new URLSearchParams(params)
+    Object.entries(patch).forEach(([k,v])=>v?next.set(k,v):next.delete(k))
+    setParams(next)
   }
-  if (days === 1) return '昨天'
-  if (days < 7) return `${days}天前`
-  if (days < 30) return `${Math.floor(days / 7)}周前`
-  return `${date.getMonth() + 1}月${date.getDate()}日`
-}
-
-export default function MailPage() {
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [mails, setMails] = useState<MailListResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [selectedMail, setSelectedMail] = useState<MailDetail | null>(null)
-  const [detailLoading, setDetailLoading] = useState(false)
-
-  const activeCategory = (searchParams.get('category') as MailCategory | 'all') || 'all'
-  const activeFilter = searchParams.get('filter') || 'all' // all | unread
-
-  const fetchMails = useCallback(async () => {
-    setLoading(true)
-    try {
-      const params: Record<string, string> = {}
-      if (activeCategory !== 'all') params.category = activeCategory
-      if (activeFilter === 'unread') params.is_read = 'false'
-      const res = await api.getMails(params)
-      if (res.success) {
-        setMails(res.data)
-      }
-    } catch (err) {
-      console.error('Failed to fetch mails:', err)
-    } finally {
-      setLoading(false)
-    }
-  }, [activeCategory, activeFilter])
-
-  useEffect(() => {
-    fetchMails()
-  }, [fetchMails])
-
-  const handleSelectCategory = (key: MailCategory | 'all') => {
-    const newParams = new URLSearchParams(searchParams)
-    if (key === 'all') {
-      newParams.delete('category')
-    } else {
-      newParams.set('category', key)
-    }
-    setSearchParams(newParams)
-    setSelectedMail(null)
-  }
-
-  const handleFilterChange = (filter: 'all' | 'unread') => {
-    const newParams = new URLSearchParams(searchParams)
-    if (filter === 'all') {
-      newParams.delete('filter')
-    } else {
-      newParams.set('filter', filter)
-    }
-    setSearchParams(newParams)
-  }
-
-  const handleOpenMail = async (mail: MailItem) => {
-    setDetailLoading(true)
-    try {
-      const res = await api.getMailDetail(mail.id)
-      if (res.success) {
-        setSelectedMail(res.data)
-        // 更新本地状态为已读
-        setMails((prev) => {
-          if (!prev) return prev
-          return {
-            ...prev,
-            items: prev.items.map((m) =>
-              m.id === mail.id ? { ...m, is_read: true } : m
-            ),
-            unread_count: Math.max(0, prev.unread_count - (mail.is_read ? 0 : 1)),
-          }
-        })
-      }
-    } catch (err) {
-      console.error('Failed to open mail:', err)
-    } finally {
-      setDetailLoading(false)
-    }
-  }
-
-  const handleMarkAllRead = async () => {
-    try {
-      const cat = activeCategory === 'all' ? undefined : activeCategory
-      await api.markAllMailsRead(cat)
-      fetchMails()
-    } catch (err) {
-      console.error('Failed to mark all read:', err)
-    }
-  }
-
-  const handleMarkRead = async (mailId: string) => {
-    try {
-      await api.markMailsRead([mailId])
-      setMails((prev) => {
-        if (!prev) return prev
-        return {
-          ...prev,
-          items: prev.items.map((m) =>
-            m.id === mailId ? { ...m, is_read: true } : m
-          ),
-          unread_count: Math.max(
-            0,
-            prev.unread_count - (prev.items.find((m) => m.id === mailId)?.is_read ? 0 : 1)
-          ),
-        }
+  useEffect(()=>{
+    let active=true
+    setListError('')
+    api.getMails({category,is_read:unread?false:undefined,limit:PAGE_SIZE,offset:page*PAGE_SIZE})
+      .then(res=>{
+        if(!res.success || !res.data) throw new Error(res.message || '收件箱读取失败')
+        if(active) setList(res.data)
       })
-    } catch (err) {
-      console.error('Failed to mark read:', err)
-    }
+      .catch(err=>{if(active) setListError(err.message)})
+    return ()=>{active=false}
+  },[category,unread,page,revision])
+  useEffect(()=>{
+    let active=true
+    setReadError('')
+    setReading(null)
+    if(!id) return
+    api.getMailDetail(id).then(res=>{
+      if(!res.success || !res.data) throw new Error(res.message || '这封邮件无法打开')
+      if(active){
+        setReading(res.data)
+        setRevision(n=>n+1)
+        window.dispatchEvent(new Event('club:changed'))
+      }
+    }).catch(err=>{if(active) setReadError(err.message)})
+    return ()=>{active=false}
+  },[id])
+  async function mark(mailId?: string){
+    if(busy) return
+    setBusy(true)
+    try {
+      const res=mailId? await api.markMailsRead([mailId]):await api.markAllMailsRead(category)
+      if(!res.success) throw new Error(res.message || '未能标记已读')
+      if(!mailId && unread && page) change({page:null})
+      setRevision(n=>n+1)
+    }catch(e){
+      setListError(e instanceof Error?e.message:'标记已读失败')
+    }finally{setBusy(false)}
   }
-
-  const unreadCountForCategory = (key: MailCategory | 'all') => {
-    if (!mails) return 0
-    if (key === 'all') return mails.unread_count
-    return mails.category_counts[key] || 0
-  }
-
-  return (
-    <div className="flex h-[calc(100vh-6rem)] gap-4 max-w-[1400px]">
-      {/* 左侧分类栏 */}
-      <aside className="w-56 shrink-0 flex flex-col gap-3">
-        {/* 标题 */}
-        <div className="flex items-center gap-3 px-1">
-          <h1 className="text-xl font-bold pixel-title">邮件中心</h1>
-          {mails && mails.unread_count > 0 && (
-            <span className="px-2 py-0.5 text-xs font-bold bg-[#B9EF3F] text-[#173126] border-2 border-[#1F5F43]">
-              {mails.unread_count}
-            </span>
-          )}
+  const target=reading && linkTo(reading)
+  return <div className="postbox" data-open={!!id}>
+    <PageHeader title="收件箱" action={<div className="flex gap-2 items-center">
+      {list && <strong className="text-gold">{list.unread_count} 未读</strong>}
+      <button className="ls-button" disabled={busy || !list?.unread_count} onClick={()=>mark()}>
+        {category?'本类标为已读':'全部标为已读'}
+      </button>
+    </div>} />
+    <nav className="post-filter" aria-label="邮件分类">
+      <button aria-pressed={!category} onClick={()=>change({category:null,page:null,id:null})}>全部</button>
+      {categories.map(c=><button aria-pressed={category===c} key={c} onClick={()=>change({category:c,page:null,id:null})}>
+        {MAIL_CATEGORY_LABELS[c]}</button>)}
+    </nav>
+    <div className="post-columns">
+      <section className="post-list ls-panel">
+        <div className="flex items-center justify-between border-b border-line p-4 text-sm">
+          <span>{list?'共 '+list.total+' 封':'邮件列表'}</span>
+          <label className="flex gap-2 items-center cursor-pointer"><input type="checkbox" checked={unread}
+            onChange={()=>change({filter:unread?null:'unread',page:null,id:null})}/>只看未读</label>
         </div>
-
-        {/* 写邮件按钮占位 - 游戏风格 */}
-        <button
-          onClick={handleMarkAllRead}
-          className="w-full px-4 py-2.5 bg-[#B9EF3F] text-[#173126] font-bold text-sm border-2 border-[#1F5F43] shadow-pixel hover:brightness-110 transition-all flex items-center justify-center gap-2"
-        >
-          全部已读
-        </button>
-
-        {/* 筛选标签 */}
-        <div className="flex gap-1">
-          <button
-            onClick={() => handleFilterChange('all')}
-            className={clsx(
-              'flex-1 py-1.5 text-xs font-medium border-2 transition-all',
-              activeFilter === 'all'
-                ? 'bg-[#1F5F43] text-[#F8FFD2] border-[#1F5F43]'
-                : 'bg-[#FFF8DC]/80 text-[#466353] border-[#1F5F43]/20 hover:text-[#173126]'
-            )}
-          >
-            全部
-          </button>
-          <button
-            onClick={() => handleFilterChange('unread')}
-            className={clsx(
-              'flex-1 py-1.5 text-xs font-medium border-2 transition-all',
-              activeFilter === 'unread'
-                ? 'bg-[#1F5F43] text-[#F8FFD2] border-[#1F5F43]'
-                : 'bg-[#FFF8DC]/80 text-[#466353] border-[#1F5F43]/20 hover:text-[#173126]'
-            )}
-          >
-            未读
-          </button>
-        </div>
-
-        {/* 分类列表 */}
-        <nav className="flex-1 overflow-y-auto space-y-0.5">
-          {CATEGORY_CONFIG.map((cat) => {
-            const count = mails?.category_counts?.[cat.key] || 0
-            const unread = unreadCountForCategory(cat.key)
-            const isActive = activeCategory === cat.key
-            return (
-              <button
-                key={cat.key}
-                onClick={() => handleSelectCategory(cat.key)}
-                className={clsx(
-                  'w-full flex items-center gap-3 px-3 py-2 text-sm transition-all border-2',
-                  isActive
-                    ? 'bg-[#FFF8DC]/80 text-[#1F5F43] border-[#1F5F43]/20'
-                    : 'text-[#466353] border-transparent hover:bg-[#FFF8DC]/80 hover:text-[#173126]'
-                )}
-              >
-                <span className="flex-1 text-left font-medium">{cat.label}</span>
-                {unread > 0 && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-bold bg-[#B9EF3F] text-[#173126] min-w-[1.25rem] text-center">
-                    {unread}
-                  </span>
-                )}
-                {unread === 0 && count > 0 && (
-                  <span className="text-xs text-[#8B5A2B]/40">{count}</span>
-                )}
-              </button>
-            )
-          })}
-        </nav>
-      </aside>
-
-      {/* 中间邮件列表 */}
-      <div className="flex-1 min-w-0 flex flex-col bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20">
-        {/* 列表头部 */}
-        <div className="h-12 px-4 flex items-center justify-between border-b-2 border-[#1F5F43]/20 shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-[#173126]">
-              {CATEGORY_CONFIG.find((c) => c.key === activeCategory)?.label}
-            </span>
-            {mails && (
-              <span className="text-xs text-[#8B5A2B]/40">
-                共 {mails.total} 封
-              </span>
-            )}
-          </div>
-          {mails && mails.unread_count > 0 && (
-            <button
-              onClick={handleMarkAllRead}
-              className="text-xs text-[#1F5F43] hover:text-[#1F5F43] transition-colors flex items-center gap-1"
-            >
-              标记全部已读
+        {listError ? <div role="alert" className="ls-state">{listError}<button className="ls-button" onClick={()=>setRevision(n=>n+1)}>重试</button></div>
+        : !list ? <div className="ls-state">正在读取邮件…</div> : <>
+          {!list.items.length && <div className="ls-state">{unread?'没有未读邮件':'没有邮件'}</div>}
+          {list.items.map(m=><div className="post-item" data-current={m.id===id} key={m.id}>
+            <button className="post-open" aria-current={m.id===id} onClick={()=>change({id:m.id})}>
+              <span className="flex justify-between gap-2 text-xs text-dim"><span>{m.sender_name}</span><time>{date(m.created_at)}</time></span>
+              <strong className={m.is_read?'text-dim':'text-ink'}>{m.subject}</strong>
+              {(m.priority==='urgent' || m.priority==='high') && <span className="text-xs text-gold">重要</span>}
+              {m.summary && <span className="block text-xs text-dim truncate">{m.summary}</span>}
             </button>
-          )}
-        </div>
-
-        {/* 邮件列表 */}
-        <div className="flex-1 overflow-y-auto">
-          {loading ? (
-            <div className="flex items-center justify-center h-40 text-[#466353]">
-              <span className="animate-pulse">加载邮件中...</span>
-            </div>
-          ) : !mails || mails.items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-64 text-[#466353]">
-              <p className="text-sm">暂无邮件</p>
-              <p className="text-xs text-[#8B5A2B]/40 mt-1">比赛、转会、财务等通知将在这里显示</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#1F5F43]/20">
-              {mails.items.map((mail) => (
-                <div
-                  key={mail.id}
-                  onClick={() => handleOpenMail(mail)}
-                  className={clsx(
-                    'group flex items-start gap-3 px-4 py-3 cursor-pointer transition-all hover:bg-[#FFF8DC]/80',
-                    mail.is_read ? 'bg-transparent' : 'bg-[#B9EF3F]/10'
-                  )}
-                >
-                  {/* 发件人头像/图标 */}
-                  <div className="shrink-0 mt-0.5">
-                    {mail.sender_avatar_url ? (
-                      <div className="w-9 h-9 bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 overflow-hidden">
-                        <img
-                          src={`/${mail.sender_avatar_url}`}
-                          alt={mail.sender_name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div
-                        className="w-9 h-9 border-2 flex items-center justify-center"
-                        style={{
-                          borderColor: `${MAIL_CATEGORY_COLORS[mail.category]}40`,
-                          backgroundColor: `${MAIL_CATEGORY_COLORS[mail.category]}15`,
-                        }}
-                      >
-                        <MailIcon
-                          className="w-4 h-4"
-                          style={{ color: MAIL_CATEGORY_COLORS[mail.category] }}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* 内容区 */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span
-                        className={clsx(
-                          'text-sm truncate',
-                          mail.is_read ? 'text-[#466353] font-medium' : 'text-[#173126] font-bold'
-                        )}
-                      >
-                        {mail.sender_name}
-                      </span>
-                      <CategoryBadge category={mail.category} />
-                      {mail.priority === 'urgent' && (
-                        <SquareAlert className="w-3 h-3 text-[#FF6F59] shrink-0" />
-                      )}
-                      {mail.priority === 'high' && (
-                        <ArrowBigUp className="w-3 h-3 text-[#FFC247] shrink-0" />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={clsx(
-                          'text-sm truncate flex-1',
-                          mail.is_read ? 'text-[#466353]' : 'text-[#173126] font-bold'
-                        )}
-                      >
-                        {mail.subject}
-                      </span>
-                    </div>
-                    {mail.summary && (
-                      <p className="text-xs text-[#8B5A2B]/40 truncate mt-0.5">
-                        {mail.summary}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* 右侧时间和操作 */}
-                  <div className="shrink-0 flex flex-col items-end gap-1.5">
-                    <span className="text-xs text-[#8B5A2B]/40 whitespace-nowrap">
-                      {formatTime(mail.created_at)}
-                    </span>
-                    {!mail.is_read && (
-                      <span className="w-2 h-2 bg-[#B9EF3F]" />
-                    )}
-                    {mail.is_read && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleMarkRead(mail.id)
-                        }}
-                        className="opacity-0 group-hover:opacity-100 text-[#8B5A2B]/40 hover:text-[#1F5F43] transition-all"
-                        title="标记为已读"
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 右侧邮件详情 */}
-      <AnimatePresence>
-      {selectedMail && (
-        <motion.div
-          initial={{ x: 60, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          exit={{ x: 60, opacity: 0 }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="w-[420px] shrink-0 bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 flex flex-col"
-        >
-          {/* 详情头部 */}
-          <div className="h-12 px-4 flex items-center justify-between border-b-2 border-[#1F5F43]/20 shrink-0">
-            <div className="flex items-center gap-2">
-              <CategoryBadge category={selectedMail.category} />
-              {selectedMail.priority === 'urgent' && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 bg-[#FF6F59]/20 text-[#FF6F59] border border-[#FF6F59]/40">
-                  紧急
-                </span>
-              )}
-            </div>
-            <button
-              onClick={() => setSelectedMail(null)}
-              className="p-1 text-[#8B5A2B]/40 hover:text-[#173126] transition-colors"
-            >
-              <Cancel className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* 详情内容 */}
-          <div className="flex-1 overflow-y-auto p-5">
-            {detailLoading ? (
-              <div className="flex items-center justify-center h-40 text-[#466353]">
-                加载中...
-              </div>
-            ) : (
-              <>
-                {/* 发件人信息 */}
-                <div className="flex items-start gap-3 mb-5">
-                  {selectedMail.sender_avatar_url ? (
-                    <div className="w-11 h-11 bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 overflow-hidden shrink-0">
-                      <img
-                        src={`/${selectedMail.sender_avatar_url}`}
-                        alt={selectedMail.sender_name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div
-                      className="w-11 h-11 border-2 flex items-center justify-center shrink-0"
-                      style={{
-                        borderColor: `${MAIL_CATEGORY_COLORS[selectedMail.category]}40`,
-                        backgroundColor: `${MAIL_CATEGORY_COLORS[selectedMail.category]}15`,
-                      }}
-                    >
-                      <MailIcon
-                        className="w-5 h-5"
-                        style={{ color: MAIL_CATEGORY_COLORS[selectedMail.category] }}
-                      />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#173126]">{selectedMail.sender_name}</p>
-                    <p className="text-xs text-[#8B5A2B]/40 mt-0.5">
-                      {new Date(selectedMail.created_at).toLocaleString('zh-CN')}
-                    </p>
-                  </div>
-                </div>
-
-                {/* 主题 */}
-                <h2 className="text-lg font-bold text-[#173126] mb-4 leading-snug">
-                  {selectedMail.subject}
-                </h2>
-
-                {/* 正文 */}
-                <div className="text-sm text-[#466353] leading-relaxed whitespace-pre-wrap">
-                  {selectedMail.body}
-                </div>
-
-                {/* 关联操作 */}
-                {selectedMail.related_url && (
-                  <div className="mt-6 pt-4 border-t-2 border-[#1F5F43]/20">
-                    <button
-                      onClick={() => {
-                        if (selectedMail.related_url) {
-                          navigate(selectedMail.related_url)
-                        }
-                      }}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#1F5F43] text-[#F8FFD2] text-sm font-bold border-2 border-[#1F5F43] hover:bg-[#173126] transition-all"
-                    >
-                      {selectedMail.action_label || '查看详情'}
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-
-                {/* 底部元信息 */}
-                <div className="mt-6 pt-4 border-t-2 border-[#1F5F43]/20 text-xs text-[#8B5A2B]/40 space-y-1">
-                  {selectedMail.is_read && selectedMail.read_at && (
-                    <p>已读于 {new Date(selectedMail.read_at).toLocaleString('zh-CN')}</p>
-                  )}
-                  {selectedMail.expires_at && (
-                    <p>过期时间 {new Date(selectedMail.expires_at).toLocaleString('zh-CN')}</p>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-        </motion.div>
-      )}
-      </AnimatePresence>
+            {!m.is_read && <button className="post-mark" title="标为已读" aria-label={m.subject+' 标为已读'}
+              disabled={busy} onClick={()=>mark(m.id)}><span/></button>}
+          </div>)}
+          {(page>0 || list.total>PAGE_SIZE) && <div className="flex items-center justify-between gap-3 p-3 text-sm">
+            <button className="ls-button" disabled={page===0} onClick={()=>change({page:String(page),id:null})}>上一页</button>
+            第 {page+1} 页
+            <button className="ls-button" disabled={(page+1)*PAGE_SIZE>=list.total} onClick={()=>change({page:String(page+2),id:null})}>下一页</button>
+          </div>}
+        </>}
+      </section>
+      <section className="post-detail ls-panel">
+        {id && <button className="text-ice text-sm mb-5" onClick={()=>change({id:null})}>← 返回列表</button>}
+        {readError ? <div role="alert">{readError}</div> : !id ? <div className="ls-state">选择一封邮件查看内容</div>
+        : !reading || reading.id!==id ? <div className="ls-state">正在打开邮件…</div> :
+        <article>
+          <div className="text-sm text-mint">{MAIL_CATEGORY_LABELS[reading.category]} · {reading.sender_name}</div>
+          <h2 className="text-xl font-bold mt-3">{reading.subject}</h2>
+          <time className="block text-dim text-sm py-3 border-b border-line">{date(reading.created_at)}</time>
+          <div className="whitespace-pre-line my-5 leading-8">{reading.body}</div>
+          {target && <Link className="btn-primary" to={target}>{reading.action_label||'查看详情'}</Link>}
+          {reading.expires_at && <p className="text-gold mt-5 text-sm">截止时间 {date(reading.expires_at)}</p>}
+          {reading.read_at && <p className="text-xs text-dim mt-5">已读于 {date(reading.read_at)}</p>}
+        </article>}
+      </section>
     </div>
-  )
+  </div>
 }

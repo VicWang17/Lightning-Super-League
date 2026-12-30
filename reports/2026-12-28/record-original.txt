@@ -1,0 +1,8 @@
+__________________ test_record_retry_uses_persisted_precision __________________
+tests/integration/test_settlement_guards.py:425: in test_record_retry_uses_persisted_precision
+    assert not await submit(first, 8.773)
+E   assert not True
+------------------------------ Captured log call -------------------------------
+WARNING  asyncmy:asyncmy.py:104 Data truncated for column 'record_value_numeric' at row 1
+WARNING  asyncmy:asyncmy.py:104 Data truncated for column 'record_value_numeric' at row 1
+=========================== short test summary info ============================

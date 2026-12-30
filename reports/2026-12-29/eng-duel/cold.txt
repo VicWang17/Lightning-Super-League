@@ -1,0 +1,16 @@
+=== RUN   TestRestartDuringCelebration
+    celebration_test.go:33: 1x reconnected 2856, cursor 133
+    celebration_test.go:33: 1x final 67894, 2684 events
+    celebration_test.go:33: 30x reconnected 2856, cursor 133
+    celebration_test.go:33: 30x final 67894, 2684 events
+--- PASS: TestRestartDuringCelebration (0.77s)
+=== RUN   TestRestartDuringDuel
+    celebration_test.go:60: 1x reconnected 2826, cursor 131
+    celebration_test.go:60: 1x reconnected 2827, cursor 132
+    celebration_test.go:60: 1x final 67894, 2684 events
+    celebration_test.go:60: 30x reconnected 2826, cursor 131
+    celebration_test.go:60: 30x reconnected 2827, cursor 132
+    celebration_test.go:60: 30x final 67894, 2684 events
+--- PASS: TestRestartDuringDuel (1.01s)
+PASS
+ok  	match-engine/internal/broadcast	2.396s

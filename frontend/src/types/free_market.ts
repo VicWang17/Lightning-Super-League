@@ -79,8 +79,8 @@ export const ORIGIN_NAMES: Record<FreeAgentOrigin, string> = {
 }
 
 export const ORIGIN_COLORS: Record<FreeAgentOrigin, string> = {
-  contract_expired: 'text-[#1F5F43]',
-  released: 'text-[#FF6F59]',
-  academy_released: 'text-[#1F5F43]',
-  auto_generated: 'text-[#466353]',
+  contract_expired: 'text-mint',
+  released: 'text-alarm',
+  academy_released: 'text-mint',
+  auto_generated: 'text-dim',
 }

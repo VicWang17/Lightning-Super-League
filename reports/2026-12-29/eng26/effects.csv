@@ -1,0 +1,195 @@
+comparison,metric,seeds,delta,lower,upper
+v7-v6 all-base,GD,64,-0.0938,-0.4946,0.3071
+v7-v6 all-base,Shots,64,-1.4922,-2.4346,-0.5498
+v7-v6 all-base,Conceded,64,-1.7344,-2.4526,-1.0161
+v7-v6 all-base,HighRegain,64,-5.2578,-6.5032,-4.0124
+v7-v6 all-press,GD,64,0.2344,-0.317,0.7858
+v7-v6 all-press,Shots,64,-0.3047,-1.085,0.4757
+v7-v6 all-press,Conceded,64,-3.5391,-4.8503,-2.2278
+v7-v6 all-press,HighRegain,64,-2.75,-3.9988,-1.5012
+v7-v6 base-base,GD,64,0,0.0,0.0
+v7-v6 base-base,Shots,64,-1.6094,-2.2284,-0.9904
+v7-v6 base-base,Conceded,64,-1.6094,-2.2284,-0.9904
+v7-v6 base-base,HighRegain,64,-5.5391,-6.8501,-4.228
+v7-v6 base-strong,GD,64,-0.0391,-0.3463,0.2682
+v7-v6 base-strong,Shots,64,-0.1406,-0.5957,0.3144
+v7-v6 base-strong,Conceded,64,-2.0078,-2.9308,-1.0848
+v7-v6 base-strong,HighRegain,64,-2.0078,-2.9252,-1.0905
+v7-v6 break-base,GD,64,-0.25,-0.6898,0.1898
+v7-v6 break-base,Shots,64,-2.2344,-3.0392,-1.4295
+v7-v6 break-base,Conceded,64,-0.9062,-1.5691,-0.2434
+v7-v6 break-base,HighRegain,64,-10.3672,-11.5724,-9.162
+v7-v6 break-press,GD,64,-0.3672,-0.827,0.0926
+v7-v6 break-press,Shots,64,-1.6094,-2.1796,-1.0392
+v7-v6 break-press,Conceded,64,-0.4297,-1.3801,0.5207
+v7-v6 break-press,HighRegain,64,-7.4219,-8.5468,-6.2969
+v7-v6 defensive_line_height,GD,64,-0.2969,-0.6217,0.028
+v7-v6 defensive_line_height,Shots,64,-0.3906,-1.2211,0.4399
+v7-v6 defensive_line_height,Conceded,64,-0.1328,-0.7047,0.439
+v7-v6 defensive_line_height,HighRegain,64,-6.9609,-8.2495,-5.6724
+v7-v6 direct.F01-press,GD,64,0.625,0.2071,1.0429
+v7-v6 direct.F01-press,Shots,64,0.1875,-0.3682,0.7432
+v7-v6 direct.F01-press,Conceded,64,-1.7969,-2.6548,-0.939
+v7-v6 direct.F01-press,HighRegain,64,-3.8594,-5.0832,-2.6355
+v7-v6 direct.F02-press,GD,64,0.7031,0.3619,1.0443
+v7-v6 direct.F02-press,Shots,64,0.5312,-0.2367,1.2992
+v7-v6 direct.F02-press,Conceded,64,-1.8906,-2.6214,-1.1599
+v7-v6 direct.F02-press,HighRegain,64,-6.2812,-7.9072,-4.6553
+v7-v6 direct.F07-press,GD,64,0.3984,0.1192,0.6777
+v7-v6 direct.F07-press,Shots,64,0.4375,0.0732,0.8018
+v7-v6 direct.F07-press,Conceded,64,-3.2031,-3.9606,-2.4456
+v7-v6 direct.F07-press,HighRegain,64,-1.7734,-3.2352,-0.3116
+v7-v6 low-base,GD,64,-1.0859,-1.5147,-0.6572
+v7-v6 low-base,Shots,64,-3.8672,-4.6801,-3.0543
+v7-v6 low-base,Conceded,64,0.1094,-0.5791,0.7978
+v7-v6 low-base,HighRegain,64,-12.2578,-13.7176,-10.798
+v7-v6 low-press,GD,64,-0.2969,-0.7228,0.129
+v7-v6 low-press,Shots,64,-1.7031,-2.2282,-1.1781
+v7-v6 low-press,Conceded,64,-0.7812,-1.6196,0.0571
+v7-v6 low-press,HighRegain,64,-7.8359,-9.1217,-6.5501
+v7-v6 marking_strategy,GD,64,0.0391,-0.296,0.3741
+v7-v6 marking_strategy,Shots,64,-1.4297,-2.2133,-0.6461
+v7-v6 marking_strategy,Conceded,64,-1.5234,-2.1679,-0.8789
+v7-v6 marking_strategy,HighRegain,64,-6.9297,-8.6636,-5.1958
+v7-v6 offside_trap,GD,64,0.0469,-0.3726,0.4663
+v7-v6 offside_trap,Shots,64,-1.4141,-2.0846,-0.7435
+v7-v6 offside_trap,Conceded,64,-1.3906,-2.1464,-0.6349
+v7-v6 offside_trap,HighRegain,64,-5.9297,-7.0681,-4.7912
+v7-v6 press-base,GD,64,-0.2031,-0.5963,0.1901
+v7-v6 press-base,Shots,64,-2.0703,-3.0833,-1.0573
+v7-v6 press-base,Conceded,64,-0.6094,-1.1574,-0.0613
+v7-v6 press-base,HighRegain,64,-11.9922,-13.8595,-10.1249
+v7-v6 press-strong,GD,64,-0.2422,-0.5587,0.0743
+v7-v6 press-strong,Shots,64,0.0,-0.7078,0.7078
+v7-v6 press-strong,Conceded,64,-1.1484,-1.8056,-0.4913
+v7-v6 press-strong,HighRegain,64,-6.0938,-7.7801,-4.4074
+v7-v6 pressing_intensity,GD,64,-0.2266,-0.5531,0.1
+v7-v6 pressing_intensity,Shots,64,-1.5781,-2.2229,-0.9333
+v7-v6 pressing_intensity,Conceded,64,-0.3984,-1.1031,0.3063
+v7-v6 pressing_intensity,HighRegain,64,-9.7344,-11.2304,-8.2384
+v7-v6 short-base,GD,64,0.2578,-0.0703,0.5859
+v7-v6 short-base,Shots,64,-1.2422,-1.7981,-0.6863
+v7-v6 short-base,Conceded,64,-2.1094,-2.7992,-1.4195
+v7-v6 short-base,HighRegain,64,-5.7734,-7.1066,-4.4403
+v7-v6 short-press,GD,64,0.625,0.2174,1.0326
+v7-v6 short-press,Shots,64,-0.6328,-1.0219,-0.2437
+v7-v6 short-press,Conceded,64,-5.9844,-7.0326,-4.9362
+v7-v6 short-press,HighRegain,64,-4.9453,-6.311,-3.5796
+v7-v6 wide-base,GD,64,0.3672,-0.0496,0.784
+v7-v6 wide-base,Shots,64,-0.6016,-1.3206,0.1174
+v7-v6 wide-base,Conceded,64,-2.3594,-3.1598,-1.559
+v7-v6 wide-base,HighRegain,64,-3.4375,-4.8329,-2.0421
+v7-v6 wide-press,GD,64,0.3359,-0.082,0.7538
+v7-v6 wide-press,Shots,64,-0.3438,-0.9601,0.2726
+v7-v6 wide-press,Conceded,64,-3.1328,-3.9813,-2.2844
+v7-v6 wide-press,HighRegain,64,-3.9609,-5.0894,-2.8325
+v7-v6 short-press team,GD,64,0.8984,0.6088,1.1881
+v7-v6 short-press team,HighRegains,64,-3.7812,-5.1755,-2.387
+v7-v6 short-press team,RegainShot,64,-0.4609,-0.6927,-0.2292
+v7-v6 short-press team,SwitchFree,64,3.2344,2.7399,3.7289
+v7-v6 short-press team,ExitThird,64,-0.5312,-1.21,0.1475
+v7-v6 short-press team,Shots,64,-0.3516,-0.6702,-0.0329
+v7-v6 wide-press team,GD,64,0.5938,0.1929,0.9946
+v7-v6 wide-press team,HighRegains,64,-3.75,-4.9237,-2.5763
+v7-v6 wide-press team,RegainShot,64,-0.5781,-0.8352,-0.3211
+v7-v6 wide-press team,SwitchFree,64,6.8281,6.1081,7.5482
+v7-v6 wide-press team,ExitThird,64,-2.0391,-2.8313,-1.2468
+v7-v6 wide-press team,Shots,64,-0.4531,-0.9515,0.0452
+v7-v6 all.2-press team,GD,64,0.0703,-0.366,0.5067
+v7-v6 all.2-press team,HighRegains,64,-4.9375,-6.772,-3.103
+v7-v6 all.2-press team,RegainShot,64,-2.4688,-3.238,-1.6995
+v7-v6 all.2-press team,SwitchFree,64,3.3281,2.8197,3.8366
+v7-v6 all.2-press team,ExitThird,64,-0.9297,-1.6856,-0.1738
+v7-v6 all.2-press team,Shots,64,-2.5,-3.4953,-1.5047
+6 compact 2-0 team,GD,64,2.1484,1.6339,2.6629
+6 compact 2-0 team,Central,64,23.375,20.6549,26.0951
+6 compact 2-0 team,FinalWide,64,9.0938,7.8768,10.3107
+6 compact 2-0 team,SwitchFree,64,-1.1562,-1.6709,-0.6416
+6 compact 2-0 team,Shots,64,6.7188,5.7472,7.6903
+6 compact 2-0 team,RegainShot,64,4.7969,4.0219,5.5718
+7 compact 2-0 team,GD,64,1.5,1.0602,1.9398
+7 compact 2-0 team,Central,64,15.9688,13.7543,18.1832
+7 compact 2-0 team,FinalWide,64,9.1484,7.4765,10.8204
+7 compact 2-0 team,SwitchFree,64,-2.4531,-3.1664,-1.7398
+7 compact 2-0 team,Shots,64,4.7031,3.8537,5.5526
+7 compact 2-0 team,RegainShot,64,2.875,2.329,3.421
+v7-v6 short-press rival,GD,64,-0.8984,-1.1881,-0.6088
+v7-v6 short-press rival,HighRegains,64,-31.7422,-34.1376,-29.3468
+v7-v6 short-press rival,RegainShot,64,-6.25,-7.0601,-5.4399
+v7-v6 short-press rival,SwitchFree,64,3.8594,3.3006,4.4182
+v7-v6 short-press rival,ExitThird,64,0.2344,-0.4794,0.9481
+v7-v6 short-press rival,Shots,64,-6.3672,-7.369,-5.3654
+v7-v6 wide-press rival,GD,64,-0.5938,-0.9946,-0.1929
+v7-v6 wide-press rival,HighRegains,64,-15.9297,-17.8975,-13.9618
+v7-v6 wide-press rival,RegainShot,64,-3.0078,-3.8636,-2.152
+v7-v6 wide-press rival,SwitchFree,64,3.9844,3.3905,4.5782
+v7-v6 wide-press rival,ExitThird,64,-0.5234,-1.4111,0.3642
+v7-v6 wide-press rival,Shots,64,-3.6406,-4.7639,-2.5174
+v7-v6 all.2-press rival,GD,64,-0.0703,-0.5067,0.366
+v7-v6 all.2-press rival,HighRegains,64,-11.125,-12.9294,-9.3206
+v7-v6 all.2-press rival,RegainShot,64,-2.4297,-3.0858,-1.7736
+v7-v6 all.2-press rival,SwitchFree,64,3.9688,3.2554,4.6821
+v7-v6 all.2-press rival,ExitThird,64,-0.7578,-1.5216,0.0059
+v7-v6 all.2-press rival,Shots,64,-2.6172,-3.5138,-1.7206
+6 compact 2-0 rival,GD,64,-2.1484,-2.6629,-1.6339
+6 compact 2-0 rival,Central,64,-50.2266,-53.7097,-46.7435
+6 compact 2-0 rival,FinalWide,64,9.4922,7.6729,11.3115
+6 compact 2-0 rival,SwitchFree,64,2.3047,1.9257,2.6837
+6 compact 2-0 rival,Shots,64,-7.0859,-8.1197,-6.0521
+6 compact 2-0 rival,RegainShot,64,-2.8125,-3.5829,-2.0421
+7 compact 2-0 rival,GD,64,-1.5,-1.9398,-1.0602
+7 compact 2-0 rival,Central,64,-37.0469,-39.858,-34.2357
+7 compact 2-0 rival,FinalWide,64,13.1328,11.3528,14.9128
+7 compact 2-0 rival,SwitchFree,64,3.1875,2.4639,3.9111
+7 compact 2-0 rival,Shots,64,-5.2578,-6.1453,-4.3703
+7 compact 2-0 rival,RegainShot,64,-2.0469,-2.6972,-1.3965
+short.wide vs short against press,GD,32,0.2656,-0.1854,0.7167
+short.wide vs short against press,Shots,32,0.2812,-0.2888,0.8513
+short.wide vs short against press,Against,32,-0.2188,-0.6333,0.1958
+short.wide vs short against press,Goals,32,0.0469,-0.0686,0.1624
+short.wide vs short against press,ExitThird,32,-0.2344,-1.2409,0.7722
+short.quick vs short against press,GD,32,-0.2969,-0.7791,0.1853
+short.quick vs short against press,Shots,32,-0.6406,-1.0969,-0.1844
+short.quick vs short against press,Against,32,0.25,-0.2034,0.7034
+short.quick vs short against press,Goals,32,-0.0469,-0.1529,0.0592
+short.quick vs short against press,ExitThird,32,1.9688,0.8193,3.1182
+short.both vs short against press,GD,32,-0.6719,-1.1892,-0.1545
+short.both vs short against press,Shots,32,-0.5156,-1.0266,-0.0046
+short.both vs short against press,Against,32,0.7188,0.2868,1.1507
+short.both vs short against press,Goals,32,0.0469,-0.1267,0.2204
+short.both vs short against press,ExitThird,32,0.6562,-0.4519,1.7644
+short.both.F02 vs short.both against press,GD,32,1.5312,0.922,2.1405
+short.both.F02 vs short.both against press,Shots,32,2.5469,1.7869,3.3069
+short.both.F02 vs short.both against press,Against,32,-1.3125,-1.85,-0.775
+short.both.F02 vs short.both against press,Goals,32,0.2188,0.0194,0.4181
+short.both.F02 vs short.both against press,ExitThird,32,-0.5469,-1.5199,0.4261
+direct.F02 vs base.F02 against press,GD,32,0.1875,-0.3179,0.6929
+direct.F02 vs base.F02 against press,Shots,32,1.7031,0.5946,2.8117
+direct.F02 vs base.F02 against press,Against,32,-0.0312,-0.3348,0.2723
+direct.F02 vs base.F02 against press,Goals,32,0.1562,-0.2226,0.5351
+direct.F02 vs base.F02 against press,ExitThird,32,-1.4688,-2.2672,-0.6703
+short.wide vs short against low,GD,32,0.1094,-0.2325,0.4513
+short.wide vs short against low,Shots,32,0.2812,-0.2547,0.8172
+short.wide vs short against low,Against,32,-0.0625,-0.3476,0.2226
+short.wide vs short against low,Goals,32,0.0469,-0.2013,0.295
+short.wide vs short against low,ExitThird,32,-0.9688,-2.1444,0.2069
+short.quick vs short against low,GD,32,-0.1094,-0.475,0.2563
+short.quick vs short against low,Shots,32,-0.8594,-1.4282,-0.2906
+short.quick vs short against low,Against,32,0.0781,-0.2119,0.3682
+short.quick vs short against low,Goals,32,-0.0312,-0.26,0.1975
+short.quick vs short against low,ExitThird,32,-0.5156,-1.5774,0.5462
+short.both vs short against low,GD,32,-0.2656,-0.6752,0.144
+short.both vs short against low,Shots,32,-1.2031,-1.7409,-0.6654
+short.both vs short against low,Against,32,0.2344,-0.1083,0.5771
+short.both vs short against low,Goals,32,-0.0312,-0.2506,0.1881
+short.both vs short against low,ExitThird,32,-1.0,-2.12,0.12
+short.both.F02 vs short.both against low,GD,32,0.6875,0.1308,1.2442
+short.both.F02 vs short.both against low,Shots,32,4.6875,3.9437,5.4313
+short.both.F02 vs short.both against low,Against,32,-0.2031,-0.5859,0.1797
+short.both.F02 vs short.both against low,Goals,32,0.4844,0.1311,0.8376
+short.both.F02 vs short.both against low,ExitThird,32,0.8906,-0.2831,2.0643
+direct.F02 vs base.F02 against low,GD,32,-0.1875,-0.7554,0.3804
+direct.F02 vs base.F02 against low,Shots,32,1.875,0.6939,3.0561
+direct.F02 vs base.F02 against low,Against,32,0.0156,-0.2758,0.307
+direct.F02 vs base.F02 against low,Goals,32,-0.1719,-0.5932,0.2494
+direct.F02 vs base.F02 against low,ExitThird,32,-1.8438,-2.9453,-0.7422

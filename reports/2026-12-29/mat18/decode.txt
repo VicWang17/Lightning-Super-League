@@ -1,0 +1,2 @@
+Chromium decoded 118 WebPs. Total 5077456 bytes.
+Dimensions [ '549x305', '1672x941' ]

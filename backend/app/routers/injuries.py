@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import get_db, get_current_user
+from app.dependencies import get_db, get_current_user, require_team_manager
 from app.schemas import (
     ResponseSchema,
     TreatmentOptionSchema,
@@ -15,7 +15,7 @@ from app.schemas import (
 from app.services.injury_treatment_service import InjuryTreatmentService
 from app.core.logging import get_logger
 
-router = APIRouter(prefix="/teams", tags=["伤病医疗"])
+router = APIRouter(prefix="/teams", tags=["伤病医疗"], dependencies=[Depends(require_team_manager)])
 logger = get_logger("app.injuries")
 
 

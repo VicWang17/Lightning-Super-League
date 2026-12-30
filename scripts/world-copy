@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Invoked by scripts/sandbox. Only named copies in this checkout are accepted.
+set -euo pipefail
+umask 077
+action="$1"
+name="${2:?provide a unique save name}"
+[[ "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,65}$ ]] || exit 2
+directory="$PWD/.cache/saves"
+mkdir -p "$directory"
+cd "$directory"
+file="$name.sql.gz"
+sql() {
+    docker exec -i "$SANDBOX_MYSQL" sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u"$MYSQL_USER" "$MYSQL_DATABASE" "$@"' -- "$@"
+}
+case "$action" in
+    save)
+        [[ ! -e "$file" && ! -e "$file.sha256" ]] || { echo "Save already exists" >&2; exit 1; }
+        [[ "$(sql -Nse "SELECT COUNT(*) FROM game_clock_states WHERE mode IN ('paused','step')")" = 1 ]] || { echo "Pause the world first"; exit 1; }
+        [[ "$(sql -Nse "SELECT COUNT(*) FROM event_queues WHERE status='processing'")" = 0 ]] || { echo "World is busy"; exit 1; }
+        temp=$(mktemp "$directory/.save.XXXXXX")
+        trap 'rm -f "$temp"' EXIT
+        docker exec "$SANDBOX_MYSQL" sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump --single-transaction --quick --no-tablespaces --skip-add-drop-table --hex-blob --set-gtid-purged=OFF -u"$MYSQL_USER" "$MYSQL_DATABASE"' | gzip -1 > "$temp"
+        gzip -t "$temp"
+        ln "$temp" "$file"
+        shasum -a 256 "$file" > "$file.sha256"
+        cat "$file.sha256" ;;
+    restore)
+        [[ -s "$file" && -s "$file.sha256" ]] || exit 1
+        shasum -a 256 -c "$file.sha256"
+        gzip -t "$file"
+        [[ "$(sql -Nse 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=database()')" = 0 ]] || { echo "Refusing restore over a non-empty database. Choose another LSL_WORLD." >&2; exit 1; }
+        [[ "$(docker exec "$SANDBOX_REDIS" redis-cli dbsize)" = 0 ]] || { echo "Redis must be empty" >&2; exit 1; }
+        gzip -dc "$file" | sql
+        sql -e 'SELECT season_number,current_day,status FROM seasons; SELECT COUNT(*) AS squads FROM teams; SELECT COUNT(*) AS results FROM match_results' ;;
+    *) exit 2 ;;
+esac

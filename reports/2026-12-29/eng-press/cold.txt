@@ -1,0 +1,24 @@
+=== RUN   TestRestartDuringCelebration
+    celebration_test.go:33: 1x reconnected 4477, cursor 224
+    celebration_test.go:33: 1x final 67838, 2871 events
+    celebration_test.go:33: 30x reconnected 4477, cursor 224
+    celebration_test.go:33: 30x final 67838, 2871 events
+--- PASS: TestRestartDuringCelebration (1.46s)
+=== RUN   TestRestartDuringDuel
+    celebration_test.go:60: 1x reconnected 2342, cursor 113
+    celebration_test.go:60: 1x reconnected 2343, cursor 114
+    celebration_test.go:60: 1x final 67838, 2871 events
+    celebration_test.go:60: 30x reconnected 2342, cursor 113
+    celebration_test.go:60: 30x reconnected 2343, cursor 114
+    celebration_test.go:60: 30x final 67838, 2871 events
+--- PASS: TestRestartDuringDuel (1.59s)
+=== RUN   TestRestartDuringPress
+    celebration_test.go:85: 1x reconnected 80, cursor 4
+    celebration_test.go:85: 1x reconnected 87, cursor 5
+    celebration_test.go:85: 1x final 67838, 2871 events
+    celebration_test.go:85: 30x reconnected 80, cursor 4
+    celebration_test.go:85: 30x reconnected 87, cursor 5
+    celebration_test.go:85: 30x final 67838, 2871 events
+--- PASS: TestRestartDuringPress (1.24s)
+PASS
+ok  	match-engine/internal/broadcast	4.891s

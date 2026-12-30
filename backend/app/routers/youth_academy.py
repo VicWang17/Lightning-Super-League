@@ -5,10 +5,11 @@ Youth Academy API - 青训营路由
 from typing import Optional
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import get_db, get_current_user
+from app.dependencies import get_db, get_current_user, require_team_manager
 from app.schemas import BaseSchema, ResponseSchema, PaginatedResponse, ErrorResponse
 from app.models import SquadRole
 from app.services.youth_academy_service import YouthAcademyService
@@ -22,10 +23,21 @@ logger = get_logger("app.youth_academy_router")
 # GET /teams/{team_id}/youth/academy
 # =====================================================================
 
+async def academy_manager(academy_player_id: str, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)):
+    from sqlalchemy import select
+    from app.models import YouthAcademyPlayer
+    team_id = await db.scalar(select(YouthAcademyPlayer.team_id)
+                              .where(YouthAcademyPlayer.id == academy_player_id).with_for_update())
+    if not team_id:
+        raise HTTPException(404, "青训球员不存在")
+    await require_team_manager(team_id, db, user)
+
+
 @router.get(
     "/teams/{team_id}/youth/academy",
     response_model=ResponseSchema[dict],
     summary="青训营列表",
+    dependencies=[Depends(require_team_manager)],
 )
 async def list_academy(
     team_id: str,
@@ -46,7 +58,7 @@ class YouthPreviewRequest(BaseSchema):
     """青训签约预览请求"""
     team_id: str
     years: int
-    wage: Decimal
+    wage: Decimal = Field(ge=0, decimal_places=2)
     squad_role: Optional[SquadRole] = SquadRole.YOUNGSTER
 
 
@@ -59,8 +71,10 @@ async def preview_youth_signing(
     academy_player_id: str,
     req: YouthPreviewRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """预览青训球员签约入一线队（含 ROOKIE 折扣）"""
+    await require_team_manager(req.team_id, db, user)
     service = YouthAcademyService(db)
     try:
         preview = await service.preview_signing(
@@ -83,7 +97,7 @@ class YouthSignRequest(BaseSchema):
     """青训签约请求"""
     team_id: str
     years: int
-    wage: Decimal
+    wage: Decimal = Field(ge=0, decimal_places=2)
     squad_role: Optional[SquadRole] = SquadRole.YOUNGSTER
 
 
@@ -96,8 +110,10 @@ async def sign_youth_player(
     academy_player_id: str,
     req: YouthSignRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """签约青训球员入一线队"""
+    await require_team_manager(req.team_id, db, user)
     service = YouthAcademyService(db)
     try:
         result = await service.sign_player(
@@ -120,6 +136,7 @@ async def sign_youth_player(
     "/youth/academy/{academy_player_id}/release",
     response_model=ResponseSchema[dict],
     summary="放弃青训球员",
+    dependencies=[Depends(academy_manager)],
 )
 async def release_youth_player(
     academy_player_id: str,
@@ -142,6 +159,7 @@ async def release_youth_player(
     "/youth/academy/{academy_player_id}/growth",
     response_model=ResponseSchema[list],
     summary="成长曲线",
+    dependencies=[Depends(academy_manager)],
 )
 async def get_youth_growth(
     academy_player_id: str,

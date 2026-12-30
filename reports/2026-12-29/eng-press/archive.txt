@@ -1,0 +1,20 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (18.71s)
+PASS
+ok  	match-engine/internal/pitch	19.677s
+pitch/7 OK
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (22.02s)
+PASS
+ok  	match-engine/internal/pitch	22.246s
+pitch/8 OK
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (21.45s)
+PASS
+ok  	match-engine/internal/pitch	21.802s
+pitch/9 OK
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (22.80s)
+PASS
+ok  	match-engine/internal/pitch	23.246s
+pitch/10 OK

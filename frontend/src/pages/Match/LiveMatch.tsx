@@ -1,253 +1,242 @@
-import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { type Archive, Timeline } from './Timeline'
+import { TrialLink } from './live/TrialLink'
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
-import { Card } from '../../components/ui/Card'
-import { PageHeader } from '../../components/ui/PageHeader'
+import { useAuthStore } from '../../stores/auth'
+import { formationName, nextMatch, type Briefing } from '../../hooks/useBriefing'
+import ClubCrest from '../../components/ui/ClubCrest'
+import { Zap } from '../../components/ui/pixel-icons'
+import { useBroadcast, useWidePitch } from './live/useBroadcast'
+import { clockText, mmss, positions, sides, stages, textError, type Frame, type Meta, type Note, type Side } from './live/types'
+import { CameraMark, CloseUp, Expand, useDirector } from './coverage/CloseUp'
+import type { Line } from './coverage/commentary'
+import { artwork } from './coverage/artwork'
+import ControlBox from './live/ControlBox'
+import '../../styles/live.css'
 
-interface LiveMatchData {
-  match_id: string
-  status: string
-  current_minute: number
-  home_score: number
-  away_score: number
-  events: Array<{
-    minute?: number
-    type?: string
-    team?: string
-    player_name?: string
-    narrative?: string
-  }>
-  narratives: string[]
-  stats: Record<string, number>
+const Stadium=lazy(()=>import('./live/Stadium'))
+const idPattern=/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/
+
+export default function LiveMatch(){
+  const [params]=useSearchParams()
+  const id=params.get('id')||''
+  const trial=params.get('trial')||''
+  const logged=useAuthStore(s=>s.isAuthenticated)
+  if(!idPattern.test(id)||!idPattern.test(trial)) return <Official id={idPattern.test(id)?id:''} logged={logged}/>
+  const path='/matches/'+id+'/trial/'+trial
+  return <Broadcast key={path} path={path} logged={logged}/>
 }
 
-interface MatchPayload {
-  id: string
-  home_team_id: string
-  away_team_id: string
-  home_team_name?: string
-  away_team_name?: string
-  home_score?: number
-  away_score?: number
-  status: string
+function Header({logged,speed=0,phase}:{logged:boolean,speed?:number,phase?:string}){
+  const [copied,setCopy]=useState('')
+  const copy=async()=>{
+    try{
+      await navigator.clipboard.writeText(location.href)
+      setCopy('已复制链接')
+    } catch {
+      setCopy('请复制地址栏链接')
+    }
+    window.setTimeout(()=>setCopy(''),2200)
+  }
+  return <header className="cast-header">
+    <Link className="cast-brand" to={logged?'/dashboard':'/'}><Zap width={25} height={25}/><b>闪电超级联赛</b></Link>
+    {speed>0 && <div className="cast-context"><strong>{speed===1?'原速':speed+'×'}试赛</strong><span>不计积分</span></div>}
+    <div className="cast-links">
+      {phase && <span data-phase={phase}>{phase==='watching'?'直播中':phase==='ended'?'已结束':phase==='retrying'?'重新连接中':'接入中'}</span>}
+      <button type="button" onClick={copy}>{copied||'分享'}</button>
+      <Link to={logged?'/match/schedule':'/login'}>{logged?'返回赛程':'登录'}</Link>
+    </div>
+  </header>
 }
 
-export default function LiveMatch() {
-  const [match, setMatch] = useState<MatchPayload | null>(null)
-  const [live, setLive] = useState<LiveMatchData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const scrollRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    async function fetch() {
+type OfficialInfo={id:string,home_team_name:string,away_team_name:string,scheduled_at:string,status:string,
+    home_score:number|null,away_score:number|null,home_logo?:string,away_logo?:string,
+    engine_result?:Archive & {penalty_score?:{home:number,away:number}}}
+function Official({id,logged}:{id:string,logged:boolean}){
+  const [match,set]=useState<OfficialInfo>()
+  const [error,warn]=useState('')
+  const [attempt,retry]=useState(0)
+  useEffect(()=>{
+    let alive=true
+    let timer=0
+    async function load(){
       try {
-        const teamRes = await api.get<{ id: string }>('/teams/my-team')
-        if (!teamRes.success || !teamRes.data?.id) {
-          setError('未找到球队')
-          setLoading(false)
-          return
+        let fixture=id
+        if(!fixture&&logged){
+          const {data}=await api.get<Briefing>('/teams/my-team/briefing')
+          fixture=nextMatch(data)?.id??''
         }
-        const teamId = teamRes.data.id
-
-        // 查找进行中的比赛
-        const matchesRes = await api.get<{ items: MatchPayload[] }>(`/matches?team_id=${teamId}&status=ongoing&page_size=1`)
-        if (!matchesRes.success || !matchesRes.data?.items?.length) {
-          // 如果没有 ongoing，尝试找最近已完成的比赛作为 fallback
-          const finishedRes = await api.get<{ items: MatchPayload[] }>(`/matches?team_id=${teamId}&status=finished&page_size=1`)
-          if (!finishedRes.success || !finishedRes.data?.items?.length) {
-            setError('暂无比赛数据')
-            setLoading(false)
-            return
-          }
-          const m = finishedRes.data.items[0]
-          setMatch(m)
-          const liveRes = await api.get<LiveMatchData>(`/matches/${m.id}/live`)
-          if (!cancelled && liveRes.success) setLive(liveRes.data)
-          setLoading(false)
-          return
-        }
-        const ongoingMatch = matchesRes.data.items[0]
-        setMatch(ongoingMatch)
-
-        const liveRes = await api.get<LiveMatchData>(`/matches/${ongoingMatch.id}/live`)
-        if (!cancelled && liveRes.success) setLive(liveRes.data)
-      } catch {
-        if (!cancelled) setError('加载失败')
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
+        if(!alive)return
+        if(!fixture){warn(logged?'暂无正在进行或即将开始的比赛':'请通过完整的比赛链接入场');return}
+        const {data}=await api.get<OfficialInfo>('/matches/'+fixture)
+        if(!alive)return
+        warn('');set(data)
+        if(data.status!=='finished')timer=window.setTimeout(load,15000)
+      } catch(e){ if(alive) warn(textError(e)) }
     }
-    fetch()
-    return () => { cancelled = true }
-  }, [])
-
-  // 自动滚动
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
-  }, [live?.events])
-
-  const isLive = match?.status === 'ongoing'
-  const homeName = match?.home_team_name || match?.home_team_id || '主队'
-  const awayName = match?.away_team_name || match?.away_team_id || '客队'
-  const homeScore = live?.home_score ?? match?.home_score ?? 0
-  const awayScore = live?.away_score ?? match?.away_score ?? 0
-  const currentMinute = live?.current_minute ?? 0
-
-  // 合并事件和解说
-  const narratives = live?.narratives || []
-  const events = live?.events || []
-  const allEvents = events
-    .map(e => ({ time: e.minute ?? 0, text: e.narrative || `${e.type} - ${e.player_name || ''}`, type: e.type || 'normal' }))
-    .concat(narratives.map((n, i) => ({ time: 0, text: n, type: 'normal', id: `n-${i}` })))
-    .sort((a, b) => a.time - b.time)
-
-  if (loading) {
-    return <div className="max-w-[1200px] p-8 text-center text-[#466353]">加载中...</div>
-  }
-
-  if (error || !match) {
-    return (
-      <div className="max-w-[1200px] p-8 text-center">
-        <p className="text-[#466353]">{error || '暂无比赛数据'}</p>
-        <Link to="/match/schedule" className="text-sm text-[#1F5F43] hover:text-[#173126] mt-4 inline-block">
-          查看赛程 →
-        </Link>
-      </div>
-    )
-  }
-
-  return (
-    <div className="space-y-6 max-w-[1200px]">
-      <PageHeader
-        title="比赛直播"
-        action={
-          <div className="flex items-center gap-3">
-            {isLive && (
-              <span className="px-2 py-0.5 bg-[#FF6F59]/15 text-[#FF6F59] text-xs border border-[#FF6F59]/30 animate-pulse">
-                ● LIVE
-              </span>
-            )}
-            <Link to="/match/schedule" className="text-sm text-[#1F5F43] hover:text-[#173126] transition-colors">
-              返回赛程 →
-            </Link>
+    void load()
+    return ()=>{alive=false;window.clearTimeout(timer)}
+  },[id,logged,attempt])
+  const done=match?.status==='finished'
+  return <div className="cast">
+    <Header logged={logged}/>
+    <main className="cast-official">
+      {error?<div className="ls-state" role="alert">{error}
+        {(id||logged)&&<button className="ls-button" onClick={()=>{warn('');retry(x=>x+1)}}>重试</button>}</div>:
+      !match?<div className="ls-state">正在读取比赛…</div>:<>
+        <section className="ls-hero">
+          <div className="ls-match-top"><span>{match.scheduled_at.slice(0,10)}</span>
+            <span>{done?'全场结束':match.status==='scheduled'?'赛前':'等待赛果'}</span></div>
+          <div className="ls-match-score">
+            {(['home','away'] as const).map((k,i)=> {
+              const name=match[k==='home'?'home_team_name':'away_team_name']
+              return <div key={k} className="ls-match-club" style={{gridColumn:i===0?1:3,gridRow:1}}><ClubCrest club={{name,logo:match[`${k}_logo`]}} size={85}/><span>{name}</span></div>
+            })}
+            <div className="ls-kickoff" style={{gridColumn:2,gridRow:1}}><b>{done?match.home_score+' : '+match.away_score:match.scheduled_at.slice(11,16)}</b>
+              <span>{match.engine_result?.penalty_score
+                ? `点球 ${match.engine_result.penalty_score.home} – ${match.engine_result.penalty_score.away}`
+                : done?'完赛比分':'开球时间'}</span></div>
           </div>
-        }
-      />
-
-      {/* 比分牌 */}
-      <Card className="bg-[#B9EF3F]/15 border-[#1F5F43]/25">
-        <div className="flex items-center justify-center gap-6 py-8">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-[#1F5F43] border-2 border-[#1F5F43]/50 flex items-center justify-center mx-auto mb-2 shadow-pixel">
-              <span className="text-2xl">🏠</span>
-            </div>
-            <p className="text-sm font-bold">{homeName}</p>
+          <div className="ls-match-actions">
+            {done?logged?<Link className="ls-button ls-action" to={'/match/'+match.id}>比赛详情</Link>:null:
+            <TrialLink id={match.id}/>}
           </div>
-
-          <div className="text-center px-8">
-            <div className="text-5xl font-bold pixel-number text-[#173126]">
-              {homeScore} : {awayScore}
-            </div>
-            <p className="text-sm text-[#1F5F43] font-bold mt-2">
-              {isLive ? `${currentMinute}' 进行中` : '已结束'}
-            </p>
-          </div>
-
-          <div className="text-center">
-            <div className="w-16 h-16 bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 flex items-center justify-center mx-auto mb-2">
-              <span className="text-2xl">✈</span>
-            </div>
-            <p className="text-sm font-bold">{awayName}</p>
-          </div>
-        </div>
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* 文字直播 */}
-        <div className="lg:col-span-2">
-          <Card >
-            <h3 className="text-lg font-semibold mb-4">
-              比赛解说
-            </h3>
-            <div
-              ref={scrollRef}
-              className="space-y-2 max-h-[500px] overflow-y-auto pr-2"
-            >
-              {allEvents.length === 0 && (
-                <p className="text-sm text-[#8B5A2B]/40 text-center py-8">暂无比赛事件</p>
-              )}
-              {allEvents.map((ev, i) => (
-                <div
-                  key={i}
-                  className={`flex items-start gap-3 p-2 border-l-2 ${
-                    ev.type === 'goal' ? 'bg-[#FFC247]/15 border-yellow-500' :
-                    ev.type === 'yellow' ? 'bg-[#FFC247]/10 border-[#FFC247]' :
-                    ev.type === 'red' ? 'bg-[#FF6F59]/10 border-red-500' :
-                    ev.type === 'half' || ev.type === 'full' ? 'bg-[#B9EF3F]/20 border-[#1F5F43]' :
-                    'border-[#1F5F43]/20'
-                  }`}
-                >
-                  {ev.time ? <span className="text-xs text-[#8B5A2B]/40 font-mono w-8">{ev.time}'</span> : null}
-                  <span className={`text-sm ${
-                    ev.type === 'goal' ? 'text-[#C77A00] font-bold' :
-                    ev.type === 'half' || ev.type === 'full' ? 'text-[#1F5F43] font-bold' :
-                    'text-[#173126]'
-                  }`}>
-                    {ev.text}
-                  </span>
-                </div>
-              ))}
-              {isLive && <div className="animate-pulse text-xs text-[#8B5A2B]/40">实时更新中...</div>}
-            </div>
-          </Card>
-        </div>
-
-        {/* 数据统计 */}
-        <div className="space-y-6">
-          <Card >
-            <h3 className="text-lg font-semibold mb-4">数据统计</h3>
-            <div className="space-y-4">
-              <StatRow label="控球率" home={live?.stats?.possession_home ?? 50} away={live?.stats?.possession_away ?? 50} unit="%" />
-              <StatRow label="射门" home={live?.stats?.shots_home ?? 0} away={live?.stats?.shots_away ?? 0} />
-              <StatRow label="射正" home={live?.stats?.shots_on_target_home ?? 0} away={live?.stats?.shots_on_target_away ?? 0} />
-              <StatRow label="角球" home={live?.stats?.corners_home ?? 0} away={live?.stats?.corners_away ?? 0} />
-              <StatRow label="犯规" home={live?.stats?.fouls_home ?? 0} away={live?.stats?.fouls_away ?? 0} />
-            </div>
-          </Card>
-
-          {!isLive && match && (
-            <Link
-              to={`/match/${match.id}`}
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-[#1F5F43] border-2 border-[#173126] text-[#F8FFD2] text-sm font-medium hover:bg-[#173126] transition-all"
-            >
-              查看完整统计
-            </Link>
-          )}
-        </div>
-      </div>
-    </div>
-  )
+        </section>
+        {!done&&<p className="cast-hint">本场尚无实时画面。赛果公布后，页面将自动更新。</p>}
+        {done&&match.engine_result&&<div className="mr-report"><Timeline key={match.id} result={match.engine_result}
+          home={match.home_team_name} away={match.away_team_name}/></div>}
+      </>}
+    </main>
+  </div>
 }
 
-function StatRow({ label, home, away, unit = '' }: { label: string; home: number; away: number; unit?: string }) {
-  const total = home + away
-  const homePct = total > 0 ? (home / total) * 100 : 50
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-bold text-[#173126]">{home}{unit}</span>
-        <span className="text-xs text-[#466353]">{label}</span>
-        <span className="text-sm font-bold text-[#173126]">{away}{unit}</span>
-      </div>
-      <div className="flex h-2">
-        <div className="bg-[#1F5F43]" style={{ width: `${homePct}%` }} />
-        <div className="bg-[#8B5A2B]/40" style={{ width: `${100 - homePct}%` }} />
-      </div>
+const Notes=memo(function Notes({notes,hz,speed,hidden,hide}:{notes:Line[],hz:number,speed:number,hidden:boolean,hide:(v:boolean)=>void}){
+  const [mode,choose]=useState('all')
+  const [count,more]=useState(80)
+  const [frozen,pause]=useState(0)
+  const [selected,pick]=useState<Line>()
+  const auto=useDirector(notes,hz,speed)
+  const picture=selected??auto
+  const view=useRef<HTMLDivElement>(null)
+  const filtered=useMemo(()=>{
+    const current=frozen?notes.slice(0,frozen):notes
+    if(mode==='all') return current
+    return current.filter(n=>n.key)
+  },[mode,notes,frozen])
+  const latest=()=>{pause(0);pick(undefined);more(80);if(view.current)view.current.scrollTop=0}
+  return <>
+    {!hidden && picture && <CloseUp line={picture} collapse={()=>{hide(true);pick(undefined)}}/>}
+    {hidden && auto && <Expand onClick={()=>hide(false)}/>}
+    <div className="cast-subtabs">
+      <button aria-pressed={mode==='all'} onClick={()=>{choose('all');latest()}}>全部</button>
+      <button aria-pressed={mode==='key'} onClick={()=>{choose('key');latest()}}>关键时刻</button>
+      {(!!frozen||!!selected)&&<button onClick={latest}>回到最新{frozen>0&&notes.length>frozen?' +'+(notes.length-frozen):''}</button>}
     </div>
-  )
+    <div ref={view} className="cast-scroll cast-ticker" onScroll={e=>{
+      if(e.currentTarget.scrollTop>32&&!frozen) pause(notes.length)
+      else if(e.currentTarget.scrollTop<2&&frozen)pause(0)
+    }}>
+      {filtered.slice(-count).reverse().map(n=>{
+        const body=<><time>{n.stamp}</time><span>{n.text}</span></>
+        return artwork(n) ? <button className="cast-event mc-link" data-kind={n.kind} data-side={n.side} key={n.seq}
+          aria-pressed={!hidden&&n===picture} onClick={()=>{hide(false);pick(n);pause(notes.length)}}>
+          {body}<CameraMark/></button> :
+          <div className="cast-event" data-kind={n.kind} data-side={n.side} key={n.seq}>{body}</div>
+      })}
+      {filtered.length>count&&<button className="cast-earlier" onClick={()=>more(count+100)}>查看更早的记录</button>}
+      {!filtered.length&&<p className="cast-hint">暂无记录</p>}
+    </div>
+  </>
+})
+
+function Stats({frame:f}:{frame:Frame}) {
+  return <div className="cast-scroll cast-stat-list">
+    {[['possession_ticks','控球'],['shots','射门'],['on_target','射正'],['saves','扑救'],['passes','传球'],['completed','传球成功'],['interceptions','拦截'],
+      ['tackles','抢断'],['headers','争顶'],['corners','角球'],['offside','越位'],['fouls','犯规'],['yellow','黄牌'],['red','红牌'],['injuries','伤退']].map(([key,label])=>{
+      const [h,a]=sides.map(s=>f.clubs[s].stats[key])
+      const percent=key==='possession_ticks', total=h+a, ratio=total?Math.round(100*h/total):0
+      return <div key={key}><div>
+        <b>{percent?ratio+'%':h}</b><span>{label}</span><b>{percent?(total?100-ratio:0)+'%':a}</b>
+      </div><div><i style={{width:ratio+'%'}}/><i style={{width:(total?100-ratio:0)+'%'}}/></div></div>
+    })}
+  </div>
+}
+function Squad({frame:f, info, notes}:{frame:Frame,info:Meta,notes:Note[]}) {
+  const [team,pick]=useState<Side>(0)
+  const active=f.actors.filter(a=>info.players[a.i].side===team)
+  const rest=info.players.map((p,i)=>({p,i})).filter(({p,i})=>p.side===team&&!active.some(a=>a.i===i))
+  const row=(i:number,playing:boolean)=>{
+    const player=info.players[i]
+    const last=notes.slice().reverse().find(n=>n.kind==='sub'&&n.other===i||['injury','red'].includes(n.kind)&&n.actor===i)
+    return <div className="cast-line" data-side={team} key={i}>
+      <b>{player.number}</b><span>{player.name}</span><small>{positions[player.position]}</small>
+      <em>{playing?(f.ball.owner===i?'持球':'在场'):last?.kind==='red'?'罚下':last?.kind==='injury'?'伤退':last?'换下':'替补'}</em>
+    </div>
+  }
+  return <>
+    <div className="cast-subtabs">{sides.map(s=><button key={s} aria-pressed={s===team} onClick={()=>pick(s)}>{f.clubs[s].name}</button>)}</div>
+    <div className="cast-scroll cast-roster">{active.map(a=>row(a.i,true))}{rest.map(({i})=>row(i,false))}</div>
+  </>
+}
+
+function Broadcast({path,logged}:{path:string,logged:boolean}){
+  const {game, frame:f, notes,lines,phase,failure,retry,samples}=useBroadcast(path)
+  const [tab,show]=useState('实况')
+  const wide=useWidePitch()
+  const [numbers,toggle]=useState(true)
+  const [textOnly,hide]=useState(false)
+  const [collapsed,collapse]=useState(false)
+  if(failure||!game||!f) return <div className="cast"><Header logged={logged}/><main className="ls-state">
+    {failure||'正在接入比赛…'}{failure&&<button className="ls-button" onClick={retry}>重新连接</button>}
+  </main></div>
+  const {info,mine}=game
+  const current=lines[lines.length-1]
+  const ended=f.stage==='finished',mid=f.stage==='interval'
+  const manager=mine!==null&&!ended&&f.stage!=='shootout'
+  const currentTab=tab==='指挥'&&!manager?'实况':tab
+  const render=wide&&!textOnly
+  return <div className="cast">
+    <Header speed={game.speed} logged={logged} phase={phase}/>
+    <main className={'cast-main '+(render?'cast-with-pitch':'cast-text')}>
+      <section className="cast-score">
+        {sides.map(s=>{
+          const club=f.clubs[s]
+          return <div className="cast-team" data-side={s} key={s}>
+            <ClubCrest club={club} size={58}/><div><h2>{club.name}</h2>
+              <small>{s===0?'主场':'客场'}　{formationName[club.formation]??club.formation}{mine===s&&<span className="cast-mine">　我的球队</span>}</small></div>
+          </div>
+        })}
+        <div className="cast-clock">
+          <div><b>{f.score[0]}</b><span>{stages[f.stage]}<time>{mid?mmss(Math.ceil(f.interval/info.hz),1):clockText(f,info.hz)}</time></span><b>{f.score[1]}</b></div>
+          {(f.stage==='shootout'||f.result==='penalties')&&<strong>点球 {f.penalties.join(' : ')}</strong>}
+        </div>
+      </section>
+      {phase==='retrying' && <div role="alert" className="cast-interrupt">连接中断，画面已暂停。正在恢复比赛并补发解说…</div>}
+      {wide&&<section className="cast-tv">
+        {render&&<Suspense fallback={<div className="cast-stage">正在搭建球场…</div>}>
+          <Stadium {...{info,samples,numbers}} speed={game.speed}/>
+        </Suspense>}
+        <div className="cast-switch-view">
+          <span data-side="0"><i/>{f.clubs[0].name} {f.direction===1?'→':'←'}</span>
+          <span data-side="1"><i/>{f.clubs[1].name} {f.direction===1?'←':'→'}</span>
+          {render&&<button aria-pressed={numbers} onClick={()=>toggle(!numbers)}>{numbers?'隐藏号码':'显示号码'}</button>}
+          <button onClick={()=>hide(!textOnly)}>{render?'文字模式':'返回球场'}</button>
+        </div>
+      </section>}
+      <div className="cast-latest" data-kind={current?.kind} data-side={current?.side}>
+        <time>{current?.stamp}</time><span>{current?.text??'接收解说中…'}</span>
+      </div>
+      <aside className="cast-side">
+        <div className="cast-tabs">{['实况','数据','阵容',...(manager?['指挥']:[])].map(name=>
+          <button key={name} type="button" aria-pressed={currentTab===name} onClick={()=>show(name)}>{name}</button>)}
+        </div>
+        {currentTab==='实况'?<Notes notes={lines} hz={info.hz} speed={game.speed} hidden={collapsed} hide={collapse}/>:currentTab==='数据'?<Stats frame={f}/>:
+          currentTab==='阵容'?<Squad info={info} frame={f} notes={notes}/>:null}
+        {manager&&<div style={{display:currentTab==='指挥'?'contents':'none'}}>
+          <ControlBox path={path} frame={f} info={info} online={phase==='watching'} visible={currentTab==='指挥'}/>
+        </div>}
+      </aside>
+    </main>
+  </div>
 }

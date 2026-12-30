@@ -1,0 +1,31 @@
+# Test-only synthetic league records, in replay.py's temporary SQLite fixture.
+from sqlalchemy import select
+from app.services.award_service import AwardService
+from app.models.player import PlayerPosition
+from app.models.player_award import PlayerAward, AwardType
+from app.models.player_season_stats import PlayerSeasonStats
+
+@pytest.mark.asyncio
+async def test_eight_a_side_awards(db, transfer_setup):
+    d = transfer_setup
+    players = d["players_a"] + d["players_b"]
+    positions = ["GK"] + ["DF"]*4 + ["MF"]*4 + ["FW"]*4
+    for i, pos in enumerate(positions):
+        player = players[i]
+        player.position = PlayerPosition(pos)
+        db.add(PlayerSeasonStats(player_id=player.id, team_id=player.team_id,
+            season_id=d["season"].id, league_id=d["league"].id,
+            matches_played=9 if i==12 else 10, goals={11:3,12:8}.get(i,0),
+            clean_sheets=2 if i==0 else 0, average_rating=Decimal("7.0")))
+    await db.flush()
+    awards = await AwardService.award_league_end_of_season(d["league"].id,d["season"].id,db)
+    xi = [a.position for a in awards if a.award_type==AwardType.LEAGUE_TEAM_OF_SEASON]
+    print('team of season',len(xi),xi)
+    boot = next(a for a in awards if a.award_type==AwardType.LEAGUE_GOLDEN_BOOT)
+    print('golden boot (matches, goals)',(9,8) if boot.player_id==players[12].id else
+          (10,3) if boot.player_id==players[11].id else 'other')
+    db.add_all(awards)
+    await db.flush()
+    print('stored league awards',len((await db.scalars(select(PlayerAward))).all()))
+    await db.refresh(boot)
+    print('stored boot details',boot.award_metadata)

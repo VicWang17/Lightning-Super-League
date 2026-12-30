@@ -41,10 +41,10 @@ const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     }
 
     const statusColors = {
-      online: 'bg-[#B9EF3F]',
-      offline: 'bg-[#8B5A2B]/40',
-      away: 'bg-[#FFC247]',
-      busy: 'bg-[#FF6F59]',
+      online: 'bg-mint',
+      offline: 'bg-gold/25',
+      away: 'bg-gold',
+      busy: 'bg-alarm',
     }
 
     // 生成默认头像（基于名字的首字母）
@@ -60,12 +60,12 @@ const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     // 根据名字生成颜色
     const getColorFromName = (name: string) => {
       const colors = [
-        'bg-[#1F5F43]',
-        'bg-[#59C7EE]',
-        'bg-[#C77A00]',
-        'bg-[#FF6F59]',
-        'bg-[#FFC247]',
-        'bg-[#1F5F43]',
+        'bg-action',
+        'bg-ice',
+        'bg-gold',
+        'bg-alarm',
+        'bg-gold',
+        'bg-action',
       ]
       let hash = 0
       for (let i = 0; i < name.length; i++) {
@@ -89,10 +89,10 @@ const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
       <div ref={ref} className="relative inline-block" {...props}>
         <div
           className={clsx(
-            'rounded-none overflow-hidden flex items-center justify-center border-2 border-[#1F5F43]/20',
+            'rounded-none overflow-hidden flex items-center justify-center border border-line',
             sizes[size],
             !showImage && name && getColorFromName(name),
-            !showImage && !name && 'bg-[#F8FFD2]',
+            !showImage && !name && 'bg-panel',
             className
           )}
         >
@@ -106,10 +106,10 @@ const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
           ) : fallback ? (
             fallback
           ) : name ? (
-            <span className="font-medium text-[#173126]">{getInitials(name)}</span>
+            <span className="font-medium text-ink">{getInitials(name)}</span>
           ) : (
             <svg
-              className="w-1/2 h-1/2 text-[#466353]"
+              className="w-1/2 h-1/2 text-dim"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -124,7 +124,7 @@ const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         {status && (
           <span
             className={clsx(
-              'absolute bottom-0 right-0 rounded-none border-2 border-[#FFF8DC]',
+              'absolute bottom-0 right-0 rounded-none border border-line',
               statusSizes[size],
               statusColors[status]
             )}

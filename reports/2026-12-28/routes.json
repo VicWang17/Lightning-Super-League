@@ -1,0 +1,822 @@
+[
+  {
+    "route": "/dashboard",
+    "width": 1440,
+    "preview": "闪电杰尼主看台 东区超级联赛 · 第 2 轮 第 2 天 银龙出海 12月29日 20:00 客场作战 闪电杰尼 赛前准备 12月30日 · 联赛 紫电龙骑 客 12月31日 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team",
+    "width": 1440,
+    "preview": "闪电杰尼 东区超级联赛 → 更衣室 历年战绩 荣誉室 球队纪录 阵容 赛季表现 15 人 球员 号码 位置 年龄 能力 ↓ 状态 体能 刘爵 出击型门线专家 1 GK 27 7",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players",
+    "width": 1440,
+    "preview": "闪电杰尼 东区超级联赛 → 更衣室 历年战绩 荣誉室 球队纪录 阵容 赛季表现 15 人 球员 号码 位置 年龄 能力 ↓ 状态 体能 刘爵 出击型门线专家 1 GK 27 7",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73",
+    "width": 1440,
+    "preview": "返回上一页 续约 挂牌 基 杨 DF #19 禁区冲撞新星 闪电杰尼 · 24岁 · 194cm · 可出场 64 C 能力 档案 生涯 近期比赛 轨迹 纪录 荣誉 终结与进攻",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73/history",
+    "width": 1440,
+    "preview": "返回球员档案 球员档案 生涯历史 转会记录 成长曲线 生涯总计 0 赛季 0 出场 0 进球 0 助攻 0 场均评分 0 出场时间 0 黄牌 0 红牌 最佳赛季 暂无数据 赛季",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73/transfers",
+    "width": 1440,
+    "preview": "返回球员档案 球员档案 生涯历史 转会记录 成长曲线 转会记录 暂无转会记录",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73/growth",
+    "width": 1440,
+    "preview": "返回球员档案 球员档案 生涯历史 转会记录 成长曲线 当前年龄 / OVR 24 岁 / 64 巅峰年龄 31 岁 成长类型 晚熟型 成长速度 0.98x 能力成长曲线（预测）",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/teams/c0f25867-f837-49a5-99fc-49f6c32cbb76",
+    "width": 1440,
+    "preview": "紫电龙骑 联赛 → 更衣室 历年战绩 荣誉室 球队纪录 阵容 赛季表现 15 人 球员 号码 位置 年龄 能力 ↓ 状态 体能 胜 叶 后场制空妖人 6 DF 24 74 89",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/tactics",
+    "width": 1440,
+    "preview": "战术板 人员调整 战术设计 定位球 替补名单 2-2-3 自动排阵 保存方案 非首发球员 7人 蒙固 马德 门将 · 能力 71 基 杨 后卫 · 能力 64 诸葛雾 后卫 ·",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/weekly",
+    "width": 1440,
+    "preview": "训练场 周计划 日程 疲劳 成长曲线 全队统一 双组训练 三组专项 调整分组 重置模板 保存计划 日期 上午 下午 晚上 今天 第 1 天 4v2 小圈保球 第一脚卸压 客场 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/calendar",
+    "width": 1440,
+    "preview": "周计划 日程 疲劳 成长曲线 第 1 周 第 2 周 第 3 周 第 4 周 编辑周计划 赛季日 上午 下午 晚上 第1天 今天 — — 客场 赤龙焚天 第2天 待执行 A组 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/fatigue",
+    "width": 1440,
+    "preview": "去周计划调整 周计划 日程 疲劳 成长曲线 平均疲劳 高风险球员 0 人 总球员数 15 人 状态良好 15 人 全队疲劳详情 威尔弗雷德 克鲁格 球员状态清爽，适合专项质量课",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/progress",
+    "width": 1440,
+    "preview": "周计划 日程 疲劳 成长曲线 球员 3/5 ✓ 刘爵 GK · OVR 76 ✓ 亨里克 伦德马克 FW · OVR 74 ✓ 瓦菲格 伊赫桑 FW · OVR 71 蒙固 马",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/pre",
+    "width": 1440,
+    "preview": "赛前准备 返回赛程 东区超级联赛 · 第 2 轮 第 2 天 银龙出海 12月29日 20:00 客场作战 闪电杰尼 调整战术 出场情况 球员名单 15 人可以出场，含 2 名",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/schedule",
+    "width": 1440,
+    "preview": "赛程 第 1 赛季 · 闪电杰尼 已赛 1 场 战绩 1 胜 0 平 0 负 胜率 100% 净胜球 +4 全部 未完赛 已完赛 联赛 杯赛 12月28日 第 1 天 联赛 第",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/live",
+    "width": 1440,
+    "preview": "2026-12-29 赛前 银龙出海 闪电杰尼 20:00 开球时间 本场尚无实时画面。赛果公布后，页面将自动更新。",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/post",
+    "width": 1440,
+    "preview": "← 返回赛程 联赛 · 第 1 轮 2026-12-28 20:00 赤龙焚天 主场 1-3-3 闪电杰尼 客场 2-2-3我的球队 全场结束 · 胜利 0:4 技术统计 主队",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/7e93ba02-aeec-4cce-82cf-d5cc3bbe31fe",
+    "width": 1440,
+    "preview": "← 返回赛程 联赛 · 第 2 轮 2026-12-29 20:00 银龙出海 主场 闪电杰尼 客场我的球队 未开赛 20:00 阵容尚未公布，公布时间 2026-12-29 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/887038a0-f06b-42ec-9e91-548a00177cbe",
+    "width": 1440,
+    "preview": "← 返回赛程 联赛 · 第 1 轮 2026-12-28 20:00 赤龙焚天 主场 1-3-3 闪电杰尼 客场 2-2-3我的球队 全场结束 · 胜利 0:4 技术统计 主队",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/leagues",
+    "width": 1440,
+    "preview": "返回上一页 所有联赛 东区超级联赛 东区 · 第 1 级联赛 积分榜 赛程 数据 联赛纪录 赛季最佳 第 1 赛季 冠军 附加赛 降级区 排名 球队 赛 胜 平 负 进/失 净",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/leagues/all",
+    "width": 1440,
+    "preview": "返回上一页 联赛体系 闪电超级联赛共有 4 个联赛体系，32 个联赛，256 支球队 全部 西区 南区 东区 北区 西区 沙漠、石油、骆驼 西区超级联赛 超级联赛 8 支球队 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/leagues/6fae5b6f-b7f2-4e93-ad4c-ebdc741b9df6",
+    "width": 1440,
+    "preview": "返回上一页 所有联赛 东区超级联赛 东区 · 第 1 级联赛 积分榜 赛程 数据 联赛纪录 赛季最佳 第 1 赛季 冠军 附加赛 降级区 排名 球队 赛 胜 平 负 进/失 净",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/cups",
+    "width": 1440,
+    "preview": "返回上一页 所有杯赛 闪电杯 小组赛+淘汰赛 小组赛 淘汰赛 赛程 数据 杯赛纪录 杯赛奖项 第 1 赛季 CUP 待定 待定 VS 未定 待定 待定 待定 待定 VS 未定 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/cups/all",
+    "width": 1440,
+    "preview": "返回上一页 杯赛一览 闪电超级联赛杯赛系统，包含闪电杯和杰尼杯两项赛事 本赛季杯赛 杰尼杯-EAST 第1赛季 · 56 支球队 · 淘汰赛 次级联赛杯赛，192支球队参赛，纯",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/competitions",
+    "width": 1440,
+    "preview": "返回上一页 所有联赛 东区超级联赛 东区 · 第 1 级联赛 积分榜 赛程 数据 联赛纪录 赛季最佳 第 1 赛季 冠军 附加赛 降级区 排名 球队 赛 胜 平 负 进/失 净",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/market",
+    "width": 1440,
+    "preview": "转会市场 挂牌、自由签约与近期动态 挂牌球员 自由球员市场 近期市场 全部位置 前锋 中场 后卫 门将 全部能力 60+ 65+ 70+ 75+ 球员清单 共 0 名 头像 球",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/free-market",
+    "width": 1440,
+    "preview": "自由市场 签约自由球员 筛选 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 头像 球员 / 来源 年龄 能力 潜力 签字费 建议季薪 上架 操作 暂无符",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/my-listings",
+    "width": 1440,
+    "preview": "我的挂牌 管理已挂牌的球员 挂牌新球员 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 我的挂牌 收到的报价 挂牌价不得低于系统估值的80%。挂牌后3天内",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/my-offers",
+    "width": 1440,
+    "preview": "我的报价 查看发出的报价 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 已发报价 共 0 条 暂无发出的报价 在拍卖市场找到心仪球员后点击「报价」",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/public-offers",
+    "width": 1440,
+    "preview": "公开报价 查看收到的报价 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 公开报价 共 0 条 暂无公开报价",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/history",
+    "width": 1440,
+    "preview": "转会历史 转会历史记录 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 总支出 0.0万 总收入 0.0万 净投入 0.0万 转会记录 头像 球员 转会流",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/watchlist",
+    "width": 1440,
+    "preview": "我的关注 关注的球员列表 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 暂无活跃挂牌 转会市场中暂无球员挂牌",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/youth/academy",
+    "width": 1440,
+    "preview": "返回上一页 青训营 17-18 岁 Rookie · 赛季末未签约将流入新人市场 青训营 成长曲线 新人市场 暂无在营球员 青训营将在赛季第 4 天和第 8 天自动刷新，最多补",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/youth/growth",
+    "width": 1440,
+    "preview": "返回青训营 青训成长曲线 对比青训球员在营期间的 OVR 变化 青训营 成长曲线 新人市场 选择球员 暂无在营球员 成长曲线 请选择球员 请先选择左侧球员",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/youth/rookie-market",
+    "width": 1440,
+    "preview": "新人市场 青训球员赛季末流转链路（当前后端为简化版，无选秀大会） 青训营 成长曲线 新人市场 还没到时间！ 第 4 / 8 天 青训营刷新 系统根据各队青训投入向青训营补充 1",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/world",
+    "width": 1440,
+    "preview": "返回上一页 世界排名 全球球队、球员排名与世界纪录 球队排名 球员排名 世界纪录 赛季奖项 综合排名 积分 胜场 平局 负场 比赛 进球 失球 净胜球 胜率 场均进球 场均失球",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/mail",
+    "width": 1440,
+    "preview": "收件箱 4 未读 全部标为已读 全部 比赛预告 比赛结果 赞助商 转会市场 财务中心 系统通知 共 5 封 只看未读 赛事组委会 12/28 14:47 【比赛结果】客场 vs",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/overview",
+    "width": 1440,
+    "preview": "财务总览 预算规划 收入明细 支出明细 俱乐部余额 27,720,000 本季净收支 +2,720,000 财务评级 B 健康 赛季收入 明细 → 3,300,000 商业赞助",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/income",
+    "width": 1440,
+    "preview": "财务总览 预算规划 收入明细 支出明细 本赛季 全部赛季 收入合计 共 3 笔 3,300,000 赛季套票收入 2026-12-23 · 套票 +1,100,000 余额 2",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/expense",
+    "width": 1440,
+    "preview": "财务总览 预算规划 收入明细 支出明细 本赛季 全部赛季 支出合计 共 1 笔 580,000 青训预算投入 2026-12-23 · 青训 −580,000 余额 27,72",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/budget",
+    "width": 1440,
+    "preview": "预算规划 下赛季预算规划与赞助商选择 财务总览 预算规划 收入明细 支出明细 预算分配 预计总额: 580万 均衡 青训侧重 转会侧重 工资控制 转会预算 25% (145万)",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/dashboard",
+    "width": 390,
+    "preview": "闪电杰尼主看台 东区超级联赛 · 第 2 轮 第 2 天 银龙出海 12月29日 20:00 客场作战 闪电杰尼 赛前准备 12月30日 · 联赛 紫电龙骑 12月31日 · ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team",
+    "width": 390,
+    "preview": "闪电杰尼 东区超级联赛 → 更衣室 历年战绩 荣誉室 球队纪录 阵容 资料 赛季表现 15 人 球员 位置 能力 ↓ 状态 体能 刘爵 出击型门线专家 GK 76 89 亨里克",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players",
+    "width": 390,
+    "preview": "闪电杰尼 东区超级联赛 → 更衣室 历年战绩 荣誉室 球队纪录 阵容 资料 赛季表现 15 人 球员 位置 能力 ↓ 状态 体能 刘爵 出击型门线专家 GK 76 89 亨里克",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73",
+    "width": 390,
+    "preview": "返回上一页 续约 挂牌 基 杨 DF #19 禁区冲撞新星 闪电杰尼 · 24岁 · 194cm · 可出场 64 C 能力 档案 生涯 近期比赛 轨迹 纪录 荣誉 终结与进攻",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73/history",
+    "width": 390,
+    "preview": "返回球员档案 球员档案 生涯历史 转会记录 成长曲线 生涯总计 0 赛季 0 出场 0 进球 0 助攻 0 场均评分 0 出场时间 0 黄牌 0 红牌 最佳赛季 暂无数据 赛季",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73/transfers",
+    "width": 390,
+    "preview": "返回球员档案 球员档案 生涯历史 转会记录 成长曲线 转会记录 暂无转会记录",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/players/08142ba6-1ff4-4481-b6e3-02075633fc73/growth",
+    "width": 390,
+    "preview": "返回球员档案 球员档案 生涯历史 转会记录 成长曲线 当前年龄 / OVR 24 岁 / 64 巅峰年龄 31 岁 成长类型 晚熟型 成长速度 0.98x 能力成长曲线（预测）",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/teams/c0f25867-f837-49a5-99fc-49f6c32cbb76",
+    "width": 390,
+    "preview": "紫电龙骑 联赛 → 更衣室 历年战绩 荣誉室 球队纪录 阵容 资料 赛季表现 15 人 球员 位置 能力 ↓ 状态 体能 胜 叶 后场制空妖人 DF 74 89 伊波利特 阿隆",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/team/tactics",
+    "width": 390,
+    "preview": "战术板 人员调整 战术设计 定位球 替补名单 2-2-3 自动排阵 保存方案 非首发球员 7人 蒙固 马德 门将 · 能力 71 基 杨 后卫 · 能力 64 诸葛雾 后卫 ·",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/weekly",
+    "width": 390,
+    "preview": "训练场 周计划 日程 疲劳 成长曲线 全队统一 双组训练 三组专项 调整分组 重置模板 保存计划 日期 上午 下午 晚上 今天 第 1 天 4v2 小圈保球 第一脚卸压 客场 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/calendar",
+    "width": 390,
+    "preview": "周计划 日程 疲劳 成长曲线 第 1 周 第 2 周 第 3 周 第 4 周 编辑周计划 赛季日 上午 下午 晚上 第1天 今天 — — 客场 赤龙焚天 第2天 待执行 A组 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/fatigue",
+    "width": 390,
+    "preview": "去周计划调整 周计划 日程 疲劳 成长曲线 平均疲劳 高风险球员 0 人 总球员数 15 人 状态良好 15 人 全队疲劳详情 威尔弗雷德 克鲁格 球员状态清爽，适合专项质量课",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/training/progress",
+    "width": 390,
+    "preview": "周计划 日程 疲劳 成长曲线 球员 3/5 ✓ 刘爵 GK · OVR 76 ✓ 亨里克 伦德马克 FW · OVR 74 ✓ 瓦菲格 伊赫桑 FW · OVR 71 蒙固 马",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/pre",
+    "width": 390,
+    "preview": "赛前准备 返回赛程 东区超级联赛 · 第 2 轮 第 2 天 银龙出海 12月29日 20:00 客场作战 闪电杰尼 调整战术 出场情况 球员名单 15 人可以出场，含 2 名",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/schedule",
+    "width": 390,
+    "preview": "赛程 第 1 赛季 · 闪电杰尼 已赛 1 场 战绩 1 胜 0 平 0 负 胜率 100% 净胜球 +4 全部 未完赛 已完赛 联赛 杯赛 12月28日 联赛第 1 轮 赤龙",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/live",
+    "width": 390,
+    "preview": "2026-12-29 赛前 银龙出海 闪电杰尼 20:00 开球时间 本场尚无实时画面。赛果公布后，页面将自动更新。",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/post",
+    "width": 390,
+    "preview": "← 返回赛程 联赛 · 第 1 轮 2026-12-28 20:00 赤龙焚天 主场 1-3-3 闪电杰尼 客场 2-2-3 我的球队 全场结束 · 胜利 0:4 技术统计 主",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/7e93ba02-aeec-4cce-82cf-d5cc3bbe31fe",
+    "width": 390,
+    "preview": "← 返回赛程 联赛 · 第 2 轮 2026-12-29 20:00 银龙出海 主场 闪电杰尼 客场 我的球队 未开赛 20:00 阵容尚未公布，公布时间 2026-12-29",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/match/887038a0-f06b-42ec-9e91-548a00177cbe",
+    "width": 390,
+    "preview": "← 返回赛程 联赛 · 第 1 轮 2026-12-28 20:00 赤龙焚天 主场 1-3-3 闪电杰尼 客场 2-2-3 我的球队 全场结束 · 胜利 0:4 技术统计 主",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/leagues",
+    "width": 390,
+    "preview": "返回上一页 所有联赛 东区超级联赛 东区 · 第 1 级联赛 积分榜 赛程 数据 联赛纪录 赛季最佳 第 1 赛季 冠军 附加赛 降级区 排名 球队 赛 胜 平 负 进/失 净",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/leagues/all",
+    "width": 390,
+    "preview": "返回上一页 联赛体系 闪电超级联赛共有 4 个联赛体系，32 个联赛，256 支球队 全部 西区 南区 东区 北区 西区 沙漠、石油、骆驼 西区超级联赛 超级联赛 8 支球队 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/leagues/6fae5b6f-b7f2-4e93-ad4c-ebdc741b9df6",
+    "width": 390,
+    "preview": "返回上一页 所有联赛 东区超级联赛 东区 · 第 1 级联赛 积分榜 赛程 数据 联赛纪录 赛季最佳 第 1 赛季 冠军 附加赛 降级区 排名 球队 赛 胜 平 负 进/失 净",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/cups",
+    "width": 390,
+    "preview": "返回上一页 所有杯赛 闪电杯 小组赛+淘汰赛 小组赛 淘汰赛 赛程 数据 杯赛纪录 杯赛奖项 第 1 赛季 CUP 待定 待定 VS 未定 待定 待定 待定 待定 VS 未定 ",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/cups/all",
+    "width": 390,
+    "preview": "返回上一页 杯赛一览 闪电超级联赛杯赛系统，包含闪电杯和杰尼杯两项赛事 本赛季杯赛 杰尼杯-EAST 第1赛季 · 56 支球队 · 淘汰赛 次级联赛杯赛，192支球队参赛，纯",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/competitions",
+    "width": 390,
+    "preview": "返回上一页 所有联赛 东区超级联赛 东区 · 第 1 级联赛 积分榜 赛程 数据 联赛纪录 赛季最佳 第 1 赛季 冠军 附加赛 降级区 排名 球队 赛 胜 平 负 进/失 净",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/market",
+    "width": 390,
+    "preview": "转会市场 挂牌、自由签约与近期动态 挂牌球员 自由球员市场 近期市场 全部位置 前锋 中场 后卫 门将 全部能力 60+ 65+ 70+ 75+ 球员清单 共 0 名 暂无符合",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/free-market",
+    "width": 390,
+    "preview": "自由市场 签约自由球员 筛选 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 暂无符合条件的自由球员",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/my-listings",
+    "width": 390,
+    "preview": "我的挂牌 管理已挂牌的球员 挂牌新球员 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 我的挂牌 收到的报价 挂牌价不得低于系统估值的80%。挂牌后3天内",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/my-offers",
+    "width": 390,
+    "preview": "我的报价 查看发出的报价 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 已发报价 共 0 条 暂无发出的报价 在拍卖市场找到心仪球员后点击「报价」",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/public-offers",
+    "width": 390,
+    "preview": "公开报价 查看收到的报价 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 公开报价 共 0 条 暂无公开报价",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/history",
+    "width": 390,
+    "preview": "转会历史 转会历史记录 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 总支出 0.0万 总收入 0.0万 净投入 0.0万 转会记录 头像 球员 转会流",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/transfer/watchlist",
+    "width": 390,
+    "preview": "我的关注 关注的球员列表 拍卖市场 自由市场 我的关注 我的挂牌 公开报价 我的报价 转会历史 暂无活跃挂牌 转会市场中暂无球员挂牌",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/youth/academy",
+    "width": 390,
+    "preview": "返回上一页 青训营 17-18 岁 Rookie · 赛季末未签约将流入新人市场 青训营 成长曲线 新人市场 暂无在营球员 青训营将在赛季第 4 天和第 8 天自动刷新，最多补",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/youth/growth",
+    "width": 390,
+    "preview": "返回青训营 青训成长曲线 对比青训球员在营期间的 OVR 变化 青训营 成长曲线 新人市场 选择球员 暂无在营球员 成长曲线 请选择球员 请先选择左侧球员",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/youth/rookie-market",
+    "width": 390,
+    "preview": "新人市场 青训球员赛季末流转链路（当前后端为简化版，无选秀大会） 青训营 成长曲线 新人市场 还没到时间！ 第 4 / 8 天 青训营刷新 系统根据各队青训投入向青训营补充 1",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/world",
+    "width": 390,
+    "preview": "返回上一页 世界排名 全球球队、球员排名与世界纪录 球队排名 球员排名 世界纪录 赛季奖项 综合排名 积分 胜场 平局 负场 比赛 进球 失球 净胜球 胜率 场均进球 场均失球",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/mail",
+    "width": 390,
+    "preview": "收件箱 4 未读 全部标为已读 全部 比赛预告 比赛结果 赞助商 转会市场 财务中心 系统通知 共 5 封 只看未读 赛事组委会 12/28 14:47 【比赛结果】客场 vs",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/overview",
+    "width": 390,
+    "preview": "财务总览 预算规划 收入明细 支出明细 俱乐部余额 27,720,000 本季净收支 +2,720,000 财务评级 B 健康 赛季收入 明细 → 3,300,000 商业赞助",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/income",
+    "width": 390,
+    "preview": "财务总览 预算规划 收入明细 支出明细 本赛季 全部赛季 收入合计 共 3 笔 3,300,000 赛季套票收入 2026-12-23 · 套票 +1,100,000 余额 2",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/expense",
+    "width": 390,
+    "preview": "财务总览 预算规划 收入明细 支出明细 本赛季 全部赛季 支出合计 共 1 笔 580,000 青训预算投入 2026-12-23 · 青训 −580,000 余额 27,72",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  },
+  {
+    "route": "/finance/budget",
+    "width": 390,
+    "preview": "预算规划 下赛季预算规划与赞助商选择 财务总览 预算规划 收入明细 支出明细 预算分配 预计总额: 580万 均衡 青训侧重 转会侧重 工资控制 转会预算 25% (145万)",
+    "errors": [],
+    "overflow": 0,
+    "images": 0,
+    "wide": [],
+    "problems": []
+  }
+]

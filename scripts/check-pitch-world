@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# One closed round -> a fresh isolated MySQL/Redis world. No writes to source.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+if (( $# != 4 )) && ! [[ $# == 5 && "$5" == "--interrupt" && "$1" == check_fault?* ]]; then
+  echo 'Usage: scripts/check-pitch-world check_NEW LOCKED_SAVE SOURCE_WORLD ROUND_PREFIX [--interrupt with check_faultNEW]' >&2
+  exit 2
+fi
+[[ "$1" =~ ^check_[a-z0-9_]{1,21}$ && "$3" =~ ^[a-z][a-z0-9_]{0,26}$ && "$4" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,42}$ && "$1" != "$3" ]]
+export LSL_WORLD="$1"
+out="$root/.cache/$1"
+dir="$root/.cache/pitch/$3"
+[[ -f "$dir/$4-001.json" && ! -e "$out" ]]
+existing=$(docker volume ls -q --filter "name=^lsl_${LSL_WORLD}_sandbox_")
+[[ -z "$existing" ]] || { echo 'Choose a new check world name.' >&2; exit 1; }
+mkdir -m700 "$out"
+export PATH="$root/.cache/go/bin:$PATH"
+(cd match-engine; go build -o "$out/pitch-report" ./cmd/pitch-report)
+scripts/sandbox up
+scripts/sandbox restore "$2"
+# Do not even point the validator at a running engine.
+export LSL_GO_PORT=1
+if [[ ${5:-} == --interrupt ]]; then
+    export CHECK_REPORT="$out/pitch-report" CHECK_ROUND="$dir" CHECK_GROUP="$4" CHECK_OUT="$out"
+    SANDBOX_MYSQL=$(docker compose --env-file /dev/null -p "lsl_$LSL_WORLD" -f docker-compose.sandbox.yml ps -q mysql)
+    export SANDBOX_MYSQL
+    rc=0
+    scripts/sandbox run bash -c 'cd backend && PYTHONPATH=. python tests/interrupt_pitch_posting.py' || rc=$?
+    [[ "$rc" == 86 ]] || { echo "Expected fault exit 86, got $rc" >&2; exit 1; }
+    # Read from a different connection after the child died. No Redis key
+    # deletion or queue reset: recovery has to work on the actual rollback.
+    summary=$(scripts/sandbox sql -NB -e "SELECT (SELECT COUNT(*) FROM match_results),
+       (SELECT COUNT(*) FROM league_standings WHERE played>0),
+       (SELECT COUNT(*) FROM player_awards),
+       (SELECT COUNT(*) FROM event_queues WHERE event_type='match_result_notification'),
+       (SELECT status FROM event_queues WHERE event_type='match_day' ORDER BY scheduled_at LIMIT 1)")
+    printf '%s\n' "$summary" | tee "$out/rollback.tsv"
+    [[ "$summary" == $'0\t0\t0\t0\tpending' ]] || exit 1
+    echo 'Waiting for the old matchday lease to expire.'
+    for attempt in {1..40}; do
+        keys=$(docker compose --env-file /dev/null -p "lsl_$LSL_WORLD" -f docker-compose.sandbox.yml \
+                exec -T redis redis-cli --scan --pattern 'lsl:lock:matchday:*')
+        [[ -n "$keys" ]] || break
+        sleep 9
+    done
+    [[ -z "$keys" ]] || exit 1
+fi
+scripts/sandbox verify-pitch-round \
+    --binary "$out/pitch-report" --directory "$dir" --group "$4" --out "$out"
+scripts/sandbox run bash -c 'cd backend && python -m scripts.verify_pitch_posting "$@"' _ --out "$out/verification.json"

@@ -1,0 +1,425 @@
+2026-12-30  darwin/arm64  Go 1.27.5  GOMAXPROCS=4  3903678 + workspace
+
+--- suite20c ---
+vet passed
+ok  	match-engine/internal/pitch	82.010s
+ok  	match-engine/internal/broadcast	35.727s
+ok  	match-engine/internal/scorecard	33.847s
+ok  	match-engine/cmd/pitch-report	1.040s
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 345908 events, 115181/143062 completed, 1051 first time, 3732 loose
+--- PASS: TestFirstTouchRound (23.57s)
+PASS
+ok  	match-engine/internal/scorecard	23.952s
+=== RUN   TestCarryPlant
+--- PASS: TestCarryPlant (0.00s)
+=== RUN   TestCarryScreen
+--- PASS: TestCarryScreen (0.00s)
+=== RUN   TestCarryKnock
+    close_control_test.go:98: side 0 two approaches 2.746m 3.242m
+    close_control_test.go:98: side 1 two approaches 2.800m 3.467m
+--- PASS: TestCarryKnock (0.00s)
+=== RUN   TestCarryReturn
+--- PASS: TestCarryReturn (0.00s)
+=== RUN   TestCarryRange
+    close_control_test.go:173: side 0 lane=+0.277 moving=-1.663/+1.663 blocked=0.000 shot minus best alternative 0.053 blocked -0.460 dribbler -0.547
+    close_control_test.go:173: side 1 lane=+0.277 moving=-1.663/+1.663 blocked=0.000 shot minus best alternative 0.053 blocked -0.460 dribbler -0.547
+--- PASS: TestCarryRange (0.00s)
+=== RUN   TestCarryContain
+--- PASS: TestCarryContain (0.00s)
+=== RUN   TestCarryLaunchSample
+--- PASS: TestCarryLaunchSample (0.01s)
+=== RUN   TestContestBalance
+--- PASS: TestContestBalance (0.00s)
+=== RUN   TestContestDispute
+--- PASS: TestContestDispute (0.02s)
+=== RUN   TestContestBoot
+--- PASS: TestContestBoot (0.00s)
+=== RUN   TestContestDelay
+--- PASS: TestContestDelay (0.01s)
+=== RUN   TestContestSnapshot
+--- PASS: TestContestSnapshot (0.73s)
+=== RUN   TestShotCredit
+--- PASS: TestShotCredit (0.04s)
+=== RUN   TestChronology
+=== RUN   TestChronology/bounce_retains_pre-impact_travel
+=== RUN   TestChronology/first_line_determines_restart
+=== RUN   TestChronology/cannot_control_a_pass_after_touchline
+=== RUN   TestChronology/first_reachable_disk_beats_nearest_centre
+=== RUN   TestChronology/angled_post_before_full_crossing
+=== RUN   TestChronology/bar_contact_precedes_goal
+=== RUN   TestChronology/no_bounce_after_the_ball_has_left_play
+=== RUN   TestChronology/contact_event_at_the_ball_not_end_of_tick
+--- PASS: TestChronology (0.03s)
+    --- PASS: TestChronology/bounce_retains_pre-impact_travel (0.00s)
+    --- PASS: TestChronology/first_line_determines_restart (0.01s)
+    --- PASS: TestChronology/cannot_control_a_pass_after_touchline (0.00s)
+    --- PASS: TestChronology/first_reachable_disk_beats_nearest_centre (0.01s)
+    --- PASS: TestChronology/angled_post_before_full_crossing (0.00s)
+    --- PASS: TestChronology/bar_contact_precedes_goal (0.00s)
+    --- PASS: TestChronology/no_bounce_after_the_ball_has_left_play (0.00s)
+    --- PASS: TestChronology/contact_event_at_the_ball_not_end_of_tick (0.01s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.10s)
+=== RUN   TestRebuildAudit
+    regroup_audit_test.go:168: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestRebuildAudit (0.00s)
+=== RUN   TestRebuildForks
+    regroup_audit_test.go:379: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestRebuildForks (0.00s)
+=== RUN   TestRebuildCharge
+--- PASS: TestRebuildCharge (0.01s)
+=== RUN   TestRebuildSupportFoot
+--- PASS: TestRebuildSupportFoot (0.00s)
+=== RUN   TestRebuildChronology
+--- PASS: TestRebuildChronology (0.00s)
+=== RUN   TestRebuildBoot
+--- PASS: TestRebuildBoot (0.00s)
+=== RUN   TestRebuildLoad
+--- PASS: TestRebuildLoad (0.00s)
+=== RUN   TestRebuildSnapshot
+--- PASS: TestRebuildSnapshot (0.10s)
+=== RUN   TestRebuildRace
+--- PASS: TestRebuildRace (0.00s)
+=== RUN   TestRebuildExit
+--- PASS: TestRebuildExit (0.00s)
+=== RUN   TestRebuildShape
+--- PASS: TestRebuildShape (0.00s)
+=== RUN   TestStrideSnapshot
+--- PASS: TestStrideSnapshot (0.05s)
+=== RUN   TestBentShotLedger
+    technique_test.go:117: 2048 shots, straight-to-on, on-to-off, wood, saves, uncredited 112 159 113 112 159
+--- PASS: TestBentShotLedger (0.68s)
+=== RUN   TestPushRace
+--- PASS: TestPushRace (0.02s)
+=== RUN   TestSpaceRecovery
+=== RUN   TestSpaceRecovery/pitch/18
+=== RUN   TestSpaceRecovery/pitch/19
+=== RUN   TestSpaceRecovery/pitch/20
+--- PASS: TestSpaceRecovery (3.82s)
+    --- PASS: TestSpaceRecovery/pitch/18 (0.58s)
+    --- PASS: TestSpaceRecovery/pitch/19 (2.74s)
+    --- PASS: TestSpaceRecovery/pitch/20 (0.51s)
+PASS
+ok  	match-engine/internal/pitch	7.152s
+=== RUN   TestRestartDuringTechnique
+    celebration_test.go:284: 1x reconnected 311, cursor 14
+    celebration_test.go:284: 1x reconnected 312, cursor 14
+    celebration_test.go:284: 1x final 68342, 2937 events
+    celebration_test.go:284: 30x reconnected 311, cursor 14
+    celebration_test.go:284: 30x reconnected 312, cursor 14
+    celebration_test.go:284: 30x final 68342, 2937 events
+    celebration_test.go:284: 1x reconnected 5152, cursor 232
+    celebration_test.go:284: 1x reconnected 5153, cursor 232
+    celebration_test.go:284: 1x final 68342, 2937 events
+    celebration_test.go:284: 30x reconnected 5152, cursor 232
+    celebration_test.go:284: 30x reconnected 5153, cursor 232
+    celebration_test.go:284: 30x final 68342, 2937 events
+--- PASS: TestRestartDuringTechnique (18.50s)
+=== RUN   TestRestartDuringReturn
+    celebration_test.go:318: 1x reconnected 5168, cursor 233
+    celebration_test.go:318: 1x reconnected 5169, cursor 233
+    celebration_test.go:318: 1x final 68342, 2937 events
+    celebration_test.go:318: 30x reconnected 5168, cursor 233
+    celebration_test.go:318: 30x reconnected 5169, cursor 233
+    celebration_test.go:318: 30x final 68342, 2937 events
+--- PASS: TestRestartDuringReturn (9.32s)
+=== RUN   TestRestartDuringContest
+=== RUN   TestRestartDuringContest/stand
+    contest_test.go:22: 1x reconnected 2267, cursor 88
+    contest_test.go:22: 1x reconnected 2268, cursor 89
+    contest_test.go:22: 1x final 68342, 2937 events
+    contest_test.go:22: 30x reconnected 2267, cursor 88
+    contest_test.go:22: 30x reconnected 2268, cursor 89
+    contest_test.go:22: 30x final 68342, 2937 events
+=== RUN   TestRestartDuringContest/slide
+    contest_test.go:22: 1x reconnected 5084, cursor 224
+    contest_test.go:22: 1x reconnected 5085, cursor 224
+    contest_test.go:22: 1x final 68342, 2937 events
+    contest_test.go:22: 30x reconnected 5084, cursor 224
+    contest_test.go:22: 30x reconnected 5085, cursor 224
+    contest_test.go:22: 30x final 68342, 2937 events
+=== RUN   TestRestartDuringContest/scramble
+    contest_test.go:22: 1x reconnected 2268, cursor 89
+    contest_test.go:22: 1x reconnected 2269, cursor 89
+    contest_test.go:22: 1x final 68342, 2937 events
+    contest_test.go:22: 30x reconnected 2268, cursor 89
+    contest_test.go:22: 30x reconnected 2269, cursor 89
+    contest_test.go:22: 30x final 68342, 2937 events
+=== RUN   TestRestartDuringContest/clearance
+    contest_test.go:22: 1x reconnected 8410, cursor 392
+    contest_test.go:22: 1x reconnected 8411, cursor 392
+    contest_test.go:22: 1x final 68342, 2937 events
+    contest_test.go:22: 30x reconnected 8410, cursor 392
+    contest_test.go:22: 30x reconnected 8411, cursor 392
+    contest_test.go:22: 30x final 68342, 2937 events
+--- PASS: TestRestartDuringContest (41.36s)
+    --- PASS: TestRestartDuringContest/stand (10.81s)
+    --- PASS: TestRestartDuringContest/slide (10.39s)
+    --- PASS: TestRestartDuringContest/scramble (10.39s)
+    --- PASS: TestRestartDuringContest/clearance (9.77s)
+=== RUN   TestRestartDuringRebuild
+    contest_test.go:46: 1x reconnected 52788, cursor 2215
+    contest_test.go:46: 1x reconnected 52789, cursor 2215
+    contest_test.go:46: 1x final 68175, 2947 events
+    contest_test.go:46: 30x reconnected 52788, cursor 2215
+    contest_test.go:46: 30x reconnected 52789, cursor 2215
+    contest_test.go:46: 30x final 68175, 2947 events
+--- PASS: TestRestartDuringRebuild (12.56s)
+=== RUN   TestPublicClockAndResume
+--- PASS: TestPublicClockAndResume (2.86s)
+PASS
+ok  	match-engine/internal/broadcast	86.604s
+=== RUN   TestContestLedger
+--- PASS: TestContestLedger (0.02s)
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.01s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.02s)
+=== RUN   TestPushLedger
+--- PASS: TestPushLedger (0.01s)
+PASS
+ok  	match-engine/internal/scorecard	2.463s
+
+--- archives20 ---
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (7.62s)
+PASS
+exact19
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (8.10s)
+PASS
+exact18
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (7.19s)
+PASS
+exact17
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (6.67s)
+PASS
+exact16
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (8.26s)
+PASS
+exact15
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (8.73s)
+PASS
+exact14
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (9.36s)
+PASS
+exact13
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (9.68s)
+PASS
+exact12
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (8.09s)
+PASS
+exact11
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (8.17s)
+PASS
+exact10
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (6.46s)
+PASS
+exact9
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (6.69s)
+PASS
+exact8
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (6.67s)
+PASS
+exact7
+=== RUN   TestBroadcastMatchesOffline
+    round_test.go:76: pitch/6: 128 fixtures, 318102 events, 431 goals. Broadcast, offline and signed-off results agree.
+--- PASS: TestBroadcastMatchesOffline (34.66s)
+PASS
+ok  	match-engine/cmd/pitch-report	35.380s
+
+--- base20 ---
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (6.50s)
+=== RUN   TestCarryAudit
+--- PASS: TestCarryAudit (16.07s)
+=== RUN   TestDefenceAudit
+--- PASS: TestDefenceAudit (19.52s)
+PASS
+identical19
+
+--- pro20a ---
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (10.70s)
+=== RUN   TestCarryAudit
+--- PASS: TestCarryAudit (27.46s)
+=== RUN   TestDefenceAudit
+--- PASS: TestDefenceAudit (23.88s)
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (21.34s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (8.21s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 152845,
+          "Corners": 649,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 142,
+          "Games": 128,
+          "Goals": 610,
+          "GroundBounces": 6958,
+          "Headers": 2361,
+          "HighSpeedChanges": 0,
+          "Injuries": 3,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7066320,
+          "LongestExtraWait": 56,
+          "MaxBallSpeed": 27.067981734927574,
+          "MaxPlayerStep": 0.447736933195951,
+          "Offsides": 120,
+          "Red": 1,
+          "Restarts": 11242,
+          "Saves": 968,
+          "Shots": 2589,
+          "Steps": 8735604
+        }
+--- PASS: TestRoundQualification (13.37s)
+=== RUN   TestRebuildAudit
+--- PASS: TestRebuildAudit (23.28s)
+=== RUN   TestRebuildForks
+    regroup_audit_test.go:373: 23414 paired restarts
+--- PASS: TestRebuildForks (12.42s)
+PASS
+=== RUN   TestCarryAudit
+--- PASS: TestCarryAudit (5.73s)
+=== RUN   TestDefenceAudit
+--- PASS: TestDefenceAudit (5.91s)
+=== RUN   TestRebuildAudit
+--- PASS: TestRebuildAudit (6.84s)
+PASS
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (7.39s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (6.34s)
+PASS
+exactRepeat
+
+--- deeper20 ---
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (10.78s)
+=== RUN   TestFirstShotStyle
+    box_test.go:194: side 0, first shots out of 63, finisher 32 creator 14
+    box_test.go:194: side 1, first shots out of 63, finisher 32 creator 14
+--- PASS: TestFirstShotStyle (0.07s)
+=== RUN   TestShotProjection
+    keeper_test.go:101: live vs projection 4096, frame 352, in 2650
+--- PASS: TestShotProjection (0.03s)
+=== RUN   TestSweptGeometry
+    qualification_test.go:78: 4096 trajectories, post 242, bar 282, clear 3508
+--- PASS: TestSweptGeometry (0.02s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.02s)
+=== RUN   TestRebuildForks
+    regroup_audit_test.go:432: 31914 paired restarts
+--- PASS: TestRebuildForks (27.85s)
+=== RUN   TestRelayContests
+--- PASS: TestRelayContests (59.77s)
+=== RUN   TestSpaceActions
+--- PASS: TestSpaceActions (21.68s)
+=== RUN   TestStyleChoices
+    style_test.go:145: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.328
+    style_test.go:145: scene 0 style 1 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 1.066
+    style_test.go:145: scene 0 style 2 shot/pass/loss/kept [119 1 0 8] release-or-cutoff 2.047
+    style_test.go:145: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.913
+    style_test.go:145: scene 1 style 0 shot/pass/loss/kept [120 8 0 0] release-or-cutoff 0.327
+    style_test.go:145: scene 1 style 1 shot/pass/loss/kept [41 87 0 0] release-or-cutoff 0.434
+    style_test.go:145: scene 1 style 2 shot/pass/loss/kept [88 30 1 9] release-or-cutoff 1.464
+    style_test.go:145: scene 1 style 3 shot/pass/loss/kept [104 24 0 0] release-or-cutoff 0.732
+    style_test.go:145: scene 2 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.307
+    style_test.go:145: scene 2 style 1 shot/pass/loss/kept [87 39 2 0] release-or-cutoff 0.610
+    style_test.go:145: scene 2 style 2 shot/pass/loss/kept [84 40 4 0] release-or-cutoff 0.902
+    style_test.go:145: scene 2 style 3 shot/pass/loss/kept [113 14 1 0] release-or-cutoff 0.632
+    style_test.go:145: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 3 style 1 shot/pass/loss/kept [66 62 0 0] release-or-cutoff 0.337
+    style_test.go:145: scene 3 style 2 shot/pass/loss/kept [124 4 0 0] release-or-cutoff 0.436
+    style_test.go:145: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.346
+    style_test.go:145: scene 4 style 1 shot/pass/loss/kept [116 12 0 0] release-or-cutoff 0.818
+    style_test.go:145: scene 4 style 2 shot/pass/loss/kept [99 26 0 3] release-or-cutoff 1.476
+    style_test.go:145: scene 4 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.803
+--- PASS: TestStyleChoices (0.96s)
+=== RUN   TestSpinFlight
+--- PASS: TestSpinFlight (0.00s)
+PASS
+exact
+
+--- panel20 ---
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (28.81s)
+=== RUN   TestFinishPanel
+    study_test.go:255: finish 1280 observations
+--- PASS: TestFinishPanel (95.89s)
+=== RUN   TestSpacePanel
+    study_test.go:255: panel 2688 observations
+--- PASS: TestSpacePanel (195.12s)
+=== RUN   TestPressValidation
+    study_test.go:255: validation 896 observations
+--- PASS: TestPressValidation (68.60s)
+PASS
+
+--- omit20 ---
+control
+PASS
+ref
+PASS
+leg
+PASS
+boot
+PASS
+loose
+PASS
+shape
+PASS
+second
+PASS
+
+--- cuts20 ---
+pairs control
+PASS
+pairs leg
+PASS
+pairs loose
+PASS
+pairs shape
+PASS
+pairs second
+PASS
+pairs boot
+PASS
+pairs ref
+PASS
+
+--- parts20 ---
+pairs control
+PASS
+pairs roll
+PASS
+pairs support
+PASS
+pairs sprint
+PASS
+pairs onset
+PASS
+pairs neutral
+PASS
+
+./scripts/sandbox test -q tests
+253 passed, 13580 warnings in 175.21s (0:02:55)

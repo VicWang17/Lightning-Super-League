@@ -1,0 +1,28 @@
+ok  	match-engine/internal/pitch	198.037s
+ok  	match-engine/internal/broadcast	45.186s
+ok  	match-engine/internal/scorecard	43.062s
+ok  	match-engine/cmd/pitch-report	0.467s
+=== RUN   TestRestartDuringFinalTurn
+    celebration_test.go:244: 1x reconnected 826, cursor 38
+    celebration_test.go:244: 1x reconnected 828, cursor 39
+    celebration_test.go:244: 1x final 67741, 2632 events
+    celebration_test.go:244: 30x reconnected 826, cursor 38
+    celebration_test.go:244: 30x reconnected 828, cursor 39
+    celebration_test.go:244: 30x final 67741, 2632 events
+--- PASS: TestRestartDuringFinalTurn (7.32s)
+=== RUN   TestRestartDuringReplant
+    celebration_test.go:262: 1x reconnected 11260, cursor 495
+    celebration_test.go:262: 1x reconnected 11265, cursor 495
+    celebration_test.go:262: 1x final 67741, 2632 events
+    celebration_test.go:262: 30x reconnected 11260, cursor 495
+    celebration_test.go:262: 30x reconnected 11265, cursor 495
+    celebration_test.go:262: 30x final 67741, 2632 events
+--- PASS: TestRestartDuringReplant (6.88s)
+PASS
+ok  	match-engine/internal/broadcast	15.770s
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.01s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.03s)
+PASS
+ok  	match-engine/internal/scorecard	1.586s

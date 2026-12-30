@@ -1,0 +1,18 @@
+seeds (1222, 2026, 3903678)
+10k units. tier teams median15 median12 median12_week fixed10_excess fixed10_short fixed10_exact
+1 96 95.08 55.23 13.81 5 91 0
+2 96 78.12 49.41 12.35 9 87 0
+3 192 55.86 36.17 9.04 164 28 0
+4 384 37.25 24.06 6.02 384 0 0
+split posting invariants ok
+no_trigger 0
+income_covers 0
+late_income 5
+roster 4
+premium_wages 7
+pending_retry 0
+partial_pending 0
+partial_paid 0
+additional_bill 2
+paid_retry 0
+already_covered 0

@@ -1,0 +1,10 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (17.33s)
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (15.56s)
+=== RUN   TestPressValidation
+    study_test.go:255: validation 896 observations
+--- PASS: TestPressValidation (29.91s)
+PASS
+zones.json identical
+validation.jsonl identical

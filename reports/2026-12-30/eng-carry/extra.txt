@@ -1,0 +1,9 @@
+=== RUN   TestCarryAudit
+--- PASS: TestCarryAudit (10.55s)
+=== RUN   TestStrideCensus
+--- PASS: TestStrideCensus (7.66s)
+PASS
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (32.38s)
+PASS
+identical17

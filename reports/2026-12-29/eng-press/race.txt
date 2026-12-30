@@ -1,0 +1,105 @@
+=== RUN   TestDuelBranches
+    duel_branch_test.go:71: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelBranches (0.00s)
+=== RUN   TestDuelIncident
+    duel_branch_test.go:159: requires December 29 locked fixtures
+--- SKIP: TestDuelIncident (0.00s)
+=== RUN   TestDuelSpotKicks
+    duel_branch_test.go:206: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelSpotKicks (0.00s)
+=== RUN   TestDuelReview
+    duel_review_test.go:190: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelReview (0.00s)
+=== RUN   TestDuelClips
+    duel_review_test.go:224: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelClips (0.00s)
+=== RUN   TestDuelBreaks
+    duel_review_test.go:286: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelBreaks (0.00s)
+=== RUN   TestDuelRelay
+--- PASS: TestDuelRelay (0.01s)
+=== RUN   TestDuelBody
+--- PASS: TestDuelBody (0.00s)
+=== RUN   TestDuelBlock
+--- PASS: TestDuelBlock (0.01s)
+=== RUN   TestDuelCover
+--- PASS: TestDuelCover (0.01s)
+=== RUN   TestDuelMouth
+--- PASS: TestDuelMouth (0.01s)
+=== RUN   TestDuelPenalty
+--- PASS: TestDuelPenalty (0.61s)
+=== RUN   TestDuelWidth
+    flank_review_test.go:118: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelWidth (0.00s)
+=== RUN   TestDuelSwitches
+    flank_review_test.go:214: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestDuelSwitches (0.00s)
+=== RUN   TestShotCredit
+--- PASS: TestShotCredit (0.05s)
+=== RUN   TestShotProjection
+    keeper_test.go:101: live vs projection 4096, frame 352, in 2650
+--- PASS: TestShotProjection (0.35s)
+=== RUN   TestKeeperCommitment
+--- PASS: TestKeeperCommitment (0.02s)
+=== RUN   TestShotRecovery
+--- PASS: TestShotRecovery (0.04s)
+=== RUN   TestShotExecution
+    keeper_test.go:237: RMS yaw in radians 0.04512600479953108 0.10260015659336646
+--- PASS: TestShotExecution (0.01s)
+=== RUN   TestPostGoalCrossing
+--- PASS: TestPostGoalCrossing (0.00s)
+=== RUN   TestPenaltyWaitingPositions
+--- PASS: TestPenaltyWaitingPositions (0.00s)
+=== RUN   TestShotAcrossGoalLine
+--- PASS: TestShotAcrossGoalLine (0.01s)
+=== RUN   TestTimedHeaderAndKeeper
+--- PASS: TestTimedHeaderAndKeeper (0.00s)
+=== RUN   TestPressTiming
+--- PASS: TestPressTiming (0.01s)
+=== RUN   TestPressLateralCover
+--- PASS: TestPressLateralCover (0.01s)
+=== RUN   TestPressRead
+--- PASS: TestPressRead (0.00s)
+=== RUN   TestPressRecovery
+--- PASS: TestPressRecovery (0.43s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.20s)
+=== RUN   TestShotAudit
+    study_test.go:311: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestShotAudit (0.00s)
+PASS
+ok  	match-engine/internal/pitch	4.829s
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.04s)
+=== RUN   TestShotLedger
+--- PASS: TestShotLedger (0.02s)
+PASS
+ok  	match-engine/internal/scorecard	3.824s
+=== RUN   TestRestartDuringCelebration
+    celebration_test.go:33: 1x reconnected 4477, cursor 224
+    celebration_test.go:33: 1x final 67838, 2871 events
+    celebration_test.go:33: 30x reconnected 4477, cursor 224
+    celebration_test.go:33: 30x final 67838, 2871 events
+--- PASS: TestRestartDuringCelebration (8.94s)
+=== RUN   TestRestartDuringDuel
+    celebration_test.go:60: 1x reconnected 2342, cursor 113
+    celebration_test.go:60: 1x reconnected 2343, cursor 114
+    celebration_test.go:60: 1x final 67838, 2871 events
+    celebration_test.go:60: 30x reconnected 2342, cursor 113
+    celebration_test.go:60: 30x reconnected 2343, cursor 114
+    celebration_test.go:60: 30x final 67838, 2871 events
+--- PASS: TestRestartDuringDuel (9.28s)
+=== RUN   TestRestartDuringPress
+    celebration_test.go:85: 1x reconnected 80, cursor 4
+    celebration_test.go:85: 1x reconnected 87, cursor 5
+    celebration_test.go:85: 1x final 67838, 2871 events
+    celebration_test.go:85: 30x reconnected 80, cursor 4
+    celebration_test.go:85: 30x reconnected 87, cursor 5
+    celebration_test.go:85: 30x final 67838, 2871 events
+--- PASS: TestRestartDuringPress (6.14s)
+=== RUN   TestDurableReplayWithUnobservedTime
+2026/12/29 16:26:29 trial "trial" unavailable during recovery: 存档校验失败
+--- PASS: TestDurableReplayWithUnobservedTime (2.02s)
+PASS
+ok  	match-engine/internal/broadcast	30.155s

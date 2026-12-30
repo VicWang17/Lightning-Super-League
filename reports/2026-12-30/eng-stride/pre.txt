@@ -1,0 +1,10 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (19.32s)
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (15.49s)
+=== RUN   TestSpaceActions
+--- PASS: TestSpaceActions (9.61s)
+PASS
+identical 128 pitch/16
+identical zones
+identical actions

@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Always resolve ports from our own container project. Never inherit a game DB URL.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="$PWD"
+world=${LSL_WORLD:-sandbox}
+[[ "$world" =~ ^[a-z][a-z0-9_]{0,26}$ && "$world" != test_* ]] || { echo "Invalid LSL_WORLD" >&2; exit 2; }
+export LSL_WORLD="$world"
+project="lsl_$world"
+export PATH="$root/backend/.venv/bin:$root/.cache/go/bin:$PATH"
+export PYTHONHASHSEED=0 PYTHONUNBUFFERED=1
+export NO_PROXY=127.0.0.1,localhost,::1 no_proxy=127.0.0.1,localhost,::1
+compose() {
+    docker compose --env-file /dev/null -p "$project" -f "$root/docker-compose.sandbox.yml" "$@"
+}
+configure() {
+    local mysql redis
+    mysql=$(compose port mysql 3306)
+    redis=$(compose port redis 6379)
+    [[ "$mysql" == 127.0.0.1:* && "$redis" == 127.0.0.1:* ]] || { echo "Run scripts/sandbox up first" >&2; exit 1; }
+    export DATABASE_URL="mysql+asyncmy://sandbox:local_sandbox@$mysql/lightning_sandbox"
+    export REDIS_URL="redis://$redis/0"
+    export ENV=dev INIT_SYSTEM_RESET_SCHEMA=false
+    export BACKEND_PORT="${LSL_API_PORT:-28714}" FRONTEND_PORT="${LSL_UI_PORT:-28715}"
+    export MATCH_ENGINE_PORT="${LSL_GO_PORT:-28713}" MATCH_ENGINE_HOST=127.0.0.1
+    export MATCH_ENGINE_URL="http://127.0.0.1:$MATCH_ENGINE_PORT" MATCH_ENGINE_TRANSPORT=http
+    export MATCH_ENGINE_MODE=instant MATCH_ENGINE_FALLBACK_RANDOM=false
+    export LSL_PITCH_SOCKET="$root/.cache/pitch/$world/engine.sock"
+    export CORS_ORIGINS="[\"http://127.0.0.1:$FRONTEND_PORT\"]"
+    export VITE_API_URL="/api/v1"
+    export SECRET_KEY=local-sandbox-only
+}
+python_bin="${PYTHON:-python3}"
+action=${1:-help}
+if (($#)); then shift; fi
+case "$action" in
+    up) compose up -d --wait ;;
+    stop) compose stop ;;
+    sql) compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql -u"$MYSQL_USER" "$MYSQL_DATABASE" "$@"' -- "$@" ;;
+    save|restore|doctor|play|compact)
+        configure
+        export SANDBOX_MYSQL=$(compose ps -q mysql) SANDBOX_REDIS=$(compose ps -q redis)
+        cd backend; exec "$python_bin" -m scripts.world_control "$action" "$@"
+        ;;
+    test|browser)
+        project="lsl_test_$(openssl rand -hex 10)"
+        trap 'compose down -v' EXIT
+        compose up -d --wait
+        configure
+        export TEST_DATABASE_URL="$DATABASE_URL" TEST_REDIS_URL="$REDIS_URL"
+        cd backend
+        "$python_bin" -m alembic upgrade head
+        if [[ "$action" == browser ]]; then
+            "$python_bin" -m tests.browser_market
+        else
+            if (($# == 0)); then set -- tests; fi
+            "$python_bin" -m pytest "$@"
+        fi
+        ;;
+    run|api|web|engine|pitch|trial|worker|seed|verify|advance|pause|resume|status|verify-pitch-round)
+        configure
+        case "$action" in
+            run) "$@" ;;
+            verify-pitch-round)
+                export SANDBOX_MYSQL=$(compose ps -q mysql)
+                cd backend; exec "$python_bin" -m scripts.pitch_settle "$@" ;;
+            api) cd backend; exec "$python_bin" -m uvicorn app.main:app --host 127.0.0.1 --port "$BACKEND_PORT" ;;
+            web) cd frontend; exec npm run dev -- --host 127.0.0.1 --strictPort ;;
+            engine) cd match-engine; exec go run ./cmd/server ;;
+            pitch)
+                cd match-engine
+                trial_dir=$(dirname "$LSL_PITCH_SOCKET")
+                (umask 077; mkdir -p "$trial_dir")
+                go build -o "$trial_dir/pitch" ./cmd/pitch
+                exec "$trial_dir/pitch" --dir "$trial_dir"
+                ;;
+            trial) cd backend; exec "$python_bin" -m scripts.pitch_trial "$@" ;;
+            worker|advance|pause|resume|status|seed)
+                export SANDBOX_MYSQL=$(compose ps -q mysql)
+                cd backend
+                if [[ "$action" == seed ]]; then exec "$python_bin" -m scripts.seed_sandbox "$@"; fi
+                exec "$python_bin" -m scripts.world_runner "$action" "$@" ;;
+            verify) cd backend; exec "$python_bin" -m scripts.verify_world "$@" ;;
+        esac
+        ;;
+    help|-h|--help)
+        cat <<'HELP'
+export LSL_WORLD=myclub       # separate Docker volumes and ephemeral DB ports
+scripts/sandbox up            # MySQL + Redis on loopback
+scripts/sandbox seed [--seed 1222] [--all-ai] [--calendar current|draft28]
+scripts/sandbox play          # Go + API + web + consumer, Ctrl-C to stop
+scripts/sandbox doctor        # verify the four services and worker state
+scripts/sandbox status | pause | resume [--speed 1]
+scripts/sandbox engine | api | web | worker  # individual foreground processes
+scripts/sandbox pitch         # isolated live simulation server (Unix socket)
+scripts/sandbox trial --fixture ID [--round] [--speed 1]  # no writes to the league
+scripts/sandbox advance (--events N|--seasons N|--until YYYY-MM-DDTHH:MM) [--out ABSOLUTE_PATH]
+scripts/sandbox verify --seasons 3 [--out ABSOLUTE_PATH]   # draft28 full-season audit
+scripts/sandbox compact       # compress paused sandbox tables and compare checksums
+scripts/sandbox save NAME     # paused or step mode, worker stopped
+scripts/sandbox restore NAME  # new, empty world only
+scripts/sandbox sql -e 'SELECT 1' | run COMMAND ...
+scripts/sandbox test [pytest options] | browser  # disposable DB and cache
+scripts/sandbox stop          # keep named volumes
+HELP
+        ;;
+    *) echo "Unknown command. See scripts/sandbox help" >&2; exit 2 ;;
+esac

@@ -238,9 +238,13 @@ class TransferService:
         if not player:
             return Decimal("0")
 
-        season = await self._get_current_season()
-        current_season_number = season.season_number if season else 0
-        age = current_season_number + abs(player.birth_offset)
+        level = await self._get_team_league_level(team_id) if team_id else 3
+        return self.value_for(player, level)
+
+    @staticmethod
+    def value_for(player: Player, level: int) -> Decimal:
+        """Same price for the paginated read and the write-side validation."""
+        age = player.age
         ovr = player.ovr
 
         # OVR 基础价（插值）
@@ -258,7 +262,6 @@ class TransferService:
         form_factor = _FORM_FACTOR.get(form_key, Decimal("1.00"))
 
         # 联赛级别系数
-        level = await self._get_team_league_level(team_id) if team_id else 3
         league_factor = _LEAGUE_FACTOR.get(level, Decimal("1.00"))
 
         # 位置稀缺系数 v1 固定 1.00
@@ -317,7 +320,11 @@ class TransferService:
 
     async def list_player(self, player_id: str, seller_team_id: str, list_price: Decimal) -> TransferListing:
         """挂牌球员 (PRD 7)"""
-        player = await self._get_player(player_id)
+        # Serialize sellers on the player row before testing for an active listing.
+        player = await self.db.scalar(
+            select(Player).where(Player.id == player_id).with_for_update()
+            .execution_options(populate_existing=True)
+        )
         if not player:
             raise ValueError("球员不存在")
         if player.team_id != seller_team_id:
@@ -330,6 +337,11 @@ class TransferService:
             raise ValueError("没有进行中的赛季")
 
         # 检查是否已在待结算交易中
+        if await self.db.scalar(select(TransferListing.id).where(
+            TransferListing.player_id == player_id,
+            TransferListing.status == TransferListingStatus.ACTIVE,
+        ).limit(1).with_for_update()):
+            raise ValueError("该球员已挂牌")
         existing = await self.db.execute(
             select(TransferNegotiation).where(
                 and_(
@@ -338,13 +350,13 @@ class TransferService:
                 )
             )
         )
-        if existing.scalar_one_or_none():
+        if existing.first():
             raise ValueError("该球员已有进行中的报价链")
 
-        # 检查 roster 下限
-        roster_count = await self._get_team_roster_count(seller_team_id)
-        if roster_count - 1 < ContractService.ROSTER_MIN:
-            raise ValueError(f"挂牌后球队人数将低于下限 {ContractService.ROSTER_MIN}")
+        reason = ContractService.departure_error(
+            await self.contract_service.first_team(seller_team_id), player_id)
+        if reason:
+            raise ValueError(reason)
 
         # 估价检查
         market_value = await self.calculate_market_value(player_id, seller_team_id)
@@ -777,16 +789,7 @@ class TransferService:
         if not negotiation or negotiation.status != NegotiationStatus.OPEN:
             raise ValueError("报价链不在开放状态")
 
-        # 标记为已接受
-        offer.status = OfferStatus.ACCEPTED
-        offer.responded_at = await self.clock_service.now()
-        offer.response_actor_team_id = actor_team_id
-
-        negotiation.status = NegotiationStatus.ACCEPTED
-        await self.db.flush()
-
-        # 进入结算
-        return await self._settle_transfer(negotiation, offer)
+        return await self._settle_transfer(negotiation, offer, actor_team_id=actor_team_id)
 
     async def reject_offer(self, offer_id: str, actor_team_id: str) -> TransferOffer:
         """拒绝报价 (PRD 6.4)"""
@@ -813,8 +816,42 @@ class TransferService:
     # 成交结算
     # =====================================================================
 
-    async def _settle_transfer(self, negotiation: TransferNegotiation, offer: TransferOffer) -> TransferRecord:
-        """内部：执行转会成交结算 (PRD 9)"""
+    async def _settle_transfer(
+        self, negotiation: TransferNegotiation, offer: TransferOffer, *, actor_team_id: str | None = None,
+    ) -> TransferRecord:
+        # Auto-accept catches a business rejection and commits a failure status.
+        # Isolate the balance changes and roster mutation from that outer transaction.
+        async with self.db.begin_nested():
+            funds = await self._lock_finances(negotiation.seller_team_id, negotiation.buyer_team_id)
+            negotiation = await self.db.scalar(select(TransferNegotiation).where(
+                TransferNegotiation.id == negotiation.id).with_for_update().execution_options(populate_existing=True))
+            offer = await self.db.scalar(select(TransferOffer).where(
+                TransferOffer.id == offer.id).with_for_update().execution_options(populate_existing=True))
+            if (not negotiation or not offer or offer.negotiation_id != negotiation.id
+                    or negotiation.status != NegotiationStatus.OPEN or offer.status != OfferStatus.PENDING_RESPONSE):
+                raise ValueError("报价已处理，请刷新")
+            if actor_team_id is not None:
+                if actor_team_id != offer.receiver_team_id:
+                    raise ValueError("无权接受此报价")
+                offer.responded_at = await self.clock_service.now()
+                offer.response_actor_team_id = actor_team_id
+            return await self._apply_transfer(negotiation, offer, funds[negotiation.buyer_team_id])
+
+    async def _lock_finances(self, *teams: str) -> dict[str, TeamFinance]:
+        # Same serialization point as a free signing. Opposite-direction deals
+        # lock clubs in a stable order before re-reading the current squad.
+        funds = {}
+        for team_id in sorted(set(teams)):
+            account = await self.db.scalar(select(TeamFinance).where(
+                TeamFinance.team_id == team_id).with_for_update().execution_options(populate_existing=True))
+            if not account:
+                raise ValueError("球队财务信息不存在")
+            funds[team_id] = account
+        return funds
+
+    async def _apply_transfer(
+        self, negotiation: TransferNegotiation, offer: TransferOffer, buyer_finance: TeamFinance,
+    ) -> TransferRecord:
         season = await self._get_current_season()
         if not season:
             raise ValueError("没有进行中的赛季")
@@ -824,26 +861,19 @@ class TransferService:
         player_id = negotiation.player_id
         amount = offer.amount
 
-        # 二次校验 (PRD 9.1)
-        player = await self._get_player(player_id)
+        player = await self.db.scalar(select(Player).where(Player.id == player_id)
+                                      .with_for_update().execution_options(populate_existing=True))
         if not player or player.team_id != seller_team_id:
             raise ValueError("球员已不在卖方球队")
-        if player.status == PlayerStatus.RETIRED:
-            raise ValueError("球员已退役")
-
-        # 买方余额
-        team_finance = await self.db.execute(select(TeamFinance).where(TeamFinance.team_id == buyer_team_id))
-        buyer_finance = team_finance.scalar_one_or_none()
-        if not buyer_finance or buyer_finance.balance < amount:
+        if buyer_finance.balance < amount:
             raise ValueError("买方余额不足")
-
-        # roster 检查
-        buyer_roster = await self._get_team_roster_count(buyer_team_id)
-        if buyer_roster >= ContractService.ROSTER_MAX:
+        buyer = await self.contract_service.first_team(buyer_team_id, lock=True)
+        if len(buyer) >= ContractService.ROSTER_MAX:
             raise ValueError(f"买方球队人数已达上限 {ContractService.ROSTER_MAX}")
-        seller_roster = await self._get_team_roster_count(seller_team_id)
-        if seller_roster - 1 < ContractService.ROSTER_MIN:
-            raise ValueError(f"卖方出售后人数将低于下限 {ContractService.ROSTER_MIN}")
+        seller = await self.contract_service.first_team(seller_team_id, lock=True)
+        reason = ContractService.departure_error(seller, player_id)
+        if reason:
+            raise ValueError(reason)
 
         # 检查是否有其他已接受的交易
         other_accepted = await self.db.execute(
@@ -975,7 +1005,7 @@ class TransferService:
     # 解约
     # =====================================================================
 
-    async def preview_release_penalty(self, player_id: str, team_id: str) -> Dict:
+    async def preview_release_penalty(self, player_id: str, team_id: str, *, lock: bool = False) -> Dict:
         """预览解约违约金"""
         player = await self._get_player(player_id)
         if not player or player.team_id != team_id:
@@ -1017,9 +1047,10 @@ class TransferService:
         tf = team_finance.scalar_one_or_none()
         balance = tf.balance if tf else Decimal("0")
 
-        # roster 下限检查
-        roster_count = await self._get_team_roster_count(team_id)
-        can_release = roster_count - 1 >= ContractService.ROSTER_MIN and balance >= final_penalty
+        members = await self.contract_service.first_team(team_id, lock=lock)
+        reason = ContractService.departure_error(members, player_id)
+        if not reason and balance < final_penalty:
+            reason = "余额不足支付违约金"
 
         return {
             "player_id": player_id,
@@ -1029,15 +1060,20 @@ class TransferService:
             "min_penalty": float(min_penalty),
             "final_penalty": float(final_penalty),
             "balance": float(balance),
-            "can_release": can_release,
-            "reason": "" if can_release else (
-                "球队人数将低于下限" if roster_count - 1 < ContractService.ROSTER_MIN else "余额不足支付违约金"
-            ),
+            "can_release": not reason,
+            "reason": reason,
         }
 
     async def release_player_with_penalty(self, player_id: str, team_id: str) -> TransferRecord:
         """解约球员并支付违约金 (PRD 10)"""
-        preview = await self.preview_release_penalty(player_id, team_id)
+        async with self.db.begin_nested():
+            await self._lock_finances(team_id)
+            await self.db.scalar(select(Player).where(Player.id == player_id)
+                                 .with_for_update().execution_options(populate_existing=True))
+            return await self._apply_release(player_id, team_id)
+
+    async def _apply_release(self, player_id: str, team_id: str) -> TransferRecord:
+        preview = await self.preview_release_penalty(player_id, team_id, lock=True)
         if not preview["can_release"]:
             raise ValueError(preview["reason"])
 

@@ -1,0 +1,13 @@
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (27.66s)
+=== RUN   TestFinishPanel
+    study_test.go:255: finish 1280 observations
+--- PASS: TestFinishPanel (79.78s)
+=== RUN   TestSpacePanel
+    study_test.go:255: panel 2688 observations
+--- PASS: TestSpacePanel (176.77s)
+=== RUN   TestPressValidation
+    study_test.go:255: validation 896 observations
+--- PASS: TestPressValidation (58.29s)
+PASS

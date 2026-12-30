@@ -1,0 +1,16 @@
+ok  	match-engine/internal/pitch	33.517s
+ok  	match-engine/internal/scorecard	4.580s
+ok  	match-engine/internal/broadcast	3.360s
+ok  	match-engine/cmd/pitch-report	0.906s
+=== RUN   TestFirstShotStyle
+    box_test.go:194: side 0, first shots out of 63, finisher 43 creator 29
+    box_test.go:194: side 1, first shots out of 63, finisher 43 creator 29
+--- PASS: TestFirstShotStyle (0.43s)
+PASS
+ok  	match-engine/internal/pitch	1.923s
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.01s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.02s)
+PASS
+ok  	match-engine/internal/scorecard	1.951s

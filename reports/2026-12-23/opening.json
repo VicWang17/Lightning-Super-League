@@ -1,0 +1,18 @@
+{
+  "seed": 1222,
+  "calendar": "draft28",
+  "seasons": [],
+  "successor_opening": 128,
+  "violations": {
+    "queue": 0,
+    "wrong_season": 0,
+    "ledger": 0,
+    "season_ledger": 0,
+    "duplicate_charges": 0,
+    "contracts": 0,
+    "roster": 0
+  },
+  "errors": [],
+  "schedule_pass": true,
+  "w01_pass": false
+}

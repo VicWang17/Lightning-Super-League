@@ -1,0 +1,7 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (14.67s)
+=== RUN   TestFlankPanel
+    study_test.go:255: flank 512 observations
+--- PASS: TestFlankPanel (13.13s)
+PASS
+ok  	match-engine/internal/pitch	28.361s

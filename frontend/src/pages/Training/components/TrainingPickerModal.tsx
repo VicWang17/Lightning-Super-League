@@ -6,7 +6,7 @@ import '../../../styles/training-system.css'
 
 const INTENSITY_LABELS: Record<string, string> = {
   light: '低',
-  medium: '中',
+  medium: '中', normal: '中', low: '低', high:'高', heavy:'高',
   hard: '高',
 }
 
@@ -118,7 +118,7 @@ export default function TrainingPickerModal({
       size="xl"
       showCloseButton
     >
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 340px', gap: 16, minHeight: 420 }}>
+      <div className="training-picker">
         {/* 左侧：搜索 + 筛选 + 列表 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
           {/* 搜索框 */}
@@ -129,12 +129,12 @@ export default function TrainingPickerModal({
               placeholder="搜索训练名称…"
               style={{
                 width: '100%',
-                border: '2px solid var(--tr-border)',
-                background: 'rgba(255,255,255,0.86)',
+                border: '1px solid var(--tr-border)',
+                background: 'var(--navy)',
                 padding: '9px 10px',
                 color: 'var(--tr-text)',
                 fontSize: 13,
-                fontWeight: 900,
+                fontWeight: 650,
                 outline: 'none',
               }}
             />
@@ -164,7 +164,7 @@ export default function TrainingPickerModal({
           {/* 训练列表 */}
           <div style={{ flex: 1, overflowY: 'auto', display: 'grid', gap: 6, paddingRight: 4 }}>
             {filtered.length === 0 && (
-              <div style={{ color: 'var(--tr-muted)', textAlign: 'center', padding: 24, fontSize: 13, fontWeight: 800 }}>
+              <div style={{ color: 'var(--tr-muted)', textAlign: 'center', padding: 24, fontSize: 13, fontWeight: 600 }}>
                 未找到匹配的训练项目
               </div>
             )}
@@ -187,24 +187,24 @@ export default function TrainingPickerModal({
                 >
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <strong style={{ fontSize: 14, color: 'var(--tr-text)', fontWeight: 1000 }}>{item.name}</strong>
+                      <strong style={{ fontSize: 14, color: 'var(--tr-text)', fontWeight: 700 }}>{item.name}</strong>
                       {hasConflict && (
-                        <span style={{ color: '#FF6F59', fontSize: 11, fontWeight: 1000 }}>⚠ 高疲劳冲突</span>
+                        <span style={{ color: '#ff907f', fontSize: 11, fontWeight: 700 }}>⚠ 高疲劳冲突</span>
                       )}
                     </div>
                     <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-                      <span style={{ fontSize: 11, color: 'var(--tr-muted)', fontWeight: 800 }}>
+                      <span style={{ fontSize: 11, color: 'var(--tr-muted)', fontWeight: 600 }}>
                         {getCategoryLabel(item.category)}
                       </span>
-                      <span style={{ fontSize: 11, color: 'var(--tr-muted)', fontWeight: 800 }}>
+                      <span style={{ fontSize: 11, color: 'var(--tr-muted)', fontWeight: 600 }}>
                         强度 {INTENSITY_LABELS[item.intensity] || item.intensity}
                       </span>
                     </div>
                   </div>
-                  <span style={{ fontSize: 11, color: item.fatigue_delta > 0 ? '#FF6F59' : '#B9EF3F', fontWeight: 900, whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 11, color: item.fatigue_delta > 0 ? '#ff907f' : '#70dfbc', fontWeight: 650, whiteSpace: 'nowrap' }}>
                     疲劳 {item.fatigue_delta > 0 ? '+' : ''}{item.fatigue_delta}
                   </span>
-                  <span style={{ fontSize: 11, color: 'var(--tr-muted)', fontWeight: 900, whiteSpace: 'nowrap', fontFamily: 'Roboto Mono, monospace' }}>
+                  <span style={{ fontSize: 11, color: 'var(--tr-muted)', fontWeight: 650, whiteSpace: 'nowrap', fontFamily: 'Roboto Mono, monospace' }}>
                     负荷 {item.load_points}
                   </span>
                 </button>
@@ -214,7 +214,7 @@ export default function TrainingPickerModal({
         </div>
 
         {/* 右侧：悬浮预览 */}
-        <div style={{ border: '2px solid var(--tr-border)', background: 'rgba(255,255,255,0.92)', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ border: '1px solid var(--tr-border)', background: 'var(--raised)', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {previewItem ? (
             <>
               <div className={`training-focus-card tone-${getCategoryTone(previewItem.category)}`} style={{ marginBottom: 0 }}>
@@ -242,13 +242,13 @@ export default function TrainingPickerModal({
                 </div>
                 <div>
                   <span>疲劳变化</span>
-                  <strong style={{ color: previewItem.fatigue_delta > 0 ? '#FF6F59' : '#B9EF3F' }}>
+                  <strong style={{ color: previewItem.fatigue_delta > 0 ? '#ff907f' : '#70dfbc' }}>
                     {previewItem.fatigue_delta > 0 ? '+' : ''}{previewItem.fatigue_delta}
                   </strong>
                 </div>
                 <div>
                   <span>体能变化</span>
-                  <strong style={{ color: previewItem.fitness_delta < 0 ? '#FF6F59' : '#B9EF3F' }}>
+                  <strong style={{ color: previewItem.fitness_delta < 0 ? '#ff907f' : '#70dfbc' }}>
                     {previewItem.fitness_delta > 0 ? '+' : ''}{previewItem.fitness_delta}
                   </strong>
                 </div>
@@ -272,7 +272,7 @@ export default function TrainingPickerModal({
               </div>
             </>
           ) : (
-            <div style={{ color: 'var(--tr-muted)', textAlign: 'center', marginTop: 'auto', marginBottom: 'auto', fontSize: 13, fontWeight: 800 }}>
+            <div style={{ color: 'var(--tr-muted)', textAlign: 'center', marginTop: 'auto', marginBottom: 'auto', fontSize: 13, fontWeight: 600 }}>
               将鼠标悬浮在左侧训练项上查看详情
             </div>
           )}

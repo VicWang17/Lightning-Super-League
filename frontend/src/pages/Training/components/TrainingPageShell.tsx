@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { SegmentedTabs } from './SegmentedTabs'
 import '../../../styles/training-system.css'
 
@@ -15,23 +14,13 @@ export function TrainingPageShell({
   children,
   actionBar,
 }: TrainingPageShellProps) {
-  const navigate = useNavigate()
-
   return (
     <div className="training-console-page">
-      <main style={{ marginTop: 16 }}>
-        <div className="flex items-center justify-between mb-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1 text-sm text-[#466353] hover:text-[#173126] transition-colors"
-          >
-            返回上一页
-          </button>
-          {actionBar && <div className="flex items-center gap-3">{actionBar}</div>}
-        </div>
+      <div>
+        {actionBar && <div className="mb-3 flex items-center justify-end gap-3">{actionBar}</div>}
         <SegmentedTabs />
         {children}
-      </main>
+      </div>
     </div>
   )
 }

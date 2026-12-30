@@ -1,0 +1,164 @@
+--- FAIL: TestAttributeImpact (128.14s)
+    attribute_skill_test.go:98: 
+        ========== ATTRIBUTE IMPACT (+3, 200 matches each) ==========
+    attribute_skill_test.go:143: BASELINE: Win 43.0% | Goals 1.41-1.23 | Shots 7.2-6.9 | PassAcc 80.5-79.3 | Drib 13.2-13.0 | Tack 5.3-5.1 | Poss 50.2
+    attribute_skill_test.go:159: SHO +3: Win 45.0% (delta +2.0%) | Goals 1.62-1.24 | Shots 7.3-6.4 | PassAcc 79.7-79.1 | Drib 12.9-12.8 | Tack 5.0-5.1 | Poss 50.7
+    attribute_skill_test.go:169: SHO +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: PAS +3: Win 40.0% (delta -3.0%) | Goals 1.44-1.48 | Shots 8.2-6.7 | PassAcc 81.8-81.2 | Drib 13.8-12.1 | Tack 4.5-5.5 | Poss 52.8
+    attribute_skill_test.go:169: PAS +3: win rate 40.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DRI +3: Win 45.0% (delta +2.0%) | Goals 1.48-1.41 | Shots 8.0-6.8 | PassAcc 79.4-79.5 | Drib 12.8-12.8 | Tack 4.9-5.4 | Poss 51.4
+    attribute_skill_test.go:169: DRI +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: SPD +3: Win 37.5% (delta -5.5%) | Goals 1.30-1.35 | Shots 7.3-6.4 | PassAcc 79.2-78.6 | Drib 13.2-12.4 | Tack 4.9-5.5 | Poss 52.2
+    attribute_skill_test.go:169: SPD +3: win rate 37.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: STR +3: Win 40.0% (delta -3.0%) | Goals 1.43-1.34 | Shots 7.2-7.1 | PassAcc 79.4-79.9 | Drib 12.2-13.1 | Tack 5.2-5.5 | Poss 50.8
+    attribute_skill_test.go:169: STR +3: win rate 40.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DEF +3: Win 41.2% (delta -1.7%) | Goals 1.55-1.29 | Shots 7.8-6.0 | PassAcc 78.3-78.2 | Drib 13.4-12.6 | Tack 4.8-5.5 | Poss 52.0
+    attribute_skill_test.go:169: DEF +3: win rate 41.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: HEA +3: Win 42.5% (delta -0.5%) | Goals 1.41-1.16 | Shots 7.2-6.3 | PassAcc 80.1-79.6 | Drib 12.9-12.8 | Tack 4.8-5.6 | Poss 51.4
+    attribute_skill_test.go:169: HEA +3: win rate 42.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: FIN +3: Win 38.8% (delta -4.2%) | Goals 1.52-1.31 | Shots 6.9-6.8 | PassAcc 79.6-79.7 | Drib 13.2-13.0 | Tack 5.1-4.9 | Poss 50.4
+    attribute_skill_test.go:169: FIN +3: win rate 38.8% below minimum 55.0% — attribute may be ineffective
+    attribute_skill_test.go:159: BAL +3: Win 30.0% (delta -13.0%) | Goals 1.35-1.51 | Shots 7.2-7.1 | PassAcc 79.8-79.8 | Drib 13.1-13.2 | Tack 5.2-5.2 | Poss 51.1
+    attribute_skill_test.go:169: BAL +3: win rate 30.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: ACC +3: Win 38.8% (delta -4.2%) | Goals 1.48-1.31 | Shots 7.6-7.1 | PassAcc 79.7-79.9 | Drib 12.9-13.1 | Tack 5.3-5.3 | Poss 50.4
+    attribute_skill_test.go:169: ACC +3: win rate 38.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: CRO +3: Win 41.2% (delta -1.7%) | Goals 1.51-1.32 | Shots 7.5-7.1 | PassAcc 79.9-79.7 | Drib 13.4-12.8 | Tack 5.0-5.2 | Poss 49.6
+    attribute_skill_test.go:169: CRO +3: win rate 41.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: CON +3: Win 36.2% (delta -6.7%) | Goals 1.30-1.51 | Shots 7.4-7.3 | PassAcc 79.9-81.0 | Drib 12.8-12.1 | Tack 4.8-5.0 | Poss 50.8
+    attribute_skill_test.go:169: CON +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: VIS +3: Win 45.0% (delta +2.0%) | Goals 1.64-1.30 | Shots 8.0-7.7 | PassAcc 80.7-80.8 | Drib 14.0-12.8 | Tack 5.0-5.2 | Poss 51.3
+    attribute_skill_test.go:169: VIS +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: TKL +3: Win 37.5% (delta -5.5%) | Goals 1.29-1.27 | Shots 7.5-6.5 | PassAcc 79.8-78.8 | Drib 12.9-12.0 | Tack 4.5-5.5 | Poss 51.5
+    attribute_skill_test.go:169: TKL +3: win rate 37.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: COM +3: Win 33.8% (delta -9.2%) | Goals 1.39-1.38 | Shots 7.4-7.0 | PassAcc 79.6-78.6 | Drib 12.2-12.7 | Tack 5.5-4.6 | Poss 54.3
+    attribute_skill_test.go:169: COM +3: win rate 33.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: POS +3: Win 43.8% (delta +0.8%) | Goals 1.70-1.32 | Shots 7.9-6.5 | PassAcc 79.5-78.3 | Drib 13.4-12.3 | Tack 5.0-4.1 | Poss 57.5
+    attribute_skill_test.go:169: POS +3: win rate 43.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: SET +3: Win 42.5% (delta -0.5%) | Goals 1.45-1.31 | Shots 6.9-6.5 | PassAcc 79.8-79.9 | Drib 12.6-12.3 | Tack 4.9-4.8 | Poss 53.9
+    attribute_skill_test.go:169: SET +3: win rate 42.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DEC +3: Win 36.2% (delta -6.7%) | Goals 1.36-1.44 | Shots 7.1-6.8 | PassAcc 80.0-77.4 | Drib 13.3-12.2 | Tack 5.0-4.4 | Poss 57.0
+    attribute_skill_test.go:169: DEC +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:159: DEC +3: Win 36.2% (delta -6.7%) | Goals 1.36-1.44 | Shots 7.1-6.8 | PassAcc 80.0-77.4 | Drib 13.3-12.2 | Tack 5.0-4.4 | Poss 57.0
+    attribute_skill_test.go:169: DEC +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:174: 
+        --- GK ATTRIBUTE TEST ---
+    attribute_skill_test.go:180: GK SAV +5: Win 53.8% | Conceded 1.18
+    attribute_skill_test.go:182: GK SAV +5: win rate 53.8% below 55%
+    attribute_skill_test.go:180: GK REF +5: Win 51.2% | Conceded 1.30
+    attribute_skill_test.go:182: GK REF +5: win rate 51.2% below 55%
+    attribute_skill_test.go:180: GK POS +5: Win 43.8% | Conceded 1.45
+    attribute_skill_test.go:182: GK POS +5: win rate 43.8% below 55%
+--- FAIL: TestRegression (33.14s)
+    regression_test.go:220: 
+        ========== REGRESSION REPORT (500 matches) ==========
+    regression_test.go:222: 
+        --- SCORE ---
+    regression_test.go:117: Home Goals                   mean=  1.51 std=  1.17 (CV= 77.4%)
+    regression_test.go:117: Away Goals                   mean=  1.53 std=  1.20 (CV= 78.6%)
+    regression_test.go:117: Total Goals                  mean=  3.04 std=  1.72 (CV= 56.5%)
+    regression_test.go:226: Draws: 123/500 = 24.6%
+    regression_test.go:227: Home Wins: 190/500 = 38.0%
+    regression_test.go:228: Blowouts (>=4 diff): 15/500 = 3.0%
+    regression_test.go:230: 
+        --- ATTACKING ---
+    regression_test.go:117: Home Shots                   mean=  7.14 std=  2.51 (CV= 35.2%)
+    regression_test.go:117: Away Shots                   mean=  7.30 std=  2.62 (CV= 35.9%)
+    regression_test.go:117: Home SoT                     mean=  3.11 std=  1.71 (CV= 54.9%)
+    regression_test.go:117: Away SoT                     mean=  3.13 std=  1.73 (CV= 55.3%)
+    regression_test.go:124: Home PassAcc                 mean= 79.75 std=  3.59 (CV=  4.5%)
+    regression_test.go:124: Away PassAcc                 mean= 79.63 std=  3.77 (CV=  4.7%)
+    regression_test.go:117: Home KeyPass                 mean=  4.71 std=  2.25 (CV= 47.9%)
+    regression_test.go:117: Away KeyPass                 mean=  4.78 std=  2.25 (CV= 47.1%)
+    regression_test.go:117: Home Crosses                 mean=  2.64 std=  1.50 (CV= 56.9%)
+    regression_test.go:117: Away Crosses                 mean=  2.69 std=  1.64 (CV= 60.9%)
+    regression_test.go:124: Home CrossAcc                mean= 30.29 std= 31.39 (CV=103.7%)
+    regression_test.go:124: Away CrossAcc                mean= 32.55 std= 31.94 (CV= 98.1%)
+    regression_test.go:117: Home Dribbles                mean= 13.29 std=  3.97 (CV= 29.9%)
+    regression_test.go:117: Away Dribbles                mean= 13.28 std=  3.80 (CV= 28.6%)
+    regression_test.go:124: Home DribAcc                 mean= 38.43 std= 14.38 (CV= 37.4%)
+    regression_test.go:124: Away DribAcc                 mean= 40.48 std= 13.96 (CV= 34.5%)
+    regression_test.go:117: Home Corners                 mean=  6.14 std=  2.80 (CV= 45.6%)
+    regression_test.go:117: Away Corners                 mean=  5.86 std=  2.79 (CV= 47.6%)
+    regression_test.go:117: Home Offsides                mean=  0.11 std=  0.32 (CV=302.4%)
+    regression_test.go:117: Away Offsides                mean=  0.08 std=  0.28 (CV=362.4%)
+    regression_test.go:252: 
+        --- DEFENSIVE ---
+    regression_test.go:117: Home Tackles                 mean=  5.12 std=  2.32 (CV= 45.2%)
+    regression_test.go:117: Away Tackles                 mean=  5.24 std=  2.40 (CV= 45.9%)
+    regression_test.go:124: Home TackAcc                 mean= 71.38 std= 21.94 (CV= 30.7%)
+    regression_test.go:124: Away TackAcc                 mean= 70.91 std= 23.02 (CV= 32.5%)
+    regression_test.go:117: Home Interceptions           mean= 12.58 std=  3.46 (CV= 27.5%)
+    regression_test.go:117: Away Interceptions           mean= 12.72 std=  3.51 (CV= 27.6%)
+    regression_test.go:117: Home Clearances              mean=  8.27 std=  3.01 (CV= 36.4%)
+    regression_test.go:117: Away Clearances              mean=  8.09 std=  3.22 (CV= 39.9%)
+    regression_test.go:117: Home Blocks                  mean=  3.13 std=  1.78 (CV= 56.7%)
+    regression_test.go:117: Away Blocks                  mean=  3.01 std=  1.79 (CV= 59.5%)
+    regression_test.go:117: Home Headers                 mean= 13.48 std=  4.42 (CV= 32.8%)
+    regression_test.go:117: Away Headers                 mean= 13.48 std=  4.42 (CV= 32.8%)
+    regression_test.go:124: Home HeadAcc                 mean= 49.42 std= 14.73 (CV= 29.8%)
+    regression_test.go:124: Away HeadAcc                 mean= 50.58 std= 14.73 (CV= 29.1%)
+    regression_test.go:117: Home Saves                   mean=  1.64 std=  1.27 (CV= 77.8%)
+    regression_test.go:117: Away Saves                   mean=  1.66 std=  1.32 (CV= 80.0%)
+    regression_test.go:117: Home Fouls                   mean=  2.53 std=  1.54 (CV= 60.9%)
+    regression_test.go:117: Away Fouls                   mean=  2.62 std=  1.59 (CV= 60.9%)
+    regression_test.go:117: Home FoulsDrawn              mean=  2.62 std=  1.59 (CV= 60.9%)
+    regression_test.go:117: Away FoulsDrawn              mean=  2.53 std=  1.54 (CV= 60.9%)
+    regression_test.go:117: Home YellowCards             mean=  0.20 std=  0.45 (CV=220.5%)
+    regression_test.go:117: Away YellowCards             mean=  0.27 std=  0.51 (CV=190.7%)
+    regression_test.go:117: Home RedCards                mean=  0.00 std=  0.00 (CV=  0.0%)
+    regression_test.go:117: Away RedCards                mean=  0.00 std=  0.00 (CV=  0.0%)
+    regression_test.go:278: 
+        --- SPECIAL RATES ---
+    regression_test.go:287: Penalty Rate:   188/232 = 81.0%
+    regression_test.go:288: FreeKick Rate:  105/2100 = 5.0%
+    regression_test.go:290: 
+        --- POSSESSION ---
+    regression_test.go:124: Home Possession              mean= 50.03 std=  3.88 (CV=  7.8%)
+    regression_test.go:124: Away Possession              mean= 49.97 std=  3.88 (CV=  7.8%)
+    regression_test.go:294: 
+        --- ASSERTIONS ---
+    regression_test.go:129: FAIL Home Shots mean = 7.14, expected [8.00, 17.00]
+    regression_test.go:129: FAIL Away Shots mean = 7.30, expected [8.00, 17.00]
+    regression_test.go:129: FAIL Home Tackles mean = 5.12, expected [12.00, 22.00]
+    regression_test.go:129: FAIL Away Tackles mean = 5.24, expected [12.00, 22.00]
+    regression_test.go:135: FAIL TackAcc CV = 30.73, exceeds max 25.00
+    regression_test.go:129: FAIL Home Interceptions mean = 12.58, expected [18.00, 28.00]
+    regression_test.go:129: FAIL Away Interceptions mean = 12.72, expected [18.00, 28.00]
+--- FAIL: TestSkillIndividualImpact (117.84s)
+    skill_balance_test.go:243: 
+        ========== INDIVIDUAL SKILL IMPACT (100 matches each) ==========
+    skill_balance_test.go:244: BASELINE: Win 43.0% | Goals 1.41-1.23 | PassAcc 80.5-79.3 | Poss 50.2
+    skill_balance_test.go:253: 禁区幽灵|精英              | Win  43.0% (Δ+0.0%) | GD +0.01 | Shots 7.1-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.4 | KeyP 4.6-4.8 | TackAcc 76.3-70.6 | Poss 50.2 | Inj 5-7 | SkillEvt 11
+    skill_balance_test.go:269: 禁区幽灵|精英: expected >=20 skill events, got 11
+    skill_balance_test.go:253: 远射重炮|精英              | Win  44.0% (Δ+1.0%) | GD +0.02 | Shots 7.1-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.3 | KeyP 4.6-4.8 | TackAcc 76.3-70.5 | Poss 50.2 | Inj 5-7 | SkillEvt 36
+    skill_balance_test.go:253: 抢点专家|精英              | Win  42.0% (Δ-1.0%) | GD -0.02 | Shots 7.2-6.8 | SoT 3.2-3.0 | PassAcc 80.6-78.9 | KeyP 4.5-4.6 | TackAcc 76.7-70.8 | Poss 50.3 | Inj 5-7 | SkillEvt 445
+    skill_balance_test.go:253: 盘带大师|精英              | Win  42.0% (Δ-1.0%) | GD -0.04 | Shots 7.2-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.3 | KeyP 4.6-4.8 | TackAcc 76.3-70.3 | Poss 50.2 | Inj 5-7 | SkillEvt 44
+    skill_balance_test.go:253: 花式魔术师|精英             | Win  44.0% (Δ+1.0%) | GD -0.02 | Shots 7.1-7.0 | SoT 3.1-3.1 | PassAcc 80.6-79.3 | KeyP 4.6-4.7 | TackAcc 75.4-70.7 | Poss 50.3 | Inj 5-6 | SkillEvt 204
+    skill_balance_test.go:253: 边路尖刀|精英              | Win  43.0% (Δ+0.0%) | GD +0.00 | Shots 7.2-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.3 | KeyP 4.6-4.8 | TackAcc 76.3-70.3 | Poss 50.2 | Inj 5-7 | SkillEvt 0
+    skill_balance_test.go:253: 致命直塞|精英              | Win  43.0% (Δ+0.0%) | GD +0.03 | Shots 7.2-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.2 | KeyP 4.7-4.8 | TackAcc 76.3-71.1 | Poss 50.3 | Inj 5-7 | SkillEvt 37
+    skill_balance_test.go:253: 手术刀传球|精英             | Win  43.0% (Δ+0.0%) | GD +0.03 | Shots 7.0-6.9 | SoT 3.0-3.0 | PassAcc 80.7-79.5 | KeyP 4.6-4.8 | TackAcc 76.6-71.2 | Poss 50.3 | Inj 5-7 | SkillEvt 464
+    skill_balance_test.go:253: 铁壁|精英                | Win  43.0% (Δ+0.0%) | GD -0.02 | Shots 7.1-6.9 | SoT 3.1-3.0 | PassAcc 80.4-79.3 | KeyP 4.6-4.8 | TackAcc 75.7-70.3 | Poss 50.3 | Inj 5-7 | SkillEvt 35
+    skill_balance_test.go:253: 铲球专家|精英              | Win  44.0% (Δ+1.0%) | GD -0.01 | Shots 7.1-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.5 | KeyP 4.6-4.8 | TackAcc 76.6-70.9 | Poss 50.2 | Inj 5-7 | SkillEvt 121
+    skill_balance_test.go:253: 神反应|精英               | Win  46.0% (Δ+3.0%) | GD +0.08 | Shots 7.2-7.0 | SoT 3.1-3.1 | PassAcc 80.4-79.3 | KeyP 4.6-4.9 | TackAcc 76.3-70.5 | Poss 50.2 | Inj 5-7 | SkillEvt 669
+    skill_balance_test.go:253: 点球克星|精英              | Win  43.0% (Δ+0.0%) | GD +0.00 | Shots 7.2-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.3 | KeyP 4.6-4.8 | TackAcc 76.3-70.3 | Poss 50.2 | Inj 5-7 | SkillEvt 17
+    skill_balance_test.go:253: 铁人|精英                | Win  42.0% (Δ-1.0%) | GD -0.16 | Shots 7.3-7.3 | SoT 3.1-3.2 | PassAcc 80.1-79.0 | KeyP 4.8-5.0 | TackAcc 70.8-75.9 | Poss 49.9 | Inj 3-3 | SkillEvt 4363
+    skill_balance_test.go:253: 玻璃体质|精英              | Win  43.0% (Δ+0.0%) | GD +0.00 | Shots 7.2-6.9 | SoT 3.1-3.0 | PassAcc 80.5-79.3 | KeyP 4.6-4.8 | TackAcc 76.3-70.3 | Poss 50.2 | Inj 5-7 | SkillEvt 0
+    skill_balance_test.go:253: 领导力|精英               | Win  42.0% (Δ-1.0%) | GD +0.09 | Shots 7.7-6.9 | SoT 3.2-2.8 | PassAcc 79.2-79.5 | KeyP 5.2-4.9 | TackAcc 71.2-71.5 | Poss 50.5 | Inj 3-3 | SkillEvt 0
+    skill_balance_test.go:253: 大场面先生|精英             | Win  41.0% (Δ-2.0%) | GD +0.02 | Shots 7.3-6.6 | SoT 3.2-2.9 | PassAcc 80.5-79.3 | KeyP 4.6-4.8 | TackAcc 76.0-70.4 | Poss 50.5 | Inj 5-6 | SkillEvt 0
+--- FAIL: TestSkillNegativeAndEdge (64.08s)
+    skill_balance_test.go:384: 
+        ========== NEGATIVE & EDGE CASES ==========
+    skill_balance_test.go:391: 玻璃体质|传奇 | Home Injuries 9 vs Baseline 9 (200 matches)
+    skill_balance_test.go:395: 玻璃体质 should increase injuries, but got 9 vs baseline 9
+    skill_balance_test.go:401: 铁人|传奇     | Home Injuries 6 vs Baseline 9 (200 matches) | SkillEvt 8668
+    skill_balance_test.go:416: GK挂禁区幽灵  | Win 43.0% vs Baseline 43.0%
+    skill_balance_test.go:426: Malformed    | Win 42.0% vs Baseline 43.0% (should be close)
+--- FAIL: TestAttackRouteAffectsEventDistribution (0.48s)
+    tactics_test.go:117: expected center team fewer wing events (42) than wings team (41)
+--- FAIL: TestPassingRiskAffectsEventDistribution (0.57s)
+    tactics_test.go:179: expected risky team more risky pass events (103) than safe team (123)
+--- FAIL: TestBuildUpStyleAffectsDistribution (0.65s)
+    tactics_test.go:226: expected long ball team more long events (119) than short team (120)
+FAIL
+FAIL	match-engine/internal/engine	345.540s
+FAIL

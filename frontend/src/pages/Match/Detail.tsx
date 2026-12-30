@@ -1,12 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import api from '../../api/client'
+
+import ClubCrest from '../../components/ui/ClubCrest'
+import { competition, formationName, roundName, useBriefing } from '../../hooks/useBriefing'
+import { positions } from './live/types'
+import { type Archive, Timeline } from './Timeline'
 
 interface MatchPayload {
   id: string
   fixture_type: string
   season_day: number
   round_number: number
+  home_logo?: string
+  away_logo?: string
   home_team_id: string
   away_team_id: string
   home_team_name?: string
@@ -20,34 +27,25 @@ interface MatchPayload {
   engine_result?: EngineResult
 }
 
-interface EngineResult {
+interface EngineResult extends Archive {
+  mvp_player_id?: string
   winner_team_id?: string
   resolution?: string
   penalty_score?: { home: number; away: number }
   stats?: Record<string, number>
   player_stats?: PlayerStat[]
-  events?: MatchEvent[]
-  narratives?: string[]
-}
-
-interface MatchEvent {
-  id?: number
-  minute?: number
-  type?: string
-  team?: string
-  player_name?: string
-  result?: string
-  narrative?: string
 }
 
 interface PlayerSetup {
   player_id: string
   name: string
   position: string
-  stamina?: number
+  number?: number
 }
 
 interface LineupsPayload {
+  published: boolean
+  reveal_at: string
   home_team_name?: string
   away_team_name?: string
   home_lineup: PlayerSetup[]
@@ -63,6 +61,8 @@ interface PlayerStat {
   name: string
   position: string
   team: 'home' | 'away'
+  number?: number
+  minutes_played?: number
   goals: number
   assists: number
   shots: number
@@ -72,260 +72,126 @@ interface PlayerStat {
   rating: number
 }
 
+const teams = ['home', 'away'] as const
+type TeamSide = typeof teams[number]
+type Report = { match: MatchPayload; squads?: LineupsPayload }
+
 export default function MatchDetail() {
   const { id } = useParams()
-  const [match, setMatch] = useState<MatchPayload | null>(null)
-  const [lineups, setLineups] = useState<LineupsPayload | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
+  const [params] = useSearchParams()
+  const {data} = useBriefing()
+  const fixtureId = id || params.get('id')
+  const [report, setReport] = useState<Report>()
+  const [message, setMessage] = useState('')
+  const [retry, reload] = useState(0)
+  const clubId = data?.club.id
   useEffect(() => {
-    const load = async () => {
-      if (!id) return
-      try {
-        setLoading(true)
-        setError(null)
-        const [matchRes, lineupRes] = await Promise.all([
-          api.get<MatchPayload>(`/matches/${id}`),
-          api.get<LineupsPayload>(`/matches/${id}/lineups`),
-        ])
-        if (!matchRes.success || !matchRes.data) throw new Error('比赛不存在')
-        setMatch(matchRes.data)
-        if (lineupRes.success && lineupRes.data) setLineups(lineupRes.data)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : '加载比赛失败')
-      } finally {
-        setLoading(false)
+    let cancelled = false
+    async function load() {
+      setMessage('')
+      setReport(undefined)
+      let fid = fixtureId
+      if (!fid) {
+        const team = (await api.get<{id:string}>('/teams/my-team')).data?.id
+        if (!team) throw new Error('未找到球队')
+        const latest = await api.get<{items:{id:string}[]}>(`/matches/?team_id=${team}&status=finished&page_size=1`)
+        if (!latest.success || !latest.data) throw new Error('无法读取赛程')
+        fid = latest.data.items[0]?.id
+        if (!fid) {
+          if (!cancelled) setMessage('球队还没有完赛记录')
+          return
+        }
       }
+      if (cancelled) return
+      const url = '/matches/'+encodeURIComponent(fid)
+      const match = await api.get<MatchPayload>(url)
+      if (cancelled) return
+      if (!match.success || !match.data) throw new Error('找不到这场比赛')
+      const squads = await api.get<LineupsPayload>(url+'/lineups').catch(() => undefined)
+      if (!cancelled) setReport({match:match.data, squads:squads?.success ? squads.data : undefined})
     }
-    load()
-  }, [id])
+    load().catch(err => { if (!cancelled) setMessage(err instanceof Error ? err.message : '无法读取战报') })
+    return () => { cancelled = true }
+  }, [fixtureId, retry])
 
-  const stats = match?.engine_result?.stats || {}
-  const narratives = useMemo(() => {
-    const existing = match?.engine_result?.narratives || []
-    if (existing.length > 0) return existing
-    return (match?.engine_result?.events || [])
-      .map(ev => ev.narrative ? `${formatMinute(ev.minute)} ${ev.narrative}` : '')
-      .filter(Boolean)
-  }, [match])
-
-  if (loading) {
-    return <div className="max-w-[1200px] space-y-4"><div className="h-10 bg-[#FFF8DC]/80 animate-pulse" /><div className="h-80 bg-[#FFF8DC]/80 animate-pulse" /></div>
-  }
-
-  if (error || !match) {
-    return (
-      <div className="max-w-[1200px] text-center py-20">
-        <h2 className="text-xl font-bold text-[#173126] mb-2">比赛加载失败</h2>
-        <p className="text-[#466353] mb-6">{error || '比赛不存在'}</p>
-        <Link to="/match/schedule" className="btn-primary inline-flex items-center gap-2">
-          返回赛程
+  const back = <Link to="/match/schedule">← 返回赛程</Link>
+  if (!report) return <section className="ls-panel ls-state" role="status">
+    {message || '正在读取比赛…'}
+    {message && <><button className="ls-button" onClick={()=>reload(retry+1)}>重新读取</button>{back}</>}
+  </section>
+  const {match:m, squads} = report
+  const r = m.engine_result
+  const played = m.status === 'finished'
+  const stage = {type:m.fixture_type, round:m.round_number, stage:m.cup_stage || null}
+  const name = (s:TeamSide) => m[`${s}_team_name`] || (s === 'home' ? '主队' : '客队')
+  const scores = played && m.home_score != null && m.away_score != null
+  const ourSide = teams.find(s=>m[`${s}_team_id`] === clubId)
+  const winner = r?.winner_team_id || (scores && m.home_score !== m.away_score
+    ? (m.home_score! > m.away_score! ? m.home_team_id : m.away_team_id) : undefined)
+  const outcome = scores && ourSide ? (winner ? (winner===clubId ? '胜利' : '失利') : r?.penalty_score ? '' : '平局') : ''
+  const state = played ? (r?.resolution==='penalties' ? '点球决胜' : r?.resolution==='extra_time' ? '加时结束' : '全场结束')
+    : m.status==='scheduled' ? '未开赛' : m.status==='ongoing' ? '进行中' : '未完赛'
+  const players = r?.player_stats || []
+  const mvp = players.find(p=>p.player_id===r?.mvp_player_id)
+  return <div className="mr-report" key={m.id}>
+    <header>{back}<span>{competition(stage)} · {roundName(stage)}　{m.scheduled_at.slice(0,16).replace('T',' ')}</span></header>
+    <section className="mr-board ls-panel">
+      {teams.map(s=>{
+        const formation = squads?.[`${s}_formation`]
+        return <Link key={s} className="mr-club" data-team={s} to={s===ourSide ? '/team' : '/teams/'+m[`${s}_team_id`]}>
+          <ClubCrest size={64} club={{name:name(s), logo:m[`${s}_logo`]}}/>
+          <div><strong>{name(s)}</strong><span>{s==='home' ? '主场' : '客场'}
+            {formation && '　'+(formationName[formation]||formation)}{ourSide===s && <em>我的球队</em>}</span></div>
         </Link>
-      </div>
-    )
-  }
-
-  const homeName = match.home_team_name || lineups?.home_team_name || match.home_team_id
-  const awayName = match.away_team_name || lineups?.away_team_name || match.away_team_id
-  const hasResult = match.status !== 'scheduled' && match.home_score !== undefined && match.away_score !== undefined
-
-  return (
-    <div className="max-w-[1200px] space-y-6">
-      <Link to="/match/schedule" className="text-sm text-[#466353] hover:text-[#173126] transition-colors">
-        返回赛程
-      </Link>
-
-      <section className="border-2 border-[#1F5F43]/20 bg-[#ECFFD8] px-6 py-6">
-        <div className="flex items-center justify-between mb-6">
-          <div className="text-sm text-[#466353]">
-            {new Date(match.scheduled_at).toLocaleString('zh-CN')} · 第 {match.round_number} 轮
-          </div>
-          <StatusBadge status={match.status} resolution={match.engine_result?.resolution} />
-        </div>
-
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6">
-          <TeamBlock name={homeName} teamId={match.home_team_id} align="right" />
-          <div className="text-center">
-            {hasResult ? (
-              <div className="pixel-scoreboard">
-                <span>{match.home_score}</span>
-                <span className="mx-3 text-[#8B5A2B]/40">:</span>
-                <span>{match.away_score}</span>
-              </div>
-            ) : (
-              <div className="text-2xl font-bold text-[#8B5A2B]/40">VS</div>
-            )}
-            {match.engine_result?.penalty_score && (
-              <p className="text-xs text-[#466353] mt-2">
-                点球 {match.engine_result.penalty_score.home}:{match.engine_result.penalty_score.away}
-              </p>
-            )}
-          </div>
-          <TeamBlock name={awayName} teamId={match.away_team_id} align="left" />
-        </div>
-      </section>
-
-      {match.status === 'scheduled' ? (
-        <PreMatchView lineups={lineups} />
-      ) : (
-        <>
-          <StatsPanel stats={stats} />
-          <Commentary narratives={narratives} />
-          <PlayerStats stats={match.engine_result?.player_stats || []} />
-        </>
-      )}
-    </div>
-  )
-}
-
-function TeamBlock({ name, teamId, align }: { name: string; teamId: string; align: 'left' | 'right' }) {
-  return (
-    <Link to={`/teams/${teamId}`} className={`block ${align === 'right' ? 'text-right' : 'text-left'} hover:text-[#1F5F43] transition-colors`}>
-      <p className="text-xl font-bold text-[#173126]">{name}</p>
-      <p className="text-xs text-[#466353] mt-1">{align === 'right' ? '主队' : '客队'}</p>
-    </Link>
-  )
-}
-
-function StatusBadge({ status, resolution }: { status: string; resolution?: string }) {
-  const label = status === 'scheduled' ? '未开始' : status === 'ongoing' ? '进行中' : resolutionLabel(resolution)
-  const cls = status === 'ongoing' ? 'border-[#FF6F59]/30 bg-[#FF6F59]/15 text-[#FF6F59]' : 'border-[#1F5F43]/25 bg-[#B9EF3F]/15 text-[#1F5F43]'
-  return <span className={`text-xs px-2 py-1 border ${cls}`}>{label}</span>
-}
-
-function PreMatchView({ lineups }: { lineups: LineupsPayload | null }) {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <LineupCard title="主队阵容" formation={lineups?.home_formation} players={lineups?.home_lineup || []} />
-      <LineupCard title="客队阵容" formation={lineups?.away_formation} players={lineups?.away_lineup || []} />
-    </div>
-  )
-}
-
-function LineupCard({ title, formation, players }: { title: string; formation?: string; players: PlayerSetup[] }) {
-  return (
-    <div className="border-2 border-[#1F5F43]/20 bg-[#ECFFD8] p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-[#173126]">{title}</h3>
-        <span className="text-xs text-[#466353]">{formation || 'F01'}</span>
-      </div>
-      <div className="space-y-2">
-        {players.map(player => (
-          <div key={player.player_id} className="flex items-center justify-between text-sm border-b border-[#1F5F43]/20 pb-2">
-            <span className="text-[#173126]">{player.name}</span>
-            <span className="text-[#466353]">{player.position}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function StatsPanel({ stats }: { stats: Record<string, number> }) {
-  const rows = [
-    ['控球率', stats.possession_home, stats.possession_away, '%'],
-    ['射门', stats.shots_home, stats.shots_away, ''],
-    ['射正', stats.shots_on_target_home, stats.shots_on_target_away, ''],
-    ['传球', stats.passes_home, stats.passes_away, ''],
-    ['角球', stats.corners_home, stats.corners_away, ''],
-    ['犯规', stats.fouls_home, stats.fouls_away, ''],
-  ]
-  return (
-    <section className="border-2 border-[#1F5F43]/20 bg-[#ECFFD8] p-4">
-      <h3 className="font-semibold text-[#173126] mb-4">技术统计</h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {rows.map(([label, home, away, unit]) => <StatRow key={label as string} label={label as string} home={Number(home || 0)} away={Number(away || 0)} unit={unit as string} />)}
+      })}
+      <div className="mr-score">
+        <span>{state}{outcome && ' · '+outcome}</span>
+        {scores ? <strong>{m.home_score}<i>:</i>{m.away_score}</strong> : <strong>{played ? '—' : m.scheduled_at.slice(11,16)}</strong>}
+        {r?.penalty_score && <span>点球 {r.penalty_score.home} – {r.penalty_score.away}</span>}
       </div>
     </section>
-  )
-}
-
-function StatRow({ label, home, away, unit }: { label: string; home: number; away: number; unit: string }) {
-  const total = home + away
-  const pct = total > 0 ? (home / total) * 100 : 50
-  return (
-    <div>
-      <div className="flex justify-between text-sm mb-1">
-        <span className="text-[#173126] font-bold">{Math.round(home)}{unit}</span>
-        <span className="text-[#466353]">{label}</span>
-        <span className="text-[#173126] font-bold">{Math.round(away)}{unit}</span>
+    {played && r && <>
+      <div className="mr-summary">
+        <Comparison stats={r.stats||{}}/>
+        <Timeline result={r} home={name('home')} away={name('away')}/>
       </div>
-      <div className="flex h-2 bg-[#F8FFD2]">
-        <div className="bg-[#1F5F43]" style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  )
+      {players.length > 0 && <section className="ls-panel">
+        <header><h2>球员表现</h2>{mvp && <span>本场最佳　<b>{mvp.name}</b>　{mvp.rating?.toFixed(1)}</span>}</header>
+        {teams.map(s=><div key={s} className="mr-table" tabIndex={0} aria-label={name(s)+'球员数据'}>
+          <table><thead><tr><th>{name(s)}</th>{['位置','时间','进球','助攻','射门','传球','抢断','扑救','评分'].map(t=><th key={t}>{t}</th>)}</tr></thead>
+            <tbody>{players.filter(p=>p.team===s).map(p=><tr key={p.player_id} data-best={mvp===p}>
+              <th><small>{p.number ?? '–'}</small>{p.name}</th>
+              <td>{positions[p.position]||p.position}</td><td>{p.minutes_played!=null ? p.minutes_played+'′' : '—'}</td>
+              {[p.goals,p.assists,p.shots,p.passes,p.tackles,p.saves].map((v,i)=><td key={i}>{v??'—'}</td>)}
+              <td>{p.rating?.toFixed(1) ?? '—'}</td></tr>)}</tbody></table>
+        </div>)}
+      </section>}
+    </>}
+    {played && !r && <p className="ls-panel ls-state">本场没有保存详细战报</p>}
+    {!played && (squads?.published ? <div className="mr-summary">{teams.map(s=>
+      <section key={s} className="ls-panel">{(['lineup','bench'] as const).map(group=>
+        <div key={group}><header><h2>{name(s)} · {group==='lineup'?'首发':'替补'}</h2></header>
+          {squads[`${s}_${group}`].map(p=><p key={p.player_id} className="mr-player">
+            <small>{p.number??'–'}</small>{p.name}<span>{positions[p.position]||p.position}</span>
+          </p>)}</div>)}</section>)}</div> :
+      <div className="ls-panel ls-state">{squads ? '阵容尚未公布，公布时间 '+squads.reveal_at.slice(0,16).replace('T',' ') : '无法读取阵容'}
+        <button className="ls-button" onClick={()=>reload(retry+1)}>刷新</button></div>)}
+  </div>
 }
 
-function Commentary({ narratives }: { narratives: string[] }) {
-  return (
-    <section className="border-2 border-[#1F5F43]/20 bg-[#ECFFD8] p-4">
-      <h3 className="font-semibold text-[#173126] mb-4">比赛解说</h3>
-      {narratives.length === 0 ? (
-        <p className="text-sm text-[#466353]">暂无解说记录</p>
-      ) : (
-        <div className="space-y-2 max-h-[520px] overflow-y-auto pr-2">
-          {narratives.map((line, index) => (
-            <div key={index} className="text-sm text-[#173126] border-l-2 border-[#1F5F43]/20 pl-3 py-1">{line}</div>
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
-
-function PlayerStats({ stats }: { stats: PlayerStat[] }) {
-  if (stats.length === 0) return null
-  return (
-    <section className="border-2 border-[#1F5F43]/20 bg-[#ECFFD8] p-4">
-      <h3 className="font-semibold text-[#173126] mb-4">球员数据</h3>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="text-[#466353] border-b border-[#1F5F43]/20">
-            <tr>
-              <th className="text-left py-2">球员</th>
-              <th>队</th>
-              <th>位置</th>
-              <th>进球</th>
-              <th>助攻</th>
-              <th>射门</th>
-              <th>传球</th>
-              <th>抢断</th>
-              <th>扑救</th>
-              <th>评分</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.map(player => (
-              <tr key={player.player_id} className="border-b border-[#1F5F43]/20 text-center">
-                <td className="text-left py-2 text-[#173126]">{player.name}</td>
-                <td className="text-[#466353]">{player.team === 'home' ? '主' : '客'}</td>
-                <td className="text-[#466353]">{player.position}</td>
-                <td>{player.goals}</td>
-                <td>{player.assists}</td>
-                <td>{player.shots}</td>
-                <td>{player.passes}</td>
-                <td>{player.tackles}</td>
-                <td>{player.saves}</td>
-                <td className="text-[#1F5F43] font-bold">{player.rating?.toFixed?.(1) || player.rating}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  )
-}
-
-function resolutionLabel(resolution?: string) {
-  if (resolution === 'extra_time') return '加时结束'
-  if (resolution === 'penalties') return '点球结束'
-  if (resolution === 'draw') return '平局'
-  return '已结束'
-}
-
-function formatMinute(minute?: number) {
-  if (minute === undefined) return ''
-  return `${Math.floor(minute)}'`
+const metrics = [
+  ['possession','控球率','%'],['shots','射门'],['shots_on_target','射正'],['passes','传球'],
+  ['pass_accuracy','传球成功率','%'],['saves','扑救'],['corners','角球'],['offsides','越位'],
+  ['fouls','犯规'],['yellow_cards','黄牌','','yellows'],['red_cards','红牌','','reds'],
+]
+function Comparison({stats}:{stats:Record<string,number>}) {
+  return <section className="ls-panel"><header><h2>技术统计</h2><span className="mr-key">主队　　 客队</span></header>
+    <div className="mr-stats">{metrics.map(([key,label,unit,alias])=>{
+      const [a,b] = teams.map(s=>stats[key+'_'+s] ?? (alias ? stats[alias+'_'+s] : undefined))
+      const total = a!=null && b!=null ? a+b : 0
+      const value = (n?:number)=>n==null ? '—' : Number(n.toFixed(1))+(unit || '')
+      return <div key={key}><b>{value(a)}</b><span>{label}</span><b>{value(b)}</b>
+        <div>{total>0 && <i style={{width:100*a!/total+'%'}}/>}</div></div>
+    })}</div>
+  </section>
 }

@@ -1,0 +1,86 @@
+[
+  {
+    "clubs": 256,
+    "players": 4066,
+    "rev": "d5a712750bea",
+    "attendance": {
+      "key": "ix_training_results_season_id",
+      "estimate": 135895,
+      "extra": "Using where",
+      "seconds": 16.7423,
+      "rows": 9857,
+      "sha256": "dbfae287ef0568c4ef4abee7e8406260adda24836712325dde1fd0cfbaca4b54"
+    },
+    "weekly": {
+      "key": "ix_training_results_season_id",
+      "estimate": 135895,
+      "extra": "Using where; Using temporary",
+      "seconds": 5.0686,
+      "rows": 53819,
+      "sha256": "88c0a892590769a76fe4336b41376468c5433107a5a94ecd08608be265eaf52c"
+    }
+  },
+  {
+    "clubs": 256,
+    "players": 4066,
+    "rev": "9e46fa337f20",
+    "attendance": {
+      "key": "ix_training_results_day_attendance",
+      "estimate": 9472,
+      "extra": "Using where; Using index",
+      "seconds": 0.0275,
+      "rows": 9857,
+      "sha256": "dbfae287ef0568c4ef4abee7e8406260adda24836712325dde1fd0cfbaca4b54"
+    },
+    "weekly": {
+      "key": "ix_training_results_season_id",
+      "estimate": 135895,
+      "extra": "Using where; Using temporary",
+      "seconds": 2.8193,
+      "rows": 53819,
+      "sha256": "88c0a892590769a76fe4336b41376468c5433107a5a94ecd08608be265eaf52c"
+    }
+  },
+  {
+    "clubs": 256,
+    "players": 4066,
+    "rev": "d5a712750bea",
+    "attendance": {
+      "key": "ix_training_results_season_id",
+      "estimate": 135895,
+      "extra": "Using where",
+      "seconds": 1.5302,
+      "rows": 9857,
+      "sha256": "dbfae287ef0568c4ef4abee7e8406260adda24836712325dde1fd0cfbaca4b54"
+    },
+    "weekly": {
+      "key": "ix_training_results_season_id",
+      "estimate": 135895,
+      "extra": "Using where; Using temporary",
+      "seconds": 1.1338,
+      "rows": 53819,
+      "sha256": "88c0a892590769a76fe4336b41376468c5433107a5a94ecd08608be265eaf52c"
+    }
+  },
+  {
+    "clubs": 256,
+    "players": 4066,
+    "rev": "9e46fa337f20",
+    "attendance": {
+      "key": "ix_training_results_day_attendance",
+      "estimate": 9728,
+      "extra": "Using where; Using index",
+      "seconds": 0.0589,
+      "rows": 9857,
+      "sha256": "dbfae287ef0568c4ef4abee7e8406260adda24836712325dde1fd0cfbaca4b54"
+    },
+    "weekly": {
+      "key": "ix_training_results_season_id",
+      "estimate": 135895,
+      "extra": "Using where; Using temporary",
+      "seconds": 2.5894,
+      "rows": 53819,
+      "sha256": "88c0a892590769a76fe4336b41376468c5433107a5a94ecd08608be265eaf52c"
+    }
+  }
+]

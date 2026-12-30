@@ -1,0 +1,52 @@
+1222 3840 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 25971.0 1650562.5 61.952 53760.0 165056.25 26880.0 7.973 1.282 0.206
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 98.93 95.89 1.07 0.13 0.0 0.0
+2026 3840 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 26624.0 1668833.33 61.731 51800.0 166883.33 25900.0 7.868 1.245 0.203
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 98.85 96.09 1.15 0.1 0.0 0.0
+3903678 3840 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 26577.0 1643262.5 61.875 52937.5 164326.25 26468.75 7.94 1.27 0.205
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 98.46 95.57 1.54 0.21 0.0 0.0
+all 11520 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 26468.0 1651125.0 61.875 52834.5 165112.5 26417.25 7.919 1.266 0.204
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 98.75 95.85 1.25 0.15 0.0 0.0
+L1 1440 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 54272.0 5328645.835 98.788 84215.5 532864.585 42107.75 16.147 1.276 0.168
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 100.0 100.0 0.0 0.9 0.0 0.0
+L2 1440 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 46733.5 4001066.67 83.759 75890.5 400106.67 37945.25 14.985 1.421 0.19
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 100.0 99.51 0.0 0.28 0.0 0.0
+L3 2880 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 32880.0 2280000.0 69.409 62338.5 228000.0 31169.25 10.364 1.417 0.208
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 100.0 98.85 0.0 0.0 0.0 0.0
+L4 5760 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 20993.0 1051875.0 49.666 42368.0 105187.5 21184.0 5.748 1.158 0.212
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 97.5 92.4 2.5 0.0 0.0 0.0
+lowest 3 OVR per team 2304 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 16800.0 786080.0 50.223 31641.0 78608.0 15820.5 3.778 0.744 0.121
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 96.48 91.62 3.52 0.0 0.0 0.0
+highest OVR per team 768 median: wage, value, value/wage, unpaid, old, half, old%income, half%income, half%cash 70335.0 5376250.0 80.664 134400.0 537625.0 67200.0 26.817 3.23 0.519
+  pct floor binds, old>unpaid, fallback differs, old>income, old>cash, half>income 100.0 98.96 0.0 2.21 0.0 0.0
+counts: floor binding, old>unpaid, bottom three old>unpaid 11376 11042 2111
+median trade/profile ratio 2.946
+level 1 1% of value / salary, 1% of value / income (%) 0.988 1.615
+level 2 1% of value / salary, 1% of value / income (%) 0.838 1.499
+level 3 1% of value / salary, 1% of value / income (%) 0.694 1.036
+level 4 1% of value / salary, 1% of value / income (%) 0.497 0.575
+release lowest OVR 1 median % of income, old vs half 3.014 0.67
+release lowest OVR 3 median % of income, old vs half 11.622 2.351
+market value scaled 0.25 pct floor>unpaid 42.65
+market value scaled 0.5 pct floor>unpaid 74.92
+market value scaled 1 pct floor>unpaid 95.85
+market value scaled 2 pct floor>unpaid 99.85
+fixed remaining days 1 pct floor>unpaid 100.0
+fixed remaining days 7 pct floor>unpaid 100.0
+fixed remaining days 14 pct floor>unpaid 100.0
+fixed remaining days 28 pct floor>unpaid 100.0
+fixed remaining days 56 pct floor>unpaid 98.85
+fixed remaining days 112 pct floor>unpaid 81.06
+flat % 30 median fee 15850.35 p95 fee/income % 2.6509636363636364
+flat % 50 median fee 26417.25 p95 fee/income % 4.418272727272727
+flat % 75 median fee 39625.875 p95 fee/income % 6.627409090909091
+flat % 100 median fee 52834.5 p95 fee/income % 8.836545454545455
+signing fee % 0.5 median salary multiples 0.309
+signing fee % 1 median salary multiples 0.619
+signing fee % 2 median salary multiples 1.238
+signing fee % 3 median salary multiples 1.856
+signing fee % 5 median salary multiples 3.094
+signing fee % 8 median salary multiples 4.95
+signing fee % 55 median salary multiples 34.031
+candidate bounds and monotonicity checked: 564 cases
+historical players_released 768 0.0 0.0 0.0
+historical wage_pressure_pct 768 19357.5 24.32 52.49

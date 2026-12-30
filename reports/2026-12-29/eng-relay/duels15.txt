@@ -1,0 +1,9 @@
+=== RUN   TestRelayContests
+--- PASS: TestRelayContests (51.29s)
+PASS
+ok  	match-engine/internal/pitch	52.251s
+14 83
+75 [('AfterTurn', 24), ('Turning', 15), ('Return', 44), ('PlayedBack', 13), ('UnderPressure', 69)] 1
+15 165
+145 [('AfterTurn', 47), ('Turning', 45), ('Return', 90), ('PlayedBack', 30), ('UnderPressure', 134)] 6
+all 768 matched

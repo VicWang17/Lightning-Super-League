@@ -1,0 +1,8 @@
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (14.85s)
+=== RUN   TestDuelSwitches
+    flank_review_test.go:230: 11587 completed direct switches
+--- PASS: TestDuelSwitches (68.25s)
+PASS
+ok  	match-engine/internal/pitch	83.582s

@@ -1,0 +1,62 @@
+# In-memory observations. Load in replay.py in place of observations.py.txt.
+from datetime import timedelta
+from unittest.mock import AsyncMock
+from app.models.season import Season, SeasonStatus
+from app.models.league import LeagueStanding
+from app.models.player_season_stats import PlayerSeasonStats
+from app.services.honor_service import HonorService
+from app.services.leaderboard_service import LeaderboardService
+from app.services.roster_lifecycle_service import RosterLifecycleService
+
+@pytest.mark.asyncio
+async def test_sixth_season(db, transfer_setup):
+    d=transfer_setup
+    first=d['season']
+    team=d['team_a']
+    first.status=SeasonStatus.FINISHED
+    seasons=[first]
+    for n in range(2,7):
+        seasons.append(Season(season_number=n,zone_id=first.zone_id,
+            start_date=first.start_date+timedelta(days=28*(n-1)),
+            status=SeasonStatus.FINISHED if n<6 else SeasonStatus.ONGOING))
+    db.add_all(seasons[1:])
+    await db.flush()
+    standings=[]
+    for season in seasons:
+        standings.append(LeagueStanding(team_id=team.id,season_id=season.id,
+            league_id=d['league'].id,points=0))
+    db.add_all(standings)
+    await db.flush()
+    service=HonorService(db)
+    async def rating():
+        rows=await service.calculate_world_rankings()
+        return next(r.league_score for r in rows if r.team_id==team.id)
+    scores=[]
+    for row in standings:
+        row.points=3
+        await db.flush()
+        scores.append(await rating())
+        row.points=0
+    print("league score with 3 pts in one season (S1 to S6):",scores)
+
+@pytest.mark.asyncio
+async def test_retired_player_history(db, transfer_setup):
+    d=transfer_setup
+    p=d['players_a'][0]
+    s=d['season']
+    p.birth_offset=-36
+    stat=PlayerSeasonStats(player_id=p.id,team_id=p.team_id,league_id=d['league'].id,
+        season_id=s.id,matches_played=10,goals=4)
+    db.add(stat)
+    await db.flush()
+    await RosterLifecycleService(db)._retire_player(p,s.season_number,s.id)
+    await db.flush()
+    await db.refresh(p)
+    await db.refresh(stat)
+    print("player",p.status.value,"retirement season",p.retired_at_season,
+        "preserved stats",stat.matches_played,stat.goals,"same historical team",stat.team_id==d['team_a'].id)
+    service=LeaderboardService(db)
+    service._from_cache=AsyncMock(return_value=None)
+    service._to_cache=AsyncMock(return_value=None)
+    rows=await service.get_ovr_leaderboard(limit=100)
+    print("OVR list size",len(rows),"retired player shown as",[r.team_name for r in rows if r.player_id==p.id])

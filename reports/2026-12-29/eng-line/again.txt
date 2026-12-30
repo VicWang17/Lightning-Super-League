@@ -1,0 +1,12 @@
+=== RUN   TestLegacyReadOnly
+--- PASS: TestLegacyReadOnly (0.11s)
+PASS
+ok  	match-engine/internal/pitch	0.703s
+=== RUN   TestRestartDuringCelebration
+    celebration_test.go:36: 1x reconnected 17935, cursor 812
+    celebration_test.go:36: 1x final 67394, 2760 events
+    celebration_test.go:36: 30x reconnected 17935, cursor 812
+    celebration_test.go:36: 30x final 67394, 2760 events
+--- PASS: TestRestartDuringCelebration (0.77s)
+PASS
+ok  	match-engine/internal/broadcast	1.876s

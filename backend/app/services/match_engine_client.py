@@ -94,7 +94,8 @@ class MatchEngineUnavailableError(RuntimeError):
 class MatchEngineClient:
     """Go match engine HTTP client."""
 
-    def __init__(self):
+    def __init__(self, *, read_only: bool = False):
+        self.read_only = read_only
         self.base_url = settings.MATCH_ENGINE_URL.rstrip("/")
         self.api_key = settings.MATCH_ENGINE_API_KEY
         self.transport = settings.MATCH_ENGINE_TRANSPORT
@@ -215,6 +216,12 @@ class MatchEngineClient:
         def side_summary(team: dict[str, Any]) -> dict[str, Any]:
             return {
                 "team_id": team.get("team_id"),
+                "name": team.get("name"),
+                "roster": {
+                    key: [{field: p.get(field) for field in ("player_id", "name", "position", "number")}
+                          for p in (team.get(key) or [])] for key in ("players", "bench")
+                },
+                "set_piece_takers": team.get("set_piece_takers") or {},
                 "formation_id": team.get("formation_id"),
                 "tactics": team.get("tactics") or {},
                 "lineup_metrics": team.get("lineup_metrics") or {},
@@ -248,7 +255,7 @@ class MatchEngineClient:
             "match_id": fixture.id,
             "home_team": await self._build_team_setup(home_team, home_players, db, season_number),
             "away_team": await self._build_team_setup(away_team, away_players, db, season_number),
-            "home_advantage": True,
+            "home_advantage": fixture.fixture_type not in (FixtureType.LEAGUE, FixtureType.PLAYOFF),
             "requires_winner": requires_winner,
             "mode": self.mode,
             "tick_interval_ms": self.tick_interval_ms,
@@ -263,7 +270,7 @@ class MatchEngineClient:
         return team
 
     async def _get_players(self, db: AsyncSession, team_id: str) -> list[Player]:
-        result = await db.execute(select(Player).where(Player.team_id == team_id))
+        result = await db.execute(select(Player).where(Player.team_id == team_id).order_by(Player.id))
         players = list(result.scalars().all())
         if len(players) < 8:
             raise ValueError(f"Team {team_id} has fewer than 8 players")
@@ -271,13 +278,18 @@ class MatchEngineClient:
 
     async def _get_team_tactics(self, db: AsyncSession, team_id: str) -> Optional[dict[str, Any]]:
         """Load saved team tactics if they exist and are usable."""
-        from app.services.tactics_service import TacticsService
+        from app.services.tactics_service import TacticsService, _normalize_team_instructions
         try:
-            service = TacticsService(db)
-            record = await service.get_by_team_id(team_id)
+            if self.read_only:
+                # A preview must never normalize free-kick takers back into
+                # a manager's saved tactics. It only needs a detached view.
+                from app.models import TeamTactics
+                record = await db.scalar(select(TeamTactics).where(TeamTactics.team_id == team_id))
+            else:
+                record = await TacticsService(db).get_by_team_id(team_id)
             if not record:
                 return None
-            instructions = dict(record.team_instructions or {})
+            instructions = _normalize_team_instructions(dict(record.team_instructions or {}))
             return {
                 "formation_id": record.formation_id,
                 "lineup_player_ids": list(record.lineup_player_ids or []),
@@ -287,6 +299,8 @@ class MatchEngineClient:
                 "set_piece_takers": dict(record.set_piece_takers or {}),
             }
         except Exception as exc:
+            if self.read_only:
+                raise
             logger.warning(f"加载球队 {team_id} 战术失败，使用自动战术: {exc}")
             return None
 
@@ -621,7 +635,7 @@ class MatchEngineClient:
             "DEC": player.dec,
         }
         stamina = float(player.fitness or 100)
-        age = season_number + abs(player.birth_offset)
+        age = player.age_at(season_number)
         
         # 应用状态修正（需要 db session）。大规模闭环压测可关闭，避免为每个赛前 payload
         # 重复查询近期比赛状态；赛后状态更新仍由 MatchSimulator 负责。
@@ -630,6 +644,7 @@ class MatchEngineClient:
             try:
                 state_service = PlayerStateService(db)
                 setup = await state_service.build_match_player_setup(player)
+                setup["number"] = player.squad_number or player.preferred_number or 0
                 # 保留 skills 和其他字段，build_match_player_setup 只返回基础结构
                 setup["skills"] = self._skill_names(player.skills or [])
                 # 追加伤病系统字段
@@ -639,6 +654,8 @@ class MatchEngineClient:
                 setup["career_stats"] = career_stats
                 return setup
             except Exception as exc:
+                if self.read_only:
+                    raise
                 logger.warning(
                     f"State setup failed for player {player.id}, using raw stats: {exc}"
                 )

@@ -1,0 +1,5 @@
+=== RUN   TestFinishPanel
+    study_test.go:251: finish 1280 observations
+--- PASS: TestFinishPanel (39.15s)
+PASS
+ok  	match-engine/internal/pitch	39.678s

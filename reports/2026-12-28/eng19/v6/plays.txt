@@ -1,0 +1,10 @@
+=== RUN   TestSpaceClips
+    space_clips_test.go:188: trap fixture 8 tick 26009
+    space_clips_test.go:188: beaten fixture 8 tick 42388
+    space_clips_test.go:188: handoff fixture 1 tick 364
+    space_clips_test.go:188: drop fixture 1 tick 7214
+    space_clips_test.go:188: layoff fixture 1 tick 12338
+    space_clips_test.go:188: run fixture 1 tick 53347
+--- PASS: TestSpaceClips (1.11s)
+PASS
+ok  	match-engine/internal/pitch	1.950s

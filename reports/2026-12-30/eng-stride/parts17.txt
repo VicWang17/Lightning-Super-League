@@ -1,0 +1,25 @@
+recover
+ok  	match-engine/internal/pitch	72.226s
+none
+ok  	match-engine/internal/pitch	14.744s
+noHelper
+ok  	match-engine/internal/pitch	34.061s
+identical
+noChaser
+ok  	match-engine/internal/pitch	36.186s
+pending
+ok  	match-engine/internal/pitch	26.563s
+prepare
+ok  	match-engine/internal/pitch	26.634s
+step
+ok  	match-engine/internal/pitch	33.518s
+pace
+ok  	match-engine/internal/pitch	28.529s
+loft
+ok  	match-engine/internal/pitch	31.539s
+reach
+ok  	match-engine/internal/pitch	27.979s
+stroke
+ok  	match-engine/internal/pitch	27.573s
+gather
+ok  	match-engine/internal/pitch	20.955s

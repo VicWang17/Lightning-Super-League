@@ -1,0 +1,5 @@
+=== RUN   TestDuelSpotKicks
+    duel_review_test.go:646: mirrored spot kicks 2048
+--- PASS: TestDuelSpotKicks (1.68s)
+PASS
+ok  	match-engine/internal/pitch	2.582s

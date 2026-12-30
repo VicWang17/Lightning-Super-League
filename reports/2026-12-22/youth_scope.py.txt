@@ -1,0 +1,99 @@
+import random
+from sqlalchemy import select, func
+from app.services.youth_academy_service import YouthAcademyService, YouthAcademyPlayer, YouthAcademySnapshot
+
+@pytest.mark.asyncio
+async def test_youth_cycle(db,transfer_setup):
+    random.seed(1222)
+    d=transfer_setup
+    s=d["season"]
+    s.total_days=28
+    s.current_day=4
+    t=d["team_a"]
+    svc=YouthAcademyService(db)
+    print("added day4",await svc._refresh_team_academy(t,s,4))
+    await db.commit()
+    for i in range(2):
+        result=await svc.train_academy_players(s.id,4)
+        n=await db.scalar(select(func.count()).select_from(YouthAcademySnapshot).where(
+            YouthAcademySnapshot.season_id==s.id, YouthAcademySnapshot.season_day==4))
+        print("day4 training",i+1,result,n)
+    rows=(await db.scalars(select(YouthAcademyPlayer).where(YouthAcademyPlayer.team_id==t.id))).all()
+    for row in rows:
+        await svc.release_to_market(row.id)
+    print("market after release", await db.scalar(select(func.count()).select_from(FreeAgentListing)))
+    s.current_day=8
+    print("added day8",await svc._refresh_team_academy(t,s,8))
+    await db.commit()
+    print("academy total",await db.scalar(select(func.count()).select_from(YouthAcademyPlayer).where(YouthAcademyPlayer.team_id==t.id)))
+    s.current_day=28
+    print("season release",await svc.release_unsigned_to_rookie_market(s.id))
+    listings=(await db.scalars(select(FreeAgentListing))).all()
+    print("protected",sum(row.extra_data.get('rookie_protected',False) for row in listings))
+
+@pytest.mark.asyncio
+async def test_hold_academy_without_season_release(db,transfer_setup):
+    # Counterfactual: retain all 8 to check the impact of disabling only season release.
+    random.seed(1222)
+    s,t=transfer_setup["season"],transfer_setup["team_a"]
+    svc=YouthAcademyService(db)
+    await svc._refresh_team_academy(t,s,4)
+    await db.flush()
+    s.status=SeasonStatus.FINISHED
+    s.total_days=s.current_day=28
+    s2=Season(season_number=2,zone_id=s.zone_id,start_date=s.start_date+timedelta(days=28),
+              current_day=2,total_days=28,status=SeasonStatus.ONGOING)
+    db.add(s2)
+    await db.flush()
+    t.current_season_id=s2.id
+    await db.commit()
+    print("retained S1", (await svc.list_academy(t.id,s.id))["count"],
+          "S2 visible", (await svc.list_academy(t.id,s2.id))["count"])
+    print("S2 day2",await svc.train_academy_players(s2.id,2))
+    print("S2 day4 added",await svc._refresh_team_academy(t,s2,4))
+    await db.flush()
+    n=await db.scalar(select(func.count()).select_from(YouthAcademyPlayer).where(
+        YouthAcademyPlayer.team_id==t.id,YouthAcademyPlayer.status=="IN_ACADEMY"))
+    print("combined in academy",n)
+
+@pytest.mark.asyncio
+async def test_investment_bands(db,transfer_setup):
+    s,t=transfer_setup["season"],transfer_setup["team_a"]
+    svc=YouthAcademyService(db)
+    budget=TeamSeasonFinance(team_id=t.id,season_id=s.id,locked_budget_total=Decimal("1000000"))
+    db.add(budget)
+    for pct in (5,10,11,17,18,25):
+        budget.youth_budget=Decimal(10000*pct)
+        await db.flush()
+        print(pct,(await svc._get_team_investment_level(t,s.id))[0])
+
+@pytest.mark.asyncio
+async def test_signed_academy_return_assumptions(db,transfer_setup):
+    # There is no return action yet. Compare two hypothetical data changes in memory.
+    from app.models.youth_academy_player import AcademyPlayerStatus
+    from app.services.contract_service import ContractService
+    from app.services.finance_service import FinanceService
+    random.seed(1222)
+    s,t=transfer_setup["season"],transfer_setup["team_a"]
+    s.total_days=28
+    svc=YouthAcademyService(db)
+    cs,fs=ContractService(db),FinanceService(db)
+    await svc._refresh_team_academy(t,s,4)
+    row=await db.scalar(select(YouthAcademyPlayer).where(YouthAcademyPlayer.team_id==t.id))
+    p=await db.get(Player,row.player_id)
+    initial_bill=await fs._calculate_team_wage_bill(t.id)
+    async def show(label):
+        await db.flush()
+        ct=await cs._get_active_contract(p.id)
+        print(label, (await svc.list_academy(t.id,s.id))["count"],
+              await cs._get_team_roster_count(t.id),
+              (await fs._calculate_team_wage_bill(t.id))-initial_bill,
+              ct.wage if ct else None,p.squad_number)
+    await show("before")
+    await svc.sign_player(row.id,t.id,2,Decimal("125000"))
+    await show("signed")
+    row.status=AcademyPlayerStatus.IN_ACADEMY
+    await show("hypothetical-status-only")
+    p.team_id=None
+    await show("hypothetical-clear-team")
+    await db.rollback()

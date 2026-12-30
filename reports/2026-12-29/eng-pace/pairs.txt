@@ -1,0 +1,9 @@
+=== RUN   TestPacePairs
+    pace_review_test.go:270: third high 987781 1 5740
+    pace_review_test.go:270: cost high 987782 1 53991
+    pace_review_test.go:270: weak high 987784 1 50851
+    pace_review_test.go:270: drive high 987787 0 41482
+    pace_review_test.go:270: finish high 987798 0 9646
+--- PASS: TestPacePairs (23.97s)
+PASS
+ok  	match-engine/internal/pitch	24.582s

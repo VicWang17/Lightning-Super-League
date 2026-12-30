@@ -1,0 +1,36 @@
+courses excluding match 75 templates 10
+fitness => kickoff [(0, 100.0), (1, 35.0), (100, 100.0)]
+group multipliers [1.0, 1.05, 1.1]
+team-plan count and factor 6 0.7
+if attended as scheduled A 3 0.85
+if attended as scheduled B 3 0.85
+if attended as scheduled C 0 1.0
+no_course kickoff 1-6 [100.0, 99.0, 98.0, 97.0, 96.0, 95.0] after day 6 94 0
+standard kickoff 1-6 [100.0, 89.1, 78.6, 51.4, 42.4, 35.0] after day 6 3 92
+rest kickoff 1-6 [100.0, 100.0, 100.0, 100.0, 100.0, 100.0] after day 6 100 0
+two_tactics kickoff 1-6 [100.0, 89.1, 78.6, 68.4, 58.6, 49.2] after day 6 46 42
+together 7 T=0.695 C=0.586 timing=240.12ms
+together 14 T=0.830 C=0.771 timing=237.84ms
+together 28 T=0.861 C=0.848 timing=237.15ms
+bench 7 T=0.560 C=0.226 timing=243.26ms
+bench 14 T=0.730 C=0.370 timing=240.84ms
+bench 28 T=0.798 C=0.519 timing=239.43ms
+short_sub 7 T=0.576 C=0.272 timing=242.88ms
+short_sub 14 T=0.743 C=0.434 timing=240.40ms
+short_sub 28 T=0.806 C=0.586 timing=239.01ms
+split 7 T=0.695 C=0.456 timing=240.77ms
+split 14 T=0.830 C=0.653 timing=238.44ms
+split 28 T=0.861 C=0.773 timing=237.52ms
+match_only 7 T=0.292 C=0.456 timing=244.79ms
+match_only 14 T=0.447 C=0.653 timing=242.27ms
+match_only 28 T=0.572 C=0.773 timing=240.42ms
+triple 7 T=0.695 C=0.586 timing=240.12ms
+triple 14 T=0.830 C=0.771 timing=237.84ms
+triple 28 T=0.861 C=0.848 timing=237.15ms
+14 days then 7 idle 0.647 0.646
+calendar regular T1=0.612 T2=0.612 C=0.549 timing=241.14ms
+calendar sub T1=0.612 T2=0.510 C=0.279 timing=242.99ms
+calendar split T1=0.612 T2=0.612 C=0.453 timing=241.62ms
+calendar training_only T1=0.480 T2=0.480 C=0.189 timing=244.25ms
+one new signing, affected starter pairs 7 out of 28
+roster 18, world 256 pair count 39168

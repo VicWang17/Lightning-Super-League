@@ -18,6 +18,7 @@ from app.services.season_service import SeasonService
 from app.models.season import Season, SeasonStatus, Fixture, FixtureStatus
 from app.models.events import EventQueue as EventQueueModel
 from sqlalchemy import select, func, desc
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 # =================================================================
@@ -112,35 +113,30 @@ class TestEventQueueStress:
 
         assert popped == 50
 
-    async def test_pop_isolation_between_sessions(self, db):
-        """一个 session pop 后，另一个 session 不应再 pop 到同一事件"""
-        evt = await EventQueue.push(db, EventType.MATCH_DAY, payload={"test": True},
-                                    scheduled_at=datetime.utcnow() - timedelta(seconds=1))
-        await db.commit()
-
-        # Session A pop
-        popped_a = await EventQueue.pop(db)
-        assert popped_a is not None
-        assert popped_a.id == evt.id
-
-        # Session B（新连接）尝试 pop 同一事件 —— 由于 FOR UPDATE + skip_locked，
-        # 如果 A 未提交，B 会跳过；如果 A 已提交状态为 PROCESSING，B 也看不到
-        from app.config import get_settings
-        from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-        from sqlalchemy.orm import sessionmaker
-        settings = get_settings()
-        engine_b = create_async_engine(settings.DATABASE_URL, echo=False, future=True)
-        SessionB = sessionmaker(engine_b, class_=AsyncSession, expire_on_commit=False)
-
-        async with SessionB() as db_b:
-            popped_b = await EventQueue.pop(db_b)
-            # 由于 A 已将状态改为 PROCESSING，B 看不到 PENDING 状态的事件
-            assert popped_b is None
-
-        await engine_b.dispose()
-        # 清理
-        await EventQueue.complete(db, evt.id)
-        await db.commit()
+    async def test_pop_isolation_between_sessions(self, db_engine):
+        """Session B sees the committed event but cannot pop it while A holds the lock."""
+        if db_engine.dialect.name != "mysql":
+            pytest.skip("FOR UPDATE SKIP LOCKED requires scripts/sandbox test")
+        async with AsyncSession(db_engine, expire_on_commit=False) as db:
+            evt = await EventQueue.push(
+                db, EventType.MATCH_DAY, payload={"test": True},
+                scheduled_at=datetime.utcnow() - timedelta(seconds=1),
+            )
+            await db.commit()
+            try:
+                async with AsyncSession(db_engine) as other:
+                    assert await other.get(EventQueueModel, evt.id) is not None
+                    popped = await EventQueue.pop(db)
+                    assert popped is not None and popped.id == evt.id
+                    assert await asyncio.wait_for(EventQueue.pop(other), timeout=5) is None
+                await db.rollback()
+                async with AsyncSession(db_engine) as retry:
+                    recovered = await EventQueue.pop(retry)
+                    assert recovered is not None and recovered.id == evt.id
+            finally:
+                await db.rollback()
+                await db.execute(EventQueueModel.__table__.delete().where(EventQueueModel.id == evt.id))
+                await db.commit()
 
 
 # =================================================================
@@ -158,13 +154,10 @@ class TestSeasonEventFlowAdvanced:
 
     async def test_fast_forward_on_finished_season(self, db):
         """对已结束赛季 fast_forward 应不处理任何事件"""
-        # 找一个 FINISHED 赛季（如果没有则跳过）
-        result = await db.execute(
-            select(Season).where(Season.status == SeasonStatus.FINISHED).limit(1)
-        )
-        season = result.scalar_one_or_none()
-        if not season:
-            pytest.skip("No finished season in database")
+        season = Season(season_number=1, status=SeasonStatus.FINISHED,
+                        start_date=datetime(2025, 1, 1), current_day=25)
+        db.add(season)
+        await db.flush()
 
         service = SeasonService(db)
         results = await service.fast_forward(season.current_day + 10, season)
@@ -172,11 +165,9 @@ class TestSeasonEventFlowAdvanced:
 
     async def test_run_until_next_event_respects_max_events(self, db):
         """run_until_next_event 不应超过 max_events 限制"""
-        # 找一个有效赛季
-        result = await db.execute(select(Season).limit(1))
-        season = result.scalar_one_or_none()
-        if not season:
-            pytest.skip("No season in database")
+        season = Season(season_number=1, status=SeasonStatus.ONGOING, start_date=datetime(2025, 1, 1))
+        db.add(season)
+        await db.flush()
 
         # 创建 5 个 SEASON_START 事件（不依赖 fixtures，安全）
         for i in range(5):
@@ -229,27 +220,58 @@ class TestSeasonEventFlowAdvanced:
 class TestMatchDayConcurrencyCorrectness:
     """MATCH_DAY 并发模拟的数据正确性"""
 
-    async def test_match_day_does_not_duplicate_standings(self, db):
+    async def test_match_day_does_not_duplicate_standings(self, db, use_go_process):
         """同一天所有比赛 apply_result 后，standings 统计不应为负数"""
-        # 找一个已有 FINISHED 比赛的 day
-        result = await db.execute(
-            select(Fixture.season_day, func.count())
-            .where(Fixture.status == FixtureStatus.FINISHED)
-            .group_by(Fixture.season_day)
-            .having(func.count() > 5)
-            .limit(1)
-        )
-        row = result.first()
-        if not row:
-            pytest.skip("No day with enough finished fixtures")
-
-        day, count = row
+        # Two real eight-club divisions, no dependency on another test's save.
+        from app.models import League, LeagueStanding, LeagueSystem, User, Team, TeamFinance, FixtureType
+        from app.models.match_result import MatchResult
+        from scripts.init_system import init_players
+        season = Season(season_number=1, status=SeasonStatus.ONGOING, start_date=datetime(2025, 1, 1))
+        system = LeagueSystem(name="东区", code="EAST")
+        db.add_all([season, system])
+        await db.flush()
+        day = 1
+        teams = []
+        for group in range(2):
+            league = League(name=f"联赛{group}", level=3, system_id=system.id)
+            db.add(league)
+            await db.flush()
+            for i in range(8):
+                code = f"club{group}{i}"
+                user = User(username=code, email=f"{code}@example.com", hashed_password="unused", is_ai=True)
+                db.add(user)
+                await db.flush()
+                team = Team(name=code, user_id=user.id, current_season_id=season.id, current_league_id=league.id)
+                db.add(team)
+                await db.flush()
+                teams.append(team)
+                db.add(TeamFinance(team_id=team.id, balance=10000000))
+                db.add(LeagueStanding(team_id=team.id, league_id=league.id, season_id=season.id, position=i+1))
+                if i % 2:
+                    db.add(Fixture(home_team_id=teams[-2].id, away_team_id=team.id, league_id=league.id,
+                                   fixture_type=FixtureType.LEAGUE, season_id=season.id, season_day=day,
+                                   scheduled_at=season.start_date, round_number=1))
+        await init_players(db, teams)
+        service = SeasonService(db)
+        event = GameEvent(event_type=EventType.MATCH_DAY, payload={"season_id": season.id, "day": day},
+                          scheduled_at=season.start_date)
+        assert (await service._handle_match_day(event))["fixtures_processed"] == 8
+        assert (await service._handle_match_day(event))["fixtures_processed"] == 0
+        rows = (await db.scalars(select(LeagueStanding))).all()
+        assert len(rows) == 16 and all(row.played == 1 for row in rows)
+        assert sum(r.goals_for for r in rows) == sum(r.goals_against for r in rows)
+        assert await db.scalar(select(func.count()).select_from(MatchResult)) == 8
+        notices = (await db.scalars(select(EventQueueModel).where(
+            EventQueueModel.event_type == EventType.MATCH_RESULT_NOTIFICATION.value))).all()
+        assert len(notices) == len({n.payload["fixture_id"] for n in notices}) == 8
+        assert {n.scheduled_at for n in notices} == {season.start_date}
         # 验证该天所有比赛都已经完成
         result = await db.execute(
             select(Fixture).where(Fixture.season_day == day)
             .where(Fixture.status == FixtureStatus.FINISHED)
         )
         fixtures = result.scalars().all()
+        assert len(fixtures) == 8
 
         # 基本验证：所有比分非负，所有 fixture 状态正确
         for f in fixtures:

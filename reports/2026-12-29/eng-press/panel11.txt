@@ -1,0 +1,17 @@
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (15.36s)
+=== RUN   TestDuelSwitches
+    flank_review_test.go:230: 10988 completed direct switches
+--- PASS: TestDuelSwitches (73.98s)
+=== RUN   TestFinishPanel
+    study_test.go:255: finish 1280 observations
+--- PASS: TestFinishPanel (55.02s)
+=== RUN   TestSpacePanel
+    study_test.go:255: panel 2688 observations
+--- PASS: TestSpacePanel (113.69s)
+=== RUN   TestSpaceCompactness
+    study_test.go:255: compactness 768 observations
+--- PASS: TestSpaceCompactness (33.77s)
+PASS
+ok  	match-engine/internal/pitch	292.242s

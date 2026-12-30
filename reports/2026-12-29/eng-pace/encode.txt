@@ -1,0 +1,10 @@
+finish (1080, 1200) 20.0 201 10.05
+Mean first-frame difference outside version caption 0.9058199477853003
+third (1080, 1200) 20.0 201 10.05
+Mean first-frame difference outside version caption 0.8988943094827204
+join (1080, 1200) 20.0 201 10.05
+Mean first-frame difference outside version caption 0.9096741006239214
+exposed (1080, 1200) 20.0 201 10.05
+Mean first-frame difference outside version caption 0.899280388512766
+drive (1080, 1200) 20.0 201 10.05
+Mean first-frame difference outside version caption 0.90892683304571

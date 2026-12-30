@@ -1,0 +1,5 @@
+=== RUN   TestDuelSwitches
+    duel_review_test.go:845: 11340 completed direct switches
+--- PASS: TestDuelSwitches (50.53s)
+PASS
+ok  	match-engine/internal/pitch	50.949s

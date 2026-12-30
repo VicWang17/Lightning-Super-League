@@ -1,0 +1,28 @@
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 321083 events, 102089/143522 completed, 686 first time, 6472 loose
+--- PASS: TestFirstTouchRound (39.17s)
+PASS
+ok  	match-engine/internal/scorecard	39.853s
+PASS
+pitch/15 all 128 identical
+PASS
+pitch/14 all 128 identical
+PASS
+pitch/13 all 128 identical
+PASS
+pitch/12 all 128 identical
+PASS
+pitch/11 all 128 identical
+PASS
+pitch/10 all 128 identical
+PASS
+pitch/9 all 128 identical
+PASS
+pitch/8 all 128 identical
+PASS
+pitch/7 all 128 identical
+=== RUN   TestBroadcastMatchesOffline
+    round_test.go:76: pitch/6: 128 fixtures, 318102 events, 431 goals. Broadcast, offline and signed-off results agree.
+--- PASS: TestBroadcastMatchesOffline (16.28s)
+PASS
+ok  	match-engine/cmd/pitch-report	16.574s

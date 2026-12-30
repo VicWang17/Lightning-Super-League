@@ -1,0 +1,33 @@
+=== RUN   TestBuildupChoices
+    switch_study_test.go:299: 896 games
+--- PASS: TestBuildupChoices (33.58s)
+=== RUN   TestSpacePanel
+    study_test.go:208: panel 2688 observations
+--- PASS: TestSpacePanel (165.76s)
+=== RUN   TestStyleChoices
+    style_test.go:145: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:145: scene 0 style 1 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.487
+    style_test.go:145: scene 0 style 2 shot/pass/loss/kept [86 2 34 6] release-or-cutoff 1.178
+    style_test.go:145: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.462
+    style_test.go:145: scene 1 style 0 shot/pass/loss/kept [112 16 0 0] release-or-cutoff 0.425
+    style_test.go:145: scene 1 style 1 shot/pass/loss/kept [0 128 0 0] release-or-cutoff 0.409
+    style_test.go:145: scene 1 style 2 shot/pass/loss/kept [6 122 0 0] release-or-cutoff 0.819
+    style_test.go:145: scene 1 style 3 shot/pass/loss/kept [34 94 0 0] release-or-cutoff 0.516
+    style_test.go:145: scene 2 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.512
+    style_test.go:145: scene 2 style 1 shot/pass/loss/kept [93 35 0 0] release-or-cutoff 0.737
+    style_test.go:145: scene 2 style 2 shot/pass/loss/kept [127 1 0 0] release-or-cutoff 0.846
+    style_test.go:145: scene 2 style 3 shot/pass/loss/kept [120 8 0 0] release-or-cutoff 0.766
+    style_test.go:145: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:145: scene 3 style 1 shot/pass/loss/kept [124 4 0 0] release-or-cutoff 0.400
+    style_test.go:145: scene 3 style 2 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:145: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:145: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.425
+    style_test.go:145: scene 4 style 1 shot/pass/loss/kept [122 6 0 0] release-or-cutoff 0.775
+    style_test.go:145: scene 4 style 2 shot/pass/loss/kept [46 20 62 0] release-or-cutoff 1.446
+    style_test.go:145: scene 4 style 3 shot/pass/loss/kept [122 6 0 0] release-or-cutoff 0.709
+--- PASS: TestStyleChoices (0.83s)
+=== RUN   TestRouteAudit
+    switch_study_test.go:299: 1152 games
+--- PASS: TestRouteAudit (61.18s)
+PASS
+ok  	match-engine/internal/pitch	261.689s

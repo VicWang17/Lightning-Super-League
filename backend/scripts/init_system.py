@@ -173,7 +173,7 @@ async def init_leagues(db: AsyncSession, systems: dict) -> dict:
     return leagues
 
 
-async def init_teams_and_users(db: AsyncSession, leagues: dict) -> tuple:
+async def init_teams_and_users(db: AsyncSession, leagues: dict, *, all_ai: bool = False) -> tuple:
     """初始化球队和AI用户（本地环境额外创建一支人类球队）"""
     print("\n👤 初始化AI用户和球队...")
     
@@ -201,7 +201,7 @@ async def init_teams_and_users(db: AsyncSession, leagues: dict) -> tuple:
                 team_index += 1
                 
                 # 本地环境下，将第一支球队替换为人类球队
-                if IS_DEV_MODE and not human_team_created:
+                if IS_DEV_MODE and not all_ai and not human_team_created:
                     user = User(
                         username=HUMAN_USER_USERNAME,
                         email=HUMAN_USER_EMAIL,

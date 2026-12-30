@@ -1,0 +1,48 @@
+=== RUN   TestDecisionAudit
+--- PASS: TestDecisionAudit (6.18s)
+=== RUN   TestCrowdAfterSinglePush
+--- PASS: TestCrowdAfterSinglePush (0.00s)
+=== RUN   TestSpaceFlow
+--- PASS: TestSpaceFlow (4.14s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 133255,
+          "Corners": 208,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 125,
+          "Games": 128,
+          "Goals": 324,
+          "GroundBounces": 6376,
+          "Headers": 2722,
+          "HighSpeedChanges": 0,
+          "Injuries": 25,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7118854,
+          "LongestExtraWait": 33,
+          "MaxBallSpeed": 26.48884180319668,
+          "MaxPlayerStep": 0.45265264539940375,
+          "Offsides": 158,
+          "Red": 4,
+          "Restarts": 11022,
+          "Saves": 1499,
+          "Shots": 2281,
+          "Steps": 8715391
+        }
+--- PASS: TestRoundQualification (9.80s)
+=== RUN   TestShotAudit
+    study_test.go:208: shots 256 observations
+--- PASS: TestShotAudit (11.31s)
+=== RUN   TestTouchAudit
+--- PASS: TestTouchAudit (19.53s)
+=== RUN   TestTouchExamples
+    touch_audit_test.go:201: relay fixture 1 tick 1959 to 1959
+    touch_audit_test.go:201: blocked fixture 1 tick 3903 to 3935
+    touch_audit_test.go:201: switch fixture 1 tick 5085 to 5113
+    touch_audit_test.go:201: loss fixture 1 tick 5481 to 5510
+    touch_audit_test.go:201: recover fixture 1 tick 19753 to 19787
+--- PASS: TestTouchExamples (0.16s)
+PASS
+ok  	match-engine/internal/pitch	51.868s

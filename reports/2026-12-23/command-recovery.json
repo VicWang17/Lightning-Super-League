@@ -1,0 +1,47 @@
+{
+  "before": {
+    "tick": 6956,
+    "seq": 212,
+    "score": [
+      0,
+      1
+    ],
+    "stage": "first"
+  },
+  "submitted": {
+    "revision": 1,
+    "submitted": 6957,
+    "state": "pending",
+    "message": "等待下一次死球"
+  },
+  "outage_code": 503,
+  "rejoined": {
+    "tick": 7250,
+    "seq": 222,
+    "score": [
+      0,
+      1
+    ],
+    "stage": "first"
+  },
+  "retry": {
+    "revision": 1,
+    "submitted": 6957,
+    "state": "pending",
+    "message": "等待下一次死球"
+  },
+  "receipt_count": 1,
+  "after_dead_ball": {
+    "tick": 8886,
+    "revision": 2,
+    "tempo_index": 2,
+    "receipts": {
+      "cold-retry-1": {
+        "revision": 1,
+        "submitted": 6957,
+        "state": "applied",
+        "message": "已执行"
+      }
+    }
+  }
+}

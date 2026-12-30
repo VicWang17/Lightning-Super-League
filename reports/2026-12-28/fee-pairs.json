@@ -1,0 +1,554 @@
+[
+  {
+    "windows": 1,
+    "buyer": 2,
+    "seller": 5,
+    "seed": 1222,
+    "verified": 8,
+    "last20": {
+      "total_cash_wan": 96582.7,
+      "net_inject_wan": 131.3,
+      "can_buy_core_pct": 94.6275,
+      "aid_pct": 0.0195,
+      "paid_deals": 72.65,
+      "wealth_gini": 0.1853
+    },
+    "season100": {
+      "total_cash_wan": 98296.3,
+      "net_inject_wan": -64.5,
+      "can_buy_core_pct": 95.31,
+      "aid_pct": 0.0,
+      "paid_deals": 73,
+      "wealth_gini": 0.1869
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 2,
+    "seller": 5,
+    "seed": 2026,
+    "verified": 8,
+    "last20": {
+      "total_cash_wan": 97711.135,
+      "net_inject_wan": 37.29,
+      "can_buy_core_pct": 93.4175,
+      "aid_pct": 0.039,
+      "paid_deals": 75.2,
+      "wealth_gini": 0.1915
+    },
+    "season100": {
+      "total_cash_wan": 99069.9,
+      "net_inject_wan": 346.5,
+      "can_buy_core_pct": 95.31,
+      "aid_pct": 0.0,
+      "paid_deals": 70,
+      "wealth_gini": 0.1926
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 2,
+    "seller": 5,
+    "seed": 869,
+    "verified": 8,
+    "last20": {
+      "total_cash_wan": 93848.9,
+      "net_inject_wan": 94.815,
+      "can_buy_core_pct": 93.203,
+      "aid_pct": 0.0195,
+      "paid_deals": 74.1,
+      "wealth_gini": 0.1824
+    },
+    "season100": {
+      "total_cash_wan": 94354.3,
+      "net_inject_wan": -132.7,
+      "can_buy_core_pct": 96.48,
+      "aid_pct": 0.0,
+      "paid_deals": 83,
+      "wealth_gini": 0.1812
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 0,
+    "seller": 0,
+    "seed": 1222,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 108179.72,
+      "net_inject_wan": 201.63,
+      "can_buy_core_pct": 96.0545,
+      "aid_pct": 0.0,
+      "paid_deals": 72.55,
+      "wealth_gini": 0.1894
+    },
+    "season100": {
+      "total_cash_wan": 109519.3,
+      "net_inject_wan": -357.8,
+      "can_buy_core_pct": 94.53,
+      "aid_pct": 0.0,
+      "paid_deals": 71,
+      "wealth_gini": 0.1928
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 0,
+    "seller": 0,
+    "seed": 2026,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 110188.565,
+      "net_inject_wan": 209.23,
+      "can_buy_core_pct": 95.4095,
+      "aid_pct": 0.0,
+      "paid_deals": 73.1,
+      "wealth_gini": 0.1902
+    },
+    "season100": {
+      "total_cash_wan": 112821.3,
+      "net_inject_wan": 504.6,
+      "can_buy_core_pct": 97.66,
+      "aid_pct": 0.0,
+      "paid_deals": 73,
+      "wealth_gini": 0.1967
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 0,
+    "seller": 0,
+    "seed": 869,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 106284.175,
+      "net_inject_wan": 203.53,
+      "can_buy_core_pct": 95.819,
+      "aid_pct": 0.0195,
+      "paid_deals": 76.5,
+      "wealth_gini": 0.1941
+    },
+    "season100": {
+      "total_cash_wan": 107985.1,
+      "net_inject_wan": 48.2,
+      "can_buy_core_pct": 95.7,
+      "aid_pct": 0.0,
+      "paid_deals": 74,
+      "wealth_gini": 0.1918
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 2,
+    "seller": 0,
+    "seed": 1222,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 105058.815,
+      "net_inject_wan": 0.74,
+      "can_buy_core_pct": 94.569,
+      "aid_pct": 0.0585,
+      "paid_deals": 74.1,
+      "wealth_gini": 0.1895
+    },
+    "season100": {
+      "total_cash_wan": 105294.5,
+      "net_inject_wan": -104.6,
+      "can_buy_core_pct": 91.41,
+      "aid_pct": 0.0,
+      "paid_deals": 76,
+      "wealth_gini": 0.191
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 2,
+    "seller": 0,
+    "seed": 2026,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 103944.83,
+      "net_inject_wan": 239.295,
+      "can_buy_core_pct": 93.8475,
+      "aid_pct": 0.039,
+      "paid_deals": 73.2,
+      "wealth_gini": 0.1932
+    },
+    "season100": {
+      "total_cash_wan": 106622.3,
+      "net_inject_wan": 325.3,
+      "can_buy_core_pct": 93.75,
+      "aid_pct": 0.0,
+      "paid_deals": 76,
+      "wealth_gini": 0.1902
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 2,
+    "seller": 0,
+    "seed": 869,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 104986.265,
+      "net_inject_wan": 112.96,
+      "can_buy_core_pct": 93.789,
+      "aid_pct": 0.039,
+      "paid_deals": 74.45,
+      "wealth_gini": 0.1914
+    },
+    "season100": {
+      "total_cash_wan": 106309.7,
+      "net_inject_wan": -193.6,
+      "can_buy_core_pct": 92.97,
+      "aid_pct": 0.0,
+      "paid_deals": 69,
+      "wealth_gini": 0.191
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 0,
+    "seller": 5,
+    "seed": 1222,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 102635.15,
+      "net_inject_wan": -14.37,
+      "can_buy_core_pct": 94.9985,
+      "aid_pct": 0.0195,
+      "paid_deals": 73.95,
+      "wealth_gini": 0.1871
+    },
+    "season100": {
+      "total_cash_wan": 102373.4,
+      "net_inject_wan": 10.1,
+      "can_buy_core_pct": 92.58,
+      "aid_pct": 0.0,
+      "paid_deals": 76,
+      "wealth_gini": 0.1879
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 0,
+    "seller": 5,
+    "seed": 2026,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 97657.7,
+      "net_inject_wan": -30.125,
+      "can_buy_core_pct": 93.867,
+      "aid_pct": 0.0585,
+      "paid_deals": 74.15,
+      "wealth_gini": 0.1891
+    },
+    "season100": {
+      "total_cash_wan": 98084.5,
+      "net_inject_wan": -15.0,
+      "can_buy_core_pct": 93.36,
+      "aid_pct": 0.0,
+      "paid_deals": 84,
+      "wealth_gini": 0.1874
+    }
+  },
+  {
+    "windows": 1,
+    "buyer": 0,
+    "seller": 5,
+    "seed": 869,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 100633.425,
+      "net_inject_wan": 18.0,
+      "can_buy_core_pct": 94.9985,
+      "aid_pct": 0.0195,
+      "paid_deals": 76.6,
+      "wealth_gini": 0.1882
+    },
+    "season100": {
+      "total_cash_wan": 100631.8,
+      "net_inject_wan": -181.1,
+      "can_buy_core_pct": 94.14,
+      "aid_pct": 0.0,
+      "paid_deals": 81,
+      "wealth_gini": 0.1848
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 2,
+    "seller": 5,
+    "seed": 1222,
+    "verified": 8,
+    "last20": {
+      "total_cash_wan": 15150.535,
+      "net_inject_wan": -54.94,
+      "can_buy_core_pct": 30.957,
+      "aid_pct": 1.502,
+      "paid_deals": 213.6,
+      "wealth_gini": 0.1465
+    },
+    "season100": {
+      "total_cash_wan": 15145.0,
+      "net_inject_wan": -107.0,
+      "can_buy_core_pct": 28.12,
+      "aid_pct": 1.17,
+      "paid_deals": 231,
+      "wealth_gini": 0.1389
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 2,
+    "seller": 5,
+    "seed": 2026,
+    "verified": 8,
+    "last20": {
+      "total_cash_wan": 14553.86,
+      "net_inject_wan": 2.295,
+      "can_buy_core_pct": 29.0435,
+      "aid_pct": 1.326,
+      "paid_deals": 189.95,
+      "wealth_gini": 0.1444
+    },
+    "season100": {
+      "total_cash_wan": 15001.2,
+      "net_inject_wan": 267.6,
+      "can_buy_core_pct": 32.03,
+      "aid_pct": 0.0,
+      "paid_deals": 206,
+      "wealth_gini": 0.1453
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 2,
+    "seller": 5,
+    "seed": 869,
+    "verified": 8,
+    "last20": {
+      "total_cash_wan": 14773.61,
+      "net_inject_wan": -33.865,
+      "can_buy_core_pct": 30.1955,
+      "aid_pct": 1.404,
+      "paid_deals": 211.3,
+      "wealth_gini": 0.1425
+    },
+    "season100": {
+      "total_cash_wan": 14209.8,
+      "net_inject_wan": 70.8,
+      "can_buy_core_pct": 25.78,
+      "aid_pct": 2.34,
+      "paid_deals": 162,
+      "wealth_gini": 0.1369
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 0,
+    "seller": 0,
+    "seed": 1222,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 89630.56,
+      "net_inject_wan": 412.59,
+      "can_buy_core_pct": 72.814,
+      "aid_pct": 0.273,
+      "paid_deals": 435.95,
+      "wealth_gini": 0.2112
+    },
+    "season100": {
+      "total_cash_wan": 93462.3,
+      "net_inject_wan": 326.0,
+      "can_buy_core_pct": 73.44,
+      "aid_pct": 0.0,
+      "paid_deals": 447,
+      "wealth_gini": 0.2047
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 0,
+    "seller": 0,
+    "seed": 2026,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 86077.42,
+      "net_inject_wan": 249.575,
+      "can_buy_core_pct": 73.6525,
+      "aid_pct": 0.273,
+      "paid_deals": 450.85,
+      "wealth_gini": 0.1994
+    },
+    "season100": {
+      "total_cash_wan": 88953.9,
+      "net_inject_wan": 521.2,
+      "can_buy_core_pct": 74.22,
+      "aid_pct": 0.0,
+      "paid_deals": 414,
+      "wealth_gini": 0.2047
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 0,
+    "seller": 0,
+    "seed": 869,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 83652.495,
+      "net_inject_wan": 260.91,
+      "can_buy_core_pct": 70.7625,
+      "aid_pct": 0.156,
+      "paid_deals": 452.15,
+      "wealth_gini": 0.21
+    },
+    "season100": {
+      "total_cash_wan": 85056.2,
+      "net_inject_wan": 139.7,
+      "can_buy_core_pct": 67.19,
+      "aid_pct": 0.39,
+      "paid_deals": 449,
+      "wealth_gini": 0.2083
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 2,
+    "seller": 0,
+    "seed": 1222,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 40735.835,
+      "net_inject_wan": -279.665,
+      "can_buy_core_pct": 62.383,
+      "aid_pct": 0.39,
+      "paid_deals": 420.4,
+      "wealth_gini": 0.1619
+    },
+    "season100": {
+      "total_cash_wan": 37958.4,
+      "net_inject_wan": -363.8,
+      "can_buy_core_pct": 62.11,
+      "aid_pct": 0.39,
+      "paid_deals": 387,
+      "wealth_gini": 0.159
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 2,
+    "seller": 0,
+    "seed": 2026,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 40475.38,
+      "net_inject_wan": -116.665,
+      "can_buy_core_pct": 61.6015,
+      "aid_pct": 0.4485,
+      "paid_deals": 415.25,
+      "wealth_gini": 0.1584
+    },
+    "season100": {
+      "total_cash_wan": 39748.1,
+      "net_inject_wan": 9.9,
+      "can_buy_core_pct": 64.45,
+      "aid_pct": 0.78,
+      "paid_deals": 417,
+      "wealth_gini": 0.1553
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 2,
+    "seller": 0,
+    "seed": 869,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 39693.74,
+      "net_inject_wan": -311.085,
+      "can_buy_core_pct": 62.813,
+      "aid_pct": 0.39,
+      "paid_deals": 418.6,
+      "wealth_gini": 0.1639
+    },
+    "season100": {
+      "total_cash_wan": 36029.4,
+      "net_inject_wan": -445.6,
+      "can_buy_core_pct": 60.16,
+      "aid_pct": 0.78,
+      "paid_deals": 444,
+      "wealth_gini": 0.1508
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 0,
+    "seller": 5,
+    "seed": 1222,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 16419.8,
+      "net_inject_wan": -120.335,
+      "can_buy_core_pct": 35.8205,
+      "aid_pct": 0.9945,
+      "paid_deals": 252,
+      "wealth_gini": 0.1425
+    },
+    "season100": {
+      "total_cash_wan": 15888.6,
+      "net_inject_wan": 117.0,
+      "can_buy_core_pct": 32.03,
+      "aid_pct": 1.95,
+      "paid_deals": 227,
+      "wealth_gini": 0.1463
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 0,
+    "seller": 5,
+    "seed": 2026,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 16582.39,
+      "net_inject_wan": -4.805,
+      "can_buy_core_pct": 36.7205,
+      "aid_pct": 1.4045,
+      "paid_deals": 255.85,
+      "wealth_gini": 0.1423
+    },
+    "season100": {
+      "total_cash_wan": 16916.0,
+      "net_inject_wan": 109.0,
+      "can_buy_core_pct": 41.02,
+      "aid_pct": 0.0,
+      "paid_deals": 269,
+      "wealth_gini": 0.1434
+    }
+  },
+  {
+    "windows": 9,
+    "buyer": 0,
+    "seller": 5,
+    "seed": 869,
+    "verified": 0,
+    "last20": {
+      "total_cash_wan": 16276.215,
+      "net_inject_wan": -13.75,
+      "can_buy_core_pct": 35.6065,
+      "aid_pct": 1.3065,
+      "paid_deals": 244.45,
+      "wealth_gini": 0.1429
+    },
+    "season100": {
+      "total_cash_wan": 15821.1,
+      "net_inject_wan": -76.3,
+      "can_buy_core_pct": 32.03,
+      "aid_pct": 0.78,
+      "paid_deals": 226,
+      "wealth_gini": 0.1291
+    }
+  }
+]

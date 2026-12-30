@@ -1,0 +1,13 @@
+=== RUN   TestPressTiming
+--- PASS: TestPressTiming (0.00s)
+=== RUN   TestPressLateralCover
+--- PASS: TestPressLateralCover (0.00s)
+=== RUN   TestPressRead
+--- PASS: TestPressRead (0.00s)
+=== RUN   TestPressRecovery
+--- PASS: TestPressRecovery (0.02s)
+=== RUN   TestPressSnapshots
+    press_test.go:246: map[controlled:3339 gather:462 pass:5026]
+--- PASS: TestPressSnapshots (2.52s)
+PASS
+ok  	match-engine/internal/pitch	3.003s

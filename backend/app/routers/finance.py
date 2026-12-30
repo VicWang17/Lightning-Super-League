@@ -21,11 +21,11 @@ from app.schemas import (
     SponsorOption,
     ReserveStatusSchema,
 )
-from app.dependencies import get_db, get_current_user
+from app.dependencies import get_db, get_current_user, require_team_manager
 from app.services.finance_service import FinanceService
 from app.core.logging import get_logger
 
-router = APIRouter(prefix="/teams", tags=["财务"])
+router = APIRouter(prefix="/teams", tags=["财务"], dependencies=[Depends(require_team_manager)])
 logger = get_logger("app.finance")
 
 

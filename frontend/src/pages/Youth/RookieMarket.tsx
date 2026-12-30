@@ -37,10 +37,10 @@ const TIMELINE = [
 ]
 
 const toneClasses: Record<string, string> = {
-  sky: 'bg-[#59C7EE]/15 border-[#59C7EE]/40 text-[#1F5F43]',
-  amber: 'bg-[#FFC247]/15 border-[#FFC247]/40 text-[#8B5A2B]',
-  coral: 'bg-[#FF6F59]/12 border-[#FF6F59]/30 text-[#FF6F59]',
-  lime: 'bg-[#B9EF3F]/20 border-[#B9EF3F]/60 text-[#1F5F43]',
+  sky: 'bg-ice/15 border-ice text-mint',
+  amber: 'bg-gold/15 border-gold/40 text-gold',
+  coral: 'bg-alarm/10 border-alarm/40 text-alarm',
+  lime: 'bg-mint/20 border-mint/40 text-mint',
 }
 
 export default function RookieMarket() {
@@ -57,17 +57,17 @@ export default function RookieMarket() {
         <CardHeader title="还没到时间！" />
         <CardContent className="p-4">
           <div className="relative pl-6 sm:pl-8">
-            <div className="absolute left-[11px] sm:left-[15px] top-2 bottom-2 w-0.5 bg-[#1F5F43]/20" />
+            <div className="absolute left-[11px] sm:left-[15px] top-2 bottom-2 w-0.5 bg-raised" />
             <div className="space-y-5">
               {TIMELINE.map((item, idx) => (
                 <div key={idx} className="relative flex items-start gap-4">
-                  <div className="absolute -left-6 sm:-left-8 top-1 w-5 h-5 bg-[#B9EF3F] border-2 border-[#1F5F43] rounded-full z-10" />
-                  <div className={`flex-1 p-3 border-2 ${toneClasses[item.tone]}`}>
+                  <div className="absolute -left-6 sm:-left-8 top-1 w-5 h-5 bg-mint border border-line rounded-full z-10" />
+                  <div className={`flex-1 p-3 border ${toneClasses[item.tone]}`}>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="text-xs font-black px-2 py-0.5 bg-white/70 border border-[#1F5F43]/20">
+                      <span className="text-xs font-bold px-2 py-0.5 bg-panel border border-line">
                         {item.day}
                       </span>
-                      <h3 className="text-sm font-black">{item.title}</h3>
+                      <h3 className="text-sm font-bold">{item.title}</h3>
                     </div>
                     <p className="text-xs leading-relaxed opacity-90">{item.desc}</p>
                   </div>
@@ -82,7 +82,7 @@ export default function RookieMarket() {
         <Card>
           <CardHeader title="当前实现规则" />
           <CardContent className="p-4">
-            <ul className="text-sm text-[#466353] space-y-2 list-disc pl-4">
+            <ul className="text-sm text-dim space-y-2 list-disc pl-4">
               <li>赛季长度为 25 天，青训刷新日为第 4、8 天。</li>
               <li>没有“选秀大会/志愿排序”流程；赛季末由系统自动把未签约青训球员释放到自由市场。</li>
               <li>释放后先进入“新人保护池”，仅对同联赛 AI 球队开放一轮优先签约。</li>
@@ -96,12 +96,12 @@ export default function RookieMarket() {
         <Card>
           <CardHeader title="现在能做什么？" />
           <CardContent className="p-4 space-y-4">
-            <p className="text-sm text-[#466353]">
+            <p className="text-sm text-dim">
               只有在赛季末 AI 优先轮结束后，青训来源的新人才会出现在自由市场里。你可以前往自由市场，在“来源”筛选中选择“青训新人”查看当前可签约的球员。
             </p>
             <Link
               to="/transfer/free-market"
-              className="inline-flex items-center justify-center px-5 py-2.5 bg-[#B9EF3F] text-[#173126] text-sm font-black border-2 border-[#1F5F43] hover:bg-[#FFC247] transition-colors"
+              className="inline-flex items-center justify-center px-5 py-2.5 bg-mint text-night text-sm font-bold border border-line hover:bg-gold transition-colors"
             >
               请移步转会市场 →
             </Link>

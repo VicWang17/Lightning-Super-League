@@ -1,0 +1,9 @@
+=== RUN   TestDuelBranches
+    duel_review_test.go:501: turn {1 53584 0 6 6 0 0 goal goal} {1 53584 0 6 -1 0 1 goal lost}
+    duel_review_test.go:501: square {3 1575 1 17 20 0 1 save save} {3 1575 1 17 19 8 2 save goal}
+    duel_review_test.go:501: stop {4 43432 0 2 6 0 1 goal goal} {4 43432 0 2 6 5 1 goal save}
+    duel_review_test.go:501: screen {10 13550 0 7 7 0 0 goal goal} {10 13550 0 7 7 -16 0 goal block}
+    duel_review_test.go:511: controlled 1113
+--- PASS: TestDuelBranches (27.33s)
+PASS
+ok  	match-engine/internal/pitch	27.854s

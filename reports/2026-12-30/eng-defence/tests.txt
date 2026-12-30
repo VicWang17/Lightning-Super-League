@@ -1,0 +1,149 @@
+vet passed
+ok  	match-engine/internal/pitch	67.776s
+ok  	match-engine/internal/broadcast	18.414s
+ok  	match-engine/internal/scorecard	7.096s
+ok  	match-engine/cmd/pitch-report	1.372s
+    first_touch_test.go:102: 128 fixtures, 339429 events, 111178/138365 completed, 923 first time, 3572 loose
+--- PASS: TestFirstTouchRound (23.24s)
+ok  	match-engine/internal/scorecard	23.812s
+--- PASS: TestCarryPlant (0.01s)
+--- PASS: TestCarryScreen (0.00s)
+--- PASS: TestCarryKnock (0.00s)
+--- PASS: TestCarryReturn (0.00s)
+--- PASS: TestCarryRange (0.00s)
+--- PASS: TestCarryContain (0.00s)
+--- PASS: TestCarryLaunchSample (0.01s)
+--- PASS: TestContestBalance (0.00s)
+--- PASS: TestContestDispute (0.02s)
+--- PASS: TestContestBoot (0.00s)
+--- PASS: TestContestDelay (0.00s)
+--- PASS: TestContestSnapshot (0.27s)
+--- PASS: TestShotCredit (0.03s)
+--- PASS: TestChronology (0.02s)
+--- PASS: TestMovingContactAndReach (0.12s)
+--- PASS: TestStrideSnapshot (0.06s)
+--- PASS: TestBentShotLedger (0.73s)
+--- PASS: TestPushRace (0.02s)
+--- PASS: TestSpaceRecovery (1.66s)
+ok  	match-engine/internal/pitch	5.349s
+--- PASS: TestRestartDuringTechnique (19.00s)
+--- PASS: TestRestartDuringReturn (8.43s)
+    contest_test.go:22: 1x reconnected 2472, cursor 111
+    contest_test.go:22: 1x reconnected 2473, cursor 112
+    contest_test.go:22: 1x final 68424, 2817 events
+    contest_test.go:22: 30x reconnected 2472, cursor 111
+    contest_test.go:22: 30x reconnected 2473, cursor 112
+    contest_test.go:22: 30x final 68424, 2817 events
+    contest_test.go:22: 1x reconnected 20650, cursor 926
+    contest_test.go:22: 1x reconnected 20651, cursor 926
+    contest_test.go:22: 1x final 68424, 2817 events
+    contest_test.go:22: 30x reconnected 20650, cursor 926
+    contest_test.go:22: 30x reconnected 20651, cursor 926
+    contest_test.go:22: 30x final 68424, 2817 events
+    contest_test.go:22: 1x reconnected 2473, cursor 112
+    contest_test.go:22: 1x reconnected 2474, cursor 112
+    contest_test.go:22: 1x final 68424, 2817 events
+    contest_test.go:22: 30x reconnected 2473, cursor 112
+    contest_test.go:22: 30x reconnected 2474, cursor 112
+    contest_test.go:22: 30x final 68424, 2817 events
+    contest_test.go:22: 1x reconnected 8897, cursor 438
+    contest_test.go:22: 1x reconnected 8898, cursor 438
+    contest_test.go:22: 1x final 68424, 2817 events
+    contest_test.go:22: 30x reconnected 8897, cursor 438
+    contest_test.go:22: 30x reconnected 8898, cursor 438
+    contest_test.go:22: 30x final 68424, 2817 events
+--- PASS: TestRestartDuringContest (34.53s)
+--- PASS: TestPublicClockAndResume (2.76s)
+ok  	match-engine/internal/broadcast	66.257s
+--- PASS: TestContestLedger (0.02s)
+--- PASS: TestFirstTimeAccounting (0.01s)
+--- PASS: TestFirstShotLedger (0.02s)
+--- PASS: TestPushLedger (0.01s)
+ok  	match-engine/internal/scorecard	1.986s
+--- PASS: TestBoxReplay (12.44s)
+identical18
+--- PASS: TestBoxReplay (9.70s)
+identical17
+--- PASS: TestBoxReplay (8.93s)
+identical16
+--- PASS: TestBoxReplay (9.75s)
+identical15
+--- PASS: TestBoxReplay (9.30s)
+identical14
+--- PASS: TestBoxReplay (9.14s)
+identical13
+--- PASS: TestBoxReplay (9.13s)
+identical12
+--- PASS: TestBoxReplay (7.99s)
+identical11
+--- PASS: TestBoxReplay (7.75s)
+identical10
+--- PASS: TestBoxReplay (7.08s)
+identical9
+--- PASS: TestBoxReplay (7.01s)
+identical8
+--- PASS: TestBoxReplay (6.64s)
+identical7
+    round_test.go:76: pitch/6: 128 fixtures, 318102 events, 431 goals. Broadcast, offline and signed-off results agree.
+--- PASS: TestBroadcastMatchesOffline (29.88s)
+ok  	match-engine/cmd/pitch-report	30.494s
+--- PASS: TestBoxReplay (6.17s)
+--- PASS: TestCarryAudit (20.26s)
+--- PASS: TestDefenceAudit (19.06s)
+--- PASS: TestKeeperAudit (5.99s)
+unchanged replay.txt
+unchanged carry.json
+unchanged defence.json
+unchanged traces.json
+--- PASS: TestBoxReplay (5.89s)
+archived18
+--- PASS: TestBoxReplay (5.62s)
+archived17
+--- PASS: TestBoxReplay (7.19s)
+archived16
+--- PASS: TestBoxReplay (7.68s)
+archived15
+--- PASS: TestBoxReplay (6.88s)
+archived14
+--- PASS: TestBoxReplay (5.55s)
+archived13
+--- PASS: TestBoxReplay (6.69s)
+archived12
+--- PASS: TestBoxReplay (4.88s)
+archived11
+--- PASS: TestBoxReplay (4.54s)
+archived10
+--- PASS: TestBoxReplay (4.09s)
+archived9
+--- PASS: TestBoxReplay (4.10s)
+archived8
+--- PASS: TestBoxReplay (4.11s)
+archived7
+--- PASS: TestDefenceForks (15.25s)
+--- PASS: TestRoundQualification (11.47s)
+verified
+--- PASS: TestFirstShotStyle (0.06s)
+--- PASS: TestShotProjection (0.02s)
+--- PASS: TestSweptGeometry (0.02s)
+--- PASS: TestMovingContactAndReach (0.01s)
+--- PASS: TestRelayContests (59.71s)
+--- PASS: TestSpaceActions (19.33s)
+--- PASS: TestStyleChoices (0.76s)
+--- PASS: TestSpinFlight (0.00s)
+--- PASS: TestBoxReplay (9.71s)
+--- PASS: TestKeeperAudit (10.87s)
+Repeat matched
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (42.14s)
+    study_test.go:255: finish 1280 observations
+--- PASS: TestFinishPanel (92.16s)
+    study_test.go:255: panel 2688 observations
+--- PASS: TestSpacePanel (186.79s)
+    study_test.go:255: validation 896 observations
+--- PASS: TestPressValidation (54.08s)
+ok  	match-engine/internal/pitch	7.044s
+Matched replay. Paired exits 167
+ok  	match-engine/internal/pitch	18.824s
+ok  	match-engine/internal/pitch	18.861s
+Matched all zone checks 18 384 771
+Matched all zone checks 19 384 759

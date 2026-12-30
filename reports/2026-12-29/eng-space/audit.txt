@@ -1,0 +1,18 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (29.87s)
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (24.56s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (6.75s)
+=== RUN   TestLineAudit
+--- PASS: TestLineAudit (25.84s)
+=== RUN   TestSweptGeometry
+    qualification_test.go:78: 4096 trajectories, post 242, bar 282, clear 3508
+--- PASS: TestSweptGeometry (0.03s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.01s)
+PASS
+=== RUN   TestRelayContests
+--- PASS: TestRelayContests (58.02s)
+PASS

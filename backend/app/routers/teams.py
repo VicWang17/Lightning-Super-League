@@ -35,12 +35,23 @@ from app.schemas.records import (
     RecordCategory as RecordCategoryEnum,
 )
 from app.models.user import User
-from app.dependencies import get_db, get_current_user
+from app.dependencies import get_db, get_current_user, optional_manager, require_team_manager
 from app.models import Team, League, LeagueStanding, Fixture, FixtureStatus, Season, LeagueSystem, PlayerSeasonStats, Player, TeamHonor, HonorType
 from app.core.logging import get_logger
 
 router = APIRouter(prefix="/teams", tags=["球队"])
 logger = get_logger("app.teams")
+
+
+@router.get("/my-team/briefing", response_model=ResponseSchema[dict], summary="当前经理的球队与赛程")
+async def get_manager_briefing(
+    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    from app.services.manager_briefing import briefing
+    data = await briefing(db, current_user.id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="当前账号尚无参赛球队")
+    return ResponseSchema(data=data)
 
 
 @router.get(
@@ -463,7 +474,7 @@ async def get_team_players(
             short_description=p.short_description,
             race=p.race,
             avatar_url=p.avatar_url,
-            age=abs(p.birth_offset),
+            age=p.age,
             position=p.position,
             ovr=p.ovr,
             potential_letter=p.potential_letter,
@@ -582,6 +593,7 @@ async def get_team_stats(team_id: int):
 
 @router.get(
     "/{team_id}/finances",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[dict],
     summary="获取球队财务（兼容旧接口）",
     description="获取指定球队的财务基本信息",
@@ -595,38 +607,24 @@ async def get_team_finances(
     
     - **team_id**: 球队ID
     """
+    from app.models.team import TeamFinance
     from app.services.finance_service import FinanceService
-    service = FinanceService(db)
-    try:
-        overview = await service.get_overview(team_id)
-        return ResponseSchema(
-            success=True,
-            data={
-                "balance": overview["current_balance"],
-                "weekly_wages": overview["wage_cap_info"]["wage_bill"],
-                "stadium_capacity": 30000,  # v1 暂不启用
-                "ticket_price": 25.00,      # v1 暂不启用
-            },
-        )
-    except ValueError:
-        # 赛季未初始化，返回基础财务数据
-        from app.models.team import TeamFinance
-        from sqlalchemy import select
-        result = await db.execute(select(TeamFinance).where(TeamFinance.team_id == team_id))
-        tf = result.scalar_one_or_none()
-        if tf:
-            return ResponseSchema(
-                success=True,
-                data={
-                    "balance": tf.balance,
-                    "weekly_wages": tf.weekly_wage_bill,
-                    "stadium_capacity": tf.stadium_capacity,
-                    "ticket_price": tf.ticket_price,
-                },
-            )
+    tf = await db.scalar(select(TeamFinance).where(TeamFinance.team_id == team_id))
+    if not tf:
         raise HTTPException(status_code=404, detail="球队财务未找到")
-
-
+    try:
+        overview = await FinanceService(db).get_overview(team_id)
+        wages = overview["wage_cap_info"]["wage_bill"]
+    except ValueError as exc:
+        if str(exc) != "No season found for team":
+            raise
+        wages = tf.weekly_wage_bill
+    return ResponseSchema(success=True, data={
+        "balance": tf.balance,
+        "weekly_wages": wages,
+        "stadium_capacity": tf.stadium_capacity,
+        "ticket_price": tf.ticket_price,
+    })
 
 
 @router.get(
@@ -641,6 +639,7 @@ async def get_team_finances(
 )
 async def get_team(
     team_id: str,
+    viewer: User | None = Depends(optional_manager),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -662,8 +661,13 @@ async def get_team(
 
     # 获取球队财务
     from app.models.team import TeamFinance
-    finance_result = await db.execute(select(TeamFinance).where(TeamFinance.team_id == team_id))
-    finance = finance_result.scalar_one_or_none()
+    finance = None
+    if viewer and team.user_id == viewer.id:
+        finance = await db.scalar(select(TeamFinance).where(TeamFinance.team_id == team_id))
+    from app.models.finance import TeamSeasonFinance
+    rating = await db.scalar(select(TeamSeasonFinance.financial_health).where(
+        TeamSeasonFinance.team_id == team_id, TeamSeasonFinance.season_id == team.current_season_id
+    ))
 
     # 计算球队三线评分（取各位置 top N 球员的平均 OVR）
     from app.models import Player as PlayerModel
@@ -735,6 +739,7 @@ async def get_team(
             defense=defense,
             created_at=team.created_at if hasattr(team, "created_at") else datetime.now(),
             updated_at=team.updated_at if hasattr(team, "updated_at") else datetime.now(),
+            financial_health=rating.value if rating else None,
             financials=TeamFinancials(
                 balance=finance.balance if finance else Decimal("0"),
                 weekly_wages=finance.weekly_wage_bill if finance else Decimal("0"),

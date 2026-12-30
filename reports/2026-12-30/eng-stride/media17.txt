@@ -1,0 +1,9 @@
+firm16 25348 101
+firm17 25348 101
+decoded firm
+mark16 12207 91
+mark17 12207 91
+press16 38102 111
+press17 38102 111
+decoded mark
+decoded press

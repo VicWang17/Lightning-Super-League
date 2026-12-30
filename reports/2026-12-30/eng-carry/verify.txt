@@ -1,0 +1,94 @@
+vet passed
+ok  	match-engine/internal/pitch	67.525s
+ok  	match-engine/internal/broadcast	15.625s
+ok  	match-engine/internal/scorecard	13.678s
+ok  	match-engine/cmd/pitch-report	0.723s
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 312485 events, 105736/138384 completed, 889 first time, 3069 loose
+--- PASS: TestFirstTouchRound (25.42s)
+PASS
+ok  	match-engine/internal/scorecard	25.878s
+=== RUN   TestCarryPlant
+--- PASS: TestCarryPlant (0.01s)
+=== RUN   TestCarryScreen
+--- PASS: TestCarryScreen (0.01s)
+=== RUN   TestCarryKnock
+    close_control_test.go:98: side 0 two approaches 2.746m 3.242m
+    close_control_test.go:98: side 1 two approaches 2.800m 3.467m
+--- PASS: TestCarryKnock (0.00s)
+=== RUN   TestCarryReturn
+--- PASS: TestCarryReturn (0.00s)
+=== RUN   TestCarryRange
+    close_control_test.go:173: side 0 lane=+0.277 moving=-1.663/+1.663 blocked=0.000 shot minus best alternative 0.053 blocked -0.458 dribbler -0.547
+    close_control_test.go:173: side 1 lane=+0.277 moving=-1.663/+1.663 blocked=0.000 shot minus best alternative 0.053 blocked -0.458 dribbler -0.547
+--- PASS: TestCarryRange (0.01s)
+=== RUN   TestCarryContain
+--- PASS: TestCarryContain (0.01s)
+=== RUN   TestCarryLaunchSample
+--- PASS: TestCarryLaunchSample (0.01s)
+=== RUN   TestShotCredit
+--- PASS: TestShotCredit (0.03s)
+=== RUN   TestChronology
+=== RUN   TestChronology/bounce_retains_pre-impact_travel
+=== RUN   TestChronology/first_line_determines_restart
+=== RUN   TestChronology/cannot_control_a_pass_after_touchline
+=== RUN   TestChronology/first_reachable_disk_beats_nearest_centre
+=== RUN   TestChronology/angled_post_before_full_crossing
+=== RUN   TestChronology/bar_contact_precedes_goal
+=== RUN   TestChronology/no_bounce_after_the_ball_has_left_play
+=== RUN   TestChronology/contact_event_at_the_ball_not_end_of_tick
+--- PASS: TestChronology (0.03s)
+    --- PASS: TestChronology/bounce_retains_pre-impact_travel (0.00s)
+    --- PASS: TestChronology/first_line_determines_restart (0.00s)
+    --- PASS: TestChronology/cannot_control_a_pass_after_touchline (0.00s)
+    --- PASS: TestChronology/first_reachable_disk_beats_nearest_centre (0.01s)
+    --- PASS: TestChronology/angled_post_before_full_crossing (0.00s)
+    --- PASS: TestChronology/bar_contact_precedes_goal (0.00s)
+    --- PASS: TestChronology/no_bounce_after_the_ball_has_left_play (0.00s)
+    --- PASS: TestChronology/contact_event_at_the_ball_not_end_of_tick (0.01s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.13s)
+=== RUN   TestStrideSnapshot
+--- PASS: TestStrideSnapshot (0.06s)
+=== RUN   TestBentShotLedger
+    technique_test.go:117: 2048 shots, straight-to-on, on-to-off, wood, saves, uncredited 112 159 113 112 159
+--- PASS: TestBentShotLedger (0.89s)
+=== RUN   TestPushRace
+--- PASS: TestPushRace (0.02s)
+=== RUN   TestSpaceRecovery
+--- PASS: TestSpaceRecovery (0.44s)
+PASS
+ok  	match-engine/internal/pitch	3.118s
+=== RUN   TestRestartDuringTechnique
+    celebration_test.go:284: 1x reconnected 208, cursor 8
+    celebration_test.go:284: 1x reconnected 209, cursor 8
+    celebration_test.go:284: 1x final 68843, 2571 events
+    celebration_test.go:284: 30x reconnected 208, cursor 8
+    celebration_test.go:284: 30x reconnected 209, cursor 8
+    celebration_test.go:284: 30x final 68843, 2571 events
+    celebration_test.go:284: 1x reconnected 5808, cursor 244
+    celebration_test.go:284: 1x reconnected 5809, cursor 244
+    celebration_test.go:284: 1x final 68843, 2571 events
+    celebration_test.go:284: 30x reconnected 5808, cursor 244
+    celebration_test.go:284: 30x reconnected 5809, cursor 244
+    celebration_test.go:284: 30x final 68843, 2571 events
+--- PASS: TestRestartDuringTechnique (18.69s)
+=== RUN   TestRestartDuringReturn
+    celebration_test.go:318: 1x reconnected 5820, cursor 245
+    celebration_test.go:318: 1x reconnected 5821, cursor 245
+    celebration_test.go:318: 1x final 68843, 2571 events
+    celebration_test.go:318: 30x reconnected 5820, cursor 245
+    celebration_test.go:318: 30x reconnected 5821, cursor 245
+    celebration_test.go:318: 30x final 68843, 2571 events
+--- PASS: TestRestartDuringReturn (9.71s)
+PASS
+ok  	match-engine/internal/broadcast	30.431s
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.01s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.03s)
+=== RUN   TestPushLedger
+--- PASS: TestPushLedger (0.02s)
+PASS
+ok  	match-engine/internal/scorecard	2.519s

@@ -1,0 +1,26 @@
+=== RUN   TestDecisionAudit
+--- PASS: TestDecisionAudit (2.12s)
+=== RUN   TestStyleChoices
+    style_test.go:145: scene 0 style 0 shot/pass/loss/kept [2 14 106 6] release-or-cutoff 2.400
+    style_test.go:145: scene 0 style 1 shot/pass/loss/kept [2 14 106 6] release-or-cutoff 2.395
+    style_test.go:145: scene 0 style 2 shot/pass/loss/kept [18 40 58 12] release-or-cutoff 2.543
+    style_test.go:145: scene 0 style 3 shot/pass/loss/kept [4 24 94 6] release-or-cutoff 2.433
+    style_test.go:145: scene 1 style 0 shot/pass/loss/kept [2 14 106 6] release-or-cutoff 1.873
+    style_test.go:145: scene 1 style 1 shot/pass/loss/kept [2 14 106 6] release-or-cutoff 1.866
+    style_test.go:145: scene 1 style 2 shot/pass/loss/kept [6 22 88 12] release-or-cutoff 2.082
+    style_test.go:145: scene 1 style 3 shot/pass/loss/kept [4 16 102 6] release-or-cutoff 1.920
+    style_test.go:145: scene 2 style 0 shot/pass/loss/kept [4 3 121 0] release-or-cutoff 1.849
+    style_test.go:145: scene 2 style 1 shot/pass/loss/kept [4 3 121 0] release-or-cutoff 1.847
+    style_test.go:145: scene 2 style 2 shot/pass/loss/kept [4 10 112 2] release-or-cutoff 2.000
+    style_test.go:145: scene 2 style 3 shot/pass/loss/kept [3 5 120 0] release-or-cutoff 1.868
+    style_test.go:145: scene 3 style 0 shot/pass/loss/kept [20 14 0 94] release-or-cutoff 2.919
+    style_test.go:145: scene 3 style 1 shot/pass/loss/kept [20 14 0 94] release-or-cutoff 2.919
+    style_test.go:145: scene 3 style 2 shot/pass/loss/kept [20 14 0 94] release-or-cutoff 2.919
+    style_test.go:145: scene 3 style 3 shot/pass/loss/kept [20 14 0 94] release-or-cutoff 2.919
+    style_test.go:145: scene 4 style 0 shot/pass/loss/kept [2 14 106 6] release-or-cutoff 1.873
+    style_test.go:145: scene 4 style 1 shot/pass/loss/kept [2 14 106 6] release-or-cutoff 1.866
+    style_test.go:145: scene 4 style 2 shot/pass/loss/kept [6 22 88 12] release-or-cutoff 2.082
+    style_test.go:145: scene 4 style 3 shot/pass/loss/kept [4 16 102 6] release-or-cutoff 1.920
+--- PASS: TestStyleChoices (0.51s)
+PASS
+ok  	match-engine/internal/pitch	3.468s

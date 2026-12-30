@@ -1,0 +1,104 @@
+.mr-report {
+  --home: #ff896f;
+  --away: #67baff;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  color: var(--ink);
+  container-type: inline-size;
+}
+.mr-report header, .mr-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px;
+  min-height: 45px;
+  border-bottom: 1px solid var(--line);
+}
+.mr-report > header { padding: 0; min-height: 24px; border: 0; font-size: 14px }
+.mr-report header span, .mr-club span, .mr-player span { font-size: 13px; color: var(--dim); text-align: right }
+.mr-report header h2 { font-weight: 700; font-size: 16px }
+.mr-report header a { flex-shrink: 0 }
+.mr-report a:hover, .mr-report header b { color: var(--gold) }
+.mr-board {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: clamp(10px,3cqi,40px);
+  padding: 22px 14px;
+  background: linear-gradient(105deg,#73363344,transparent 37% 63%,#21589b60),
+              repeating-linear-gradient(120deg,transparent 0 12px,#1a314940 12px 24px), var(--panel);
+}
+.mr-club { display: flex; gap: 16px; align-items: center; grid-row: 1; overflow-wrap: anywhere }
+.mr-club[data-team=home] { flex-direction: row-reverse; text-align: right }
+.mr-club[data-team=away] { grid-column: 3 }
+.mr-club em { font-style: normal; margin-left: 1em }
+.mr-club strong { display: block; font-size: clamp(18px,2.4cqi,28px); margin-bottom: 3px }
+.mr-score {
+  grid-area: 1/2;
+  text-align: center;
+  padding: 10px clamp(10px,3cqi,42px);
+  background: #091626;
+  border: 1px solid #395574;
+  box-shadow: 0 3px #08121f;
+  color: var(--gold);
+  font-size: 13px;
+}
+.mr-score strong { display: block; color: var(--ink); font: bold clamp(28px,5cqi,56px)/1.1 monospace }
+.mr-score i { font-style: normal; color: var(--dim); margin: 0 .25em }
+.mr-summary { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 14px }
+.mr-stats { padding: 12px 18px 16px; display: grid; gap: 8px }
+.mr-stats > div { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 14px }
+.mr-stats span { font-size: 13px; color: #c3d1df }
+.mr-stats b:last-of-type { text-align: right }
+.mr-stats div div { grid-column: 1/-1; height: 4px; margin-top: 3px; background: var(--away) }
+.mr-stats div div:empty { background: var(--line) }
+.mr-stats i { display: block; height: 100%; background: var(--home) }
+.mr-key { background: linear-gradient(to right,var(--home) 0 39%,transparent 39% 61%,var(--away) 61%) bottom /100% 2px no-repeat; padding-bottom: 3px }
+.mr-feed { display: flex; flex-direction: column; min-width: 0 }
+.mr-feed button { padding: 11px 12px; border-bottom: 3px solid transparent; font-size: 14px; color: var(--dim) }
+.mr-feed button[aria-pressed=true] { border-color: var(--gold); color: var(--gold) }
+.mr-feed button:disabled { opacity: .5 }
+.mr-feed select { background: var(--navy); padding: 8px; margin: 8px; font-size: 14px }
+.mr-feed ol { height: 0; flex: 1; overflow-y: auto; scrollbar-color: var(--line) transparent }
+.mr-feed li { display: flex; padding: 11px 13px; align-items: baseline; gap: 12px; font-size: 14px; border-left: 3px solid transparent; border-bottom: 1px solid var(--line); overflow-wrap: anywhere }
+.mr-feed time { font: 13px/1.5 monospace; flex: 0 0 5.2ch; color: var(--dim); overflow-wrap: normal }
+.mr-feed [data-team=home] { border-left-color: var(--home) }
+.mr-feed [data-team=away] { border-left-color: var(--away) }
+.mr-feed li[data-type=GOAL] { color: var(--gold); background: #2c3540; font-weight: bold }
+.mr-table { overflow-x: auto; scrollbar-color: var(--line) transparent }
+.mr-table table { width: 100%; white-space: nowrap; font-size: 14px; text-align: center }
+.mr-table thead { color: var(--dim) }
+.mr-table :is(td,th) { padding: 9px 12px; border-bottom: 1px solid #263b51; font-weight: 400 }
+.mr-table th:first-child { position: sticky; left: 0; text-align: left; background: var(--panel) }
+.mr-table thead th, .mr-table thead th:first-child { background: var(--navy) }
+.mr-table tr:hover :is(th,td) { background: #20374e }
+.mr-table td:last-child { font-weight: 700; color: var(--mint) }
+.mr-table [data-best=true] :is(th,td:last-child) { color: var(--gold) }
+.mr-report small { width: 25px; display: inline-block; color: var(--dim); font: 13px monospace }
+.mr-player span { margin-left: auto }
+@container (max-width: 790px) {
+  .mr-club, .mr-club[data-team=home] { flex-direction: column; text-align: center; gap: 4px }
+  .mr-club span { font-size: 12px }
+  .mr-club .ls-crest { width: 46px; height: auto }
+  .mr-summary { grid-template-columns: minmax(0,1fr) }
+  .mr-feed { height: 370px }
+  .mr-table :is(td,th) { padding: 8px }
+  .mr-board { padding: 12px 6px; gap: 6px }
+}
+@container (max-width: 480px) {
+  .mr-report header { padding: 0 9px }
+  .mr-report > header { padding: 0 }
+  .mr-report header span, .mr-score { font-size: 12px }
+  .mr-club strong { font-size: 15px }
+  .mr-club span { display: block; text-align: center; white-space: nowrap }
+  .mr-club em { display: block; margin-left: 0; color: var(--mint) }
+  .mr-club span { min-height: 36px }
+  .mr-score { padding: 7px }
+  .mr-score strong { font-size: 23px }
+  .mr-feed li { padding: 10px 8px; gap: 9px }
+  .mr-table th:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 112px; max-width: 150px }
+}
+.cast-official .mr-feed { height: clamp(350px, 55dvh, 720px) }

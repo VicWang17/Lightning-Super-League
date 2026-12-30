@@ -19,26 +19,22 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
     },
     ref
   ) => {
-    const baseStyles = 'fresh-card transition-all duration-200'
-
+    const baseStyles = 'ui-card'
     const variants = {
-      glass:
-        'bg-white/75 backdrop-blur-sm border-2 border-[#1F5F43]/25 shadow-pixel',
-      solid:
-        'pixel-card-frame border-2 border-[#1F5F43] bg-white/85',
-      outlined:
-        'bg-white/45 border-2 border-[#1F5F43]/35',
+      glass: 'ui-card-raised',
+      solid: 'ui-card-solid',
+      outlined: 'ui-card-outlined',
     }
 
     const paddings = {
       none: '',
       sm: 'p-4',
-      md: 'p-6',
-      lg: 'p-8',
+      md: 'p-4 md:p-5',
+      lg: 'p-4 md:p-6',
     }
 
     const hoverStyles = hover
-      ? 'pixel-card-interactive hover:border-[#1F5F43]'
+      ? 'ui-card-hover'
       : ''
 
     return (
@@ -81,12 +77,12 @@ const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
       >
         <div className="flex-1">
           {title && (
-            <h3 className="text-lg font-black text-[#173126]">
+            <h3 className="text-lg font-bold text-ink">
               {title}
             </h3>
           )}
           {subtitle && (
-            <p className="text-sm font-semibold text-[#466353] mt-1">{subtitle}</p>
+            <p className="text-sm font-semibold text-dim mt-1">{subtitle}</p>
           )}
           {children}
         </div>
@@ -131,7 +127,7 @@ const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
       <div
         ref={ref}
         className={clsx(
-          'flex items-center mt-4 pt-4 border-t-2 border-[#1F5F43]/20',
+          'flex items-center mt-4 pt-4 border-t border-line',
           alignStyles[align],
           className
         )}

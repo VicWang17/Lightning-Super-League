@@ -173,7 +173,7 @@ class PlayerBase(BaseSchema):
     preferred_number: int = Field(default=10, ge=1, le=99, description="号码偏好")
     squad_number: Optional[int] = Field(None, ge=1, le=99, description="队内号码")
     height: int = Field(..., ge=165, le=200, description="身高(cm)")
-    birth_offset: int = Field(..., description="出生偏移量(负数)")
+    birth_offset: int = Field(..., description="出生赛季编号（可为负数）")
 
 
 class PlayerCreate(PlayerBase):
@@ -386,7 +386,7 @@ class ContractPreviewRequest(BaseSchema):
     team_id: str
     contract_type: ContractType
     years: int = Field(..., ge=1, le=4)
-    wage: Decimal
+    wage: Decimal = Field(ge=0, decimal_places=2)
     squad_role: SquadRole
 
 
@@ -407,7 +407,7 @@ class ContractSignRequest(BaseSchema):
     team_id: str
     contract_type: ContractType
     years: int = Field(..., ge=1, le=4)
-    wage: Decimal
+    wage: Decimal = Field(ge=0, decimal_places=2)
     squad_role: SquadRole
     release_clause: Optional[Decimal] = None
 

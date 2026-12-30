@@ -1,0 +1,72 @@
+=== RUN   TestTacticsImpact
+    benchmark_test.go:787:
+        ========== 4. TACTICS IMPACT (each config, 500 matches) ==========
+    benchmark_test.go:794: BASELINE: Home win 39.2%
+    benchmark_test.go:831:   PassingStyle=0: Home win 42.0% (delta 2.8%)
+    benchmark_test.go:831:   PassingStyle=1: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   PassingStyle=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   PassingStyle=3: Home win 36.5% (delta -2.7%)
+    benchmark_test.go:831:   PassingStyle=4: Home win 37.5% (delta -1.7%)
+    benchmark_test.go:833:   >> PassingStyle BEST=0(42.0%) WORST=3(36.5%) SWING=5.5%
+    benchmark_test.go:831:   AttackWidth=0: Home win 38.0% (delta -1.2%)
+    benchmark_test.go:831:   AttackWidth=1: Home win 38.0% (delta -1.2%)
+    benchmark_test.go:831:   AttackWidth=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   AttackWidth=3: Home win 39.0% (delta -0.2%)
+    benchmark_test.go:831:   AttackWidth=4: Home win 39.0% (delta -0.2%)
+    benchmark_test.go:833:   >> AttackWidth BEST=2(39.5%) WORST=0(38.0%) SWING=1.5%
+    benchmark_test.go:831:   AttackTempo=0: Home win 29.5% (delta -9.7%)
+    benchmark_test.go:831:   AttackTempo=1: Home win 29.5% (delta -9.7%)
+    benchmark_test.go:831:   AttackTempo=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   AttackTempo=3: Home win 35.5% (delta -3.7%)
+    benchmark_test.go:831:   AttackTempo=4: Home win 29.5% (delta -9.7%)
+    benchmark_test.go:833:   >> AttackTempo BEST=2(39.5%) WORST=0(29.5%) SWING=10.0%
+    benchmark_test.go:831:   DefensiveLineHeight=0: Home win 30.5% (delta -8.7%)
+    benchmark_test.go:831:   DefensiveLineHeight=1: Home win 30.5% (delta -8.7%)
+    benchmark_test.go:831:   DefensiveLineHeight=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   DefensiveLineHeight=3: Home win 42.5% (delta 3.3%)
+    benchmark_test.go:831:   DefensiveLineHeight=4: Home win 43.0% (delta 3.8%)
+    benchmark_test.go:833:   >> DefensiveLineHeight BEST=4(43.0%) WORST=0(30.5%) SWING=12.5%
+    benchmark_test.go:831:   CrossingStrategy=0: Home win 36.5% (delta -2.7%)
+    benchmark_test.go:831:   CrossingStrategy=1: Home win 38.5% (delta -0.7%)
+    benchmark_test.go:831:   CrossingStrategy=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   CrossingStrategy=3: Home win 41.0% (delta 1.8%)
+    benchmark_test.go:831:   CrossingStrategy=4: Home win 38.5% (delta -0.7%)
+    benchmark_test.go:833:   >> CrossingStrategy BEST=3(41.0%) WORST=0(36.5%) SWING=4.5%
+    benchmark_test.go:831:   ShootingMentality=0: Home win 38.5% (delta -0.7%)
+    benchmark_test.go:831:   ShootingMentality=1: Home win 42.0% (delta 2.8%)
+    benchmark_test.go:831:   ShootingMentality=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   ShootingMentality=3: Home win 41.0% (delta 1.8%)
+    benchmark_test.go:831:   ShootingMentality=4: Home win 43.5% (delta 4.3%)
+    benchmark_test.go:833:   >> ShootingMentality BEST=4(43.5%) WORST=0(38.5%) SWING=5.0%
+    benchmark_test.go:831:   PlaymakerFocus=0: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   PlaymakerFocus=1: Home win 32.5% (delta -6.7%)
+    benchmark_test.go:831:   PlaymakerFocus=2: Home win 32.0% (delta -7.2%)
+    benchmark_test.go:831:   PlaymakerFocus=3: Home win 30.5% (delta -8.7%)
+    benchmark_test.go:831:   PlaymakerFocus=4: Home win 25.0% (delta -14.2%)
+    benchmark_test.go:833:   >> PlaymakerFocus BEST=0(39.5%) WORST=4(25.0%) SWING=14.5%
+    benchmark_test.go:831:   PressingIntensity=0: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   PressingIntensity=1: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   PressingIntensity=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   PressingIntensity=3: Home win 43.5% (delta 4.3%)
+    benchmark_test.go:831:   PressingIntensity=4: Home win 43.0% (delta 3.8%)
+    benchmark_test.go:833:   >> PressingIntensity BEST=3(43.5%) WORST=0(39.5%) SWING=4.0%
+    benchmark_test.go:831:   DefensiveCompactness=0: Home win 32.5% (delta -6.7%)
+    benchmark_test.go:831:   DefensiveCompactness=1: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   DefensiveCompactness=2: Home win 40.0% (delta 0.8%)
+    benchmark_test.go:833:   >> DefensiveCompactness BEST=2(40.0%) WORST=0(32.5%) SWING=7.5%
+    benchmark_test.go:831:   MarkingStrategy=0: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   MarkingStrategy=1: Home win 41.0% (delta 1.8%)
+    benchmark_test.go:831:   MarkingStrategy=2: Home win 38.0% (delta -1.2%)
+    benchmark_test.go:833:   >> MarkingStrategy BEST=1(41.0%) WORST=2(38.0%) SWING=3.0%
+    benchmark_test.go:831:   OffsideTrap=0: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   OffsideTrap=1: Home win 39.0% (delta -0.2%)
+    benchmark_test.go:831:   OffsideTrap=2: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:833:   >> OffsideTrap BEST=0(39.5%) WORST=1(39.0%) SWING=0.5%
+    benchmark_test.go:831:   TacklingAggression=0: Home win 43.5% (delta 4.3%)
+    benchmark_test.go:831:   TacklingAggression=1: Home win 39.5% (delta 0.3%)
+    benchmark_test.go:831:   TacklingAggression=2: Home win 32.5% (delta -6.7%)
+    benchmark_test.go:831:   TacklingAggression=3: Home win 31.0% (delta -8.2%)
+    benchmark_test.go:833:   >> TacklingAggression BEST=0(43.5%) WORST=3(31.0%) SWING=12.5%
+--- PASS: TestTacticsImpact (456.90s)
+PASS
+ok  	match-engine/internal/engine	457.540s

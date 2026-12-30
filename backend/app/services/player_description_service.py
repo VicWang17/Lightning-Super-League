@@ -205,7 +205,7 @@ class PlayerDescriptionService:
         roles = ROLE_WORDS.get(position, ROLE_WORDS["MF"])
         weights = [1.0] * len(roles)
 
-        age = abs(getattr(player, "birth_offset", -22))
+        age = getattr(player, "age", 22)
         potential = getattr(player, "potential_max", 50) or 50
 
         for i, role in enumerate(roles):
@@ -241,7 +241,7 @@ class PlayerDescriptionService:
 
     def _maybe_prefix(self, player: Player) -> str:
         """根据年龄和潜力决定是否加前缀限定词。"""
-        age = abs(getattr(player, "birth_offset", -22))
+        age = getattr(player, "age", 22)
         potential = getattr(player, "potential_max", 50) or 50
 
         if age <= 21 and potential >= 75:

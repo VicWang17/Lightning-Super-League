@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams, useNavigate } from 'react-router-dom'
+import ClubCrest from '../../components/ui/ClubCrest'
+import { useBriefing } from '../../hooks/useBriefing'
+import { Link, useParams } from 'react-router-dom'
 import {
   ArrowUp,
   ArrowBigUpDash,
@@ -51,10 +53,10 @@ const formLabel: Record<string, string> = {
 }
 
 const formColor: Record<string, string> = {
-  HOT: 'text-[#FF6F59]',
-  GOOD: 'text-[#1F5F43]',
-  NEUTRAL: 'text-[#7b927f]',
-  LOW: 'text-[#C77A00]',
+  HOT: 'text-alarm',
+  GOOD: 'text-mint',
+  NEUTRAL: 'text-dim',
+  LOW: 'text-gold',
 }
 
 const formOrder: Record<string, number> = {
@@ -81,17 +83,17 @@ function ratingValue(value: unknown) {
 }
 
 function fitnessTone(fitness?: number) {
-  if (typeof fitness !== 'number') return 'bg-[#8B5A2B]/40'
-  if (fitness < 55) return 'bg-[#FF6F59]'
-  if (fitness < 75) return 'bg-[#FFC247]'
-  return 'bg-[#B9EF3F]'
+  if (typeof fitness !== 'number') return 'bg-gold/25'
+  if (fitness < 55) return 'bg-alarm'
+  if (fitness < 75) return 'bg-gold'
+  return 'bg-mint'
 }
 
 function StatusIcon({ player }: { player: LockerPlayer }) {
   if (player.status === 'INJURED') {
     return (
       <span title="伤病中，无法出场">
-        <Thermometer className="h-4 w-4 text-[#FF6F59]" />
+        <Thermometer className="h-4 w-4 text-alarm" />
       </span>
     )
   }
@@ -101,14 +103,14 @@ function StatusIcon({ player }: { player: LockerPlayer }) {
       : '停赛中，无法出场'
     return (
       <span title={detail}>
-        <SquareAlert className="h-4 w-4 text-[#C77A00]" />
+        <SquareAlert className="h-4 w-4 text-gold" />
       </span>
     )
   }
   if (player.status === 'RETIRED') {
     return (
       <span title="已退役">
-        <Skull className="h-4 w-4 text-[#466353]" />
+        <Skull className="h-4 w-4 text-dim" />
       </span>
     )
   }
@@ -128,7 +130,7 @@ function PlayerAvatar({ player, size = 'sm' }: { player: LockerPlayer; size?: 's
   const sizeClass = size === 'lg' ? 'h-24 w-24' : 'h-10 w-10'
 
   return (
-    <div className={`${sizeClass} overflow-hidden border-2 border-[#1F5F43]/30 bg-white`}>
+    <div className={`${sizeClass} shrink-0 overflow-hidden`}>
       {player.avatar_url ? (
         <img src={`/${player.avatar_url}`} alt={player.name} className="h-full w-full object-cover" />
       ) : (
@@ -151,24 +153,22 @@ function SortHeader({
 }) {
   const isActive = sort.field === field
   return (
-    <th
-      className="cursor-pointer select-none hover:text-[#173126] transition-colors"
-      onClick={() => onSort(field)}
-    >
-      <div className="flex items-center gap-1">
-        {label}
-        <span className="inline-flex flex-col items-center leading-none">
-          <span className={`text-[8px] ${isActive && sort.direction === 'asc' ? 'text-[#1F5F43]' : 'text-[#8B5A2B]/40'}`}>▲</span>
-          <span className={`text-[8px] -mt-1 ${isActive && sort.direction === 'desc' ? 'text-[#1F5F43]' : 'text-[#8B5A2B]/40'}`}>▼</span>
-        </span>
-      </div>
+    <th aria-sort={!isActive ? 'none' : sort.direction === 'asc' ? 'ascending' : 'descending'}>
+      <button type="button" onClick={() => onSort(field)}>
+        {label}{isActive && <span aria-hidden="true">{sort.direction === 'asc' ? ' ↑' : ' ↓'}</span>}
+      </button>
     </th>
   )
 }
 
 function TeamDetail() {
   const { id: routeTeamId } = useParams<{ id: string }>()
-  const navigate = useNavigate()
+  const { data: briefing } = useBriefing()
+  const myTeamId = briefing?.club.id || null
+  const [open, setOpen] = useState(false)
+  const [columns, setColumns] = useState('阵容')
+  const [problem, setProblem] = useState('')
+  const [retry, setRetry] = useState(0)
   const [activeTab, setActiveTab] = useState<TeamTab>('locker')
   const [team, setTeam] = useState<TeamSummary | null>(null)
   const [players, setPlayers] = useState<LockerPlayer[]>([])
@@ -176,15 +176,20 @@ function TeamDetail() {
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [sort, setSort] = useState<SortConfig>({ field: 'ovr', direction: 'desc' })
-  const [myTeamId, setMyTeamId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!open) return
+    const dismiss = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('keydown', dismiss)
+    return () => document.removeEventListener('keydown', dismiss)
+  }, [open])
 
   useEffect(() => {
-    api.get<{ id: string }>('/teams/my-team').then(res => {
-      if (res.success && res.data) setMyTeamId(res.data.id)
-    })
-  }, [])
-
-  useEffect(() => {
+    setProblem('')
+    setOpen(false)
+    setSelectedPlayerId(null)
+    setTeam(null)
+    setPlayers([])
+    setPlayerStates({})
     let cancelled = false
     setLoading(true)
 
@@ -200,14 +205,15 @@ function TeamDetail() {
             teamData = myTeamRes.data
           }
         } else {
-          const detailRes = await api.get<TeamSummary>(`/teams/${teamId}`).catch(() => null)
+          const detailRes = await api.get<TeamSummary>(`/teams/${teamId}`)
           if (detailRes?.success && detailRes.data) {
             teamData = detailRes.data
           }
         }
 
-        if (!teamId) {
+        if (!teamId || !teamData) {
           if (!cancelled) {
+            setProblem('找不到这家俱乐部')
             setTeam(null)
             setPlayers([])
             setPlayerStates({})
@@ -221,6 +227,7 @@ function TeamDetail() {
         ])
 
         if (!cancelled) {
+          if (!playersRes.success) throw new Error(playersRes.message || '无法读取球员名单')
           setTeam(teamData)
 
           if (playersRes.success) {
@@ -238,7 +245,7 @@ function TeamDetail() {
           }
         }
       } catch (error) {
-        console.error('加载球队更衣室失败:', error)
+        if (!cancelled) setProblem(error instanceof Error ? error.message : '读取更衣室失败')
         if (!cancelled) {
           setTeam(null)
           setPlayers([])
@@ -253,7 +260,7 @@ function TeamDetail() {
     return () => {
       cancelled = true
     }
-  }, [routeTeamId])
+  }, [routeTeamId, retry])
 
   const sortedPlayers = useMemo(() => {
     const list = [...players]
@@ -361,18 +368,9 @@ function TeamDetail() {
 
   return (
     <div className="locker-room-page">
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <button
-          onClick={() => navigate(-1)}
-          className="text-sm font-bold text-[#466353] hover:text-[#173126]"
-        >
-          返回上一页
-        </button>
-        {leagueId && (
-          <Link to={`/leagues/${leagueId}`} className="locker-link">
-            {team?.league_name || '联赛'}
-          </Link>
-        )}
+      <div className="ls-page-title">
+        <h1 className="flex items-center gap-3">{team && <ClubCrest club={team} size={36}/>}{team?.name || '更衣室'}</h1>
+        {leagueId && <Link to={`/leagues/${leagueId}`}>{team?.league_name || '联赛'} →</Link>}
       </div>
 
       <SegmentedTabs
@@ -384,25 +382,29 @@ function TeamDetail() {
       {activeTab === 'locker' && (
       <>
       <section className="locker-layout">
-        <main className="locker-board">
+        <div className="locker-board">
           <div className="locker-board-header">
-            <span className="ml-auto text-sm font-bold text-[#466353]">{players.length} 名球员</span>
+            <div className="ls-choices" aria-label="名单列"><button aria-pressed={columns==='阵容'} onClick={()=>setColumns('阵容')}>阵容</button>
+              <button className="locker-mobile" aria-pressed={columns==='资料'} onClick={()=>setColumns('资料')}>资料</button>
+              <button aria-pressed={columns==='表现'} onClick={()=>setColumns('表现')}>赛季表现</button>
+            </div>
+            {!loading && <span>{players.length} 人</span>}
           </div>
 
-          {loading ? (
+          {problem ? <div className="ls-state" role="alert">{problem}<button className="ls-button" onClick={()=>setRetry(v=>v+1)}>重新读取</button></div> : loading ? (
             <div className="locker-empty">加载球员中...</div>
           ) : sortedPlayers.length === 0 ? (
-            <div className="locker-empty">后端暂未返回球员列表。</div>
+            <div className="locker-empty">球队暂无一线队球员</div>
           ) : (
             <div className="locker-table-wrap">
-              <table className="locker-table">
+              <table className="locker-table" data-view={columns}>
                 <thead>
                   <tr>
                     <th>球员</th>
                     <SortHeader field="squad_number" label="号码" sort={sort} onSort={handleSort} />
                     <SortHeader field="position" label="位置" sort={sort} onSort={handleSort} />
                     <SortHeader field="age" label="年龄" sort={sort} onSort={handleSort} />
-                    <SortHeader field="ovr" label="OVR" sort={sort} onSort={handleSort} />
+                    <SortHeader field="ovr" label="能力" sort={sort} onSort={handleSort} />
                     <SortHeader field="form" label="状态" sort={sort} onSort={handleSort} />
                     <SortHeader field="fitness" label="体能" sort={sort} onSort={handleSort} />
                     <SortHeader field="matches_played" label="出场" sort={sort} onSort={handleSort} />
@@ -419,19 +421,17 @@ function TeamDetail() {
                       <tr
                         key={player.id}
                         className={active ? 'is-selected' : ''}
-                        onClick={() => setSelectedPlayerId(player.id)}
+                        onClick={() => { setSelectedPlayerId(player.id); setOpen(true) }}
                       >
                         <td>
                           <div className="flex items-center gap-3">
                             <PlayerAvatar player={player} />
                             <div className="min-w-0">
-                              <Link to={`/players/${player.id}`} className="block truncate font-black text-[#173126] hover:text-[#1F5F43]">
-                                {player.name}
-                              </Link>
+                              <button type="button" className="locker-name" title={player.name}>{player.name}</button>
                               {player.short_description ? (
-                                <p className="text-xs font-medium text-[#8B5A2B] truncate">{player.short_description}</p>
+                                <p className="text-xs font-medium text-dim truncate">{player.short_description}</p>
                               ) : (
-                                <p className="text-xs text-[#7b927f]">{player.team_id ? '一线队' : '未归属'}</p>
+                                <p className="text-xs text-dim">{player.team_id ? '一线队' : '未归属'}</p>
                               )}
                             </div>
                           </div>
@@ -445,7 +445,7 @@ function TeamDetail() {
                           <span className={`position-chip ${getPositionColor(player.position)}`}>{player.position}</span>
                         </td>
                         <td>{player.age}</td>
-                        <td className="font-black text-[#1F5F43]">{player.ovr}</td>
+                        <td className="font-bold text-mint">{player.ovr}</td>
                         <td>
                           <div className="flex items-center gap-1.5">
                             <StatusIcon player={player} />
@@ -472,7 +472,7 @@ function TeamDetail() {
                         <td>{statValue(player.matches_played)}</td>
                         <td>{statValue(player.goals)}</td>
                         <td>{statValue(player.assists)}</td>
-                        <td>{ratingValue(player.average_rating)}</td>
+                        <td>{player.matches_played ? ratingValue(player.average_rating) : '—'}</td>
                       </tr>
                     )
                   })}
@@ -480,27 +480,28 @@ function TeamDetail() {
               </table>
             </div>
           )}
-        </main>
+        </div>
 
-        <aside className="locker-detail">
+        <aside className="locker-detail" data-open={open}>
+          <button type="button" className="locker-close" onClick={()=>setOpen(false)}>返回名单</button>
           {selectedPlayer ? (
             <>
               <div className="locker-detail-top">
                 <PlayerAvatar player={selectedPlayer} size="lg" />
                 <div>
-                  <h2 className="text-2xl font-black text-[#173126]">{selectedPlayer.name}</h2>
-                  <p className="text-sm font-bold text-[#466353]">
+                  <h2 className="text-2xl font-bold text-ink">{selectedPlayer.name}</h2>
+                  <p className="text-sm font-bold text-dim">
                     {selectedPlayer.squad_number ? `#${selectedPlayer.squad_number} · ` : ''}
                     {selectedPlayer.position} · {selectedPlayer.age}岁
                   </p>
                   {selectedPlayer.short_description && (
-                    <p className="mt-1 text-sm font-black text-[#8B5A2B]">{selectedPlayer.short_description}</p>
+                    <p className="mt-1 text-sm font-bold text-gold">{selectedPlayer.short_description}</p>
                   )}
                 </div>
               </div>
 
               <div className="selected-player-grid">
-                <TeamMetric label="OVR" value={selectedPlayer.ovr} />
+                <TeamMetric label="综合能力" value={selectedPlayer.ovr} />
                 <div className="locker-metric">
                   <span>潜力</span>
                   <strong>{selectedPlayer.potential_letter}</strong>
@@ -512,6 +513,11 @@ function TeamDetail() {
                 </div>
               </div>
 
+              <div className="locker-actions">
+                <Link to={`/players/${selectedPlayer.id}`} className="btn-primary py-2 text-sm">球员详情</Link>
+                <Link to={`/players/${selectedPlayer.id}/growth`} className="locker-action-secondary">成长曲线</Link>
+                <PlayerActionBar player={selectedPlayer} myTeamId={myTeamId} />
+              </div>
               <div className="selected-season">
                 <h3>本赛季</h3>
                 <div>
@@ -528,7 +534,7 @@ function TeamDetail() {
                 </div>
                 <div>
                   <span>评分</span>
-                  <strong>{ratingValue(selectedPlayer.average_rating)}</strong>
+                  <strong>{selectedPlayer.matches_played ? ratingValue(selectedPlayer.average_rating) : '—'}</strong>
                 </div>
               </div>
 
@@ -566,25 +572,20 @@ function TeamDetail() {
 
               <div className="selected-season">
                 <h3>纪律</h3>
-                <div><span>黄牌</span><strong className="text-[#C77A00]">{statValue(selectedPlayer.yellow_cards)}</strong></div>
-                <div><span>红牌</span><strong className="text-[#FF6F59]">{statValue(selectedPlayer.red_cards)}</strong></div>
+                <div><span>黄牌</span><strong className="text-gold">{statValue(selectedPlayer.yellow_cards)}</strong></div>
+                <div><span>红牌</span><strong className="text-alarm">{statValue(selectedPlayer.red_cards)}</strong></div>
                 <div><span>犯规</span><strong>{statValue(selectedPlayer.fouls)}</strong></div>
                 <div><span>越位</span><strong>{statValue(selectedPlayer.offsides)}</strong></div>
               </div>
 
-              <div className="locker-actions">
-                <Link to={`/players/${selectedPlayer.id}`} className="btn-primary py-2 text-sm">球员详情</Link>
-                <Link to={`/players/${selectedPlayer.id}/growth`} className="locker-action-secondary">成长曲线</Link>
-                <PlayerActionBar player={selectedPlayer} myTeamId={myTeamId} />
-              </div>
             </>
           ) : (
-            <div className="locker-empty">选择一名球员查看柜位详情。</div>
+            <div className="locker-empty">选择球员查看详情。</div>
           )}
         </aside>
       </section>
 
-      <section className="squad-strip">
+      {!loading && !problem && <section className="squad-strip">
         <div>
           <span>门将</span>
           <strong>{squadSummary.counts.GK}</strong>
@@ -602,7 +603,7 @@ function TeamDetail() {
           <strong>{squadSummary.counts.FW}</strong>
         </div>
         <div>
-          <span>平均 OVR</span>
+          <span>平均能力</span>
           <strong>{statValue(squadSummary.avgOvr)}</strong>
         </div>
         <div>
@@ -613,7 +614,7 @@ function TeamDetail() {
           <span>疲劳风险</span>
           <strong>{squadSummary.fatigueRisk}</strong>
         </div>
-      </section>
+      </section>}
       </>
       )}
 
@@ -622,18 +623,18 @@ function TeamDetail() {
           {historyLoading ? (
             <div className="space-y-2">
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="h-12 bg-[#FFF8DC]/80 animate-pulse" />
+                <div key={i} className="h-12 bg-field animate-pulse" />
               ))}
             </div>
           ) : !teamHistory || teamHistory.seasons.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-[#466353]">暂无历史战绩数据</p>
+              <p className="text-dim">暂无历史战绩数据</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="text-left text-xs text-[#466353] border-b border-[#1F5F43]/20">
+                  <tr className="text-left text-xs text-dim border-b border-line">
                     <th className="py-2 px-4 font-medium">赛季</th>
                     <th className="py-2 px-4 font-medium">联赛</th>
                     <th className="py-2 px-4 font-medium text-center">排名</th>
@@ -647,24 +648,24 @@ function TeamDetail() {
                 </thead>
                 <tbody>
                   {teamHistory.seasons.map((season) => (
-                    <tr key={season.season_number} className="border-b border-[#1F5F43]/20 hover:bg-[#FFF8DC]/60 transition-colors">
-                      <td className="py-3 px-4 text-[#466353]">第 {season.season_number} 赛季</td>
+                    <tr key={season.season_number} className="border-b border-line hover:bg-raised transition-colors">
+                      <td className="py-3 px-4 text-dim">第 {season.season_number} 赛季</td>
                       <td className="py-3 px-4">{season.league_name}</td>
                       <td className="py-3 px-4 text-center">
-                        <span className={`font-bold pixel-number ${season.position === 1 ? 'text-[#FF6F59]' : season.position <= 3 ? 'text-[#173126]' : 'text-[#466353]'}`}>
+                        <span className={`font-bold pixel-number ${season.position === 1 ? 'text-alarm' : season.position <= 3 ? 'text-ink' : 'text-dim'}`}>
                           {season.position}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center stat-number">{season.played}</td>
                       <td className="py-3 px-4 text-center text-sm">
-                        <span className="text-[#1F5F43]">{season.won}</span>
-                        <span className="text-[#8B5A2B]/40">/</span>
-                        <span className="text-[#466353]">{season.drawn}</span>
-                        <span className="text-[#8B5A2B]/40">/</span>
-                        <span className="text-[#FF6F59]">{season.lost}</span>
+                        <span className="text-mint">{season.won}</span>
+                        <span className="text-dim">/</span>
+                        <span className="text-dim">{season.drawn}</span>
+                        <span className="text-dim">/</span>
+                        <span className="text-alarm">{season.lost}</span>
                       </td>
-                      <td className="py-3 px-4 text-center stat-number text-[#1F5F43]">{season.goals_for}</td>
-                      <td className="py-3 px-4 text-center stat-number text-[#FF6F59]">{season.goals_against}</td>
+                      <td className="py-3 px-4 text-center stat-number text-mint">{season.goals_for}</td>
+                      <td className="py-3 px-4 text-center stat-number text-alarm">{season.goals_against}</td>
                       <td className="py-3 px-4 text-center stat-number">{season.goal_difference > 0 ? '+' : ''}{season.goal_difference}</td>
                       <td className="py-3 px-4 text-center">
                         <span className="font-bold pixel-number text-lg">{season.points}</span>
@@ -683,35 +684,35 @@ function TeamDetail() {
           {honorsLoading ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-24 bg-[#FFF8DC]/80 animate-pulse" />
+                <div key={i} className="h-24 bg-field animate-pulse" />
               ))}
             </div>
           ) : !teamHonors || teamHonors.honors.length === 0 ? (
             <div className="text-center py-16">
-              <h4 className="text-xl font-bold text-[#173126] mb-2">还没有冠军奖杯</h4>
-              <p className="text-[#466353] mb-2">这支球队尚未获得任何冠军荣誉</p>
-              <p className="text-[#1F5F43] text-sm font-medium">继续加油，冠军就在前方！🏆</p>
+              <h4 className="text-xl font-bold text-ink mb-2">还没有冠军奖杯</h4>
+              <p className="text-dim mb-2">这支球队尚未获得任何冠军荣誉</p>
+              <p className="text-mint text-sm font-medium">继续加油，冠军就在前方！🏆</p>
             </div>
           ) : (
             <div>
               <div className="flex items-center gap-6 mb-6 text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="text-[#466353]">联赛冠军:</span>
-                  <span className="font-bold text-[#173126]">{teamHonors.total_league_titles}</span>
+                  <span className="text-dim">联赛冠军:</span>
+                  <span className="font-bold text-ink">{teamHonors.total_league_titles}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#466353]">杯赛冠军:</span>
-                  <span className="font-bold text-[#173126]">{teamHonors.total_cup_titles}</span>
+                  <span className="text-dim">杯赛冠军:</span>
+                  <span className="font-bold text-ink">{teamHonors.total_cup_titles}</span>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {teamHonors.honors.map((honor, idx) => (
-                  <Card key={idx} className="bg-white/70 border-2 border-[#1F5F43]/20 p-4 text-center hover:border-[#FF6F59] transition-all">
+                  <Card key={idx} className="bg-panel border border-line p-4 text-center hover:border-alarm transition-all">
                     <div className="text-3xl mb-2">{honor.honor_type === 'league_champion' ? '🏆' : '🥇'}</div>
-                    <h4 className="font-bold text-[#173126] text-sm mb-1">{honor.competition_name}</h4>
-                    <p className="text-xs text-[#466353]">第 {honor.season_number} 赛季</p>
+                    <h4 className="font-bold text-ink text-sm mb-1">{honor.competition_name}</h4>
+                    <p className="text-xs text-dim">第 {honor.season_number} 赛季</p>
                     {honor.competition_level && honor.competition_level > 0 && (
-                      <span className="inline-block mt-2 px-2 py-0.5 text-[10px] bg-[#FFF8DC]/80 border border-[#1F5F43]/20 text-[#466353]">
+                      <span className="inline-block mt-2 px-2 py-0.5 text-xs bg-field border border-line text-dim">
                         L{honor.competition_level}
                       </span>
                     )}

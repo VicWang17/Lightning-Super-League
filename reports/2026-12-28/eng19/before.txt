@@ -1,0 +1,27 @@
+--- FAIL: TestChronology (0.00s)
+    --- FAIL: TestChronology/bounce_retains_pre-impact_travel (0.00s)
+        ordering_test.go:28: travel 0.415000, expected 0.483000
+    --- FAIL: TestChronology/first_line_determines_restart (0.00s)
+        ordering_test.go:39: goal line at 14.5 ms, touchline at 32.6 ms, got &{Why:throw Side:1 Spot:{X:63.5 Y:0} TakeAt:560 Taker:16}
+    --- FAIL: TestChronology/cannot_control_a_pass_after_touchline (0.00s)
+        ordering_test.go:50: whole ball out at x=30.36, owner=2 restart=<nil>
+    --- FAIL: TestChronology/first_reachable_disk_beats_nearest_centre (0.00s)
+        ordering_test.go:59: 3 is already within reach, awarded to 2
+    --- FAIL: TestChronology/angled_post_before_full_crossing (0.00s)
+        ordering_test.go:71: passes through post centre at 25ms, got dead &{Why:goal_kick Side:1 Spot:{X:61 Y:21} TakeAt:600 Taker:15}
+    --- FAIL: TestChronology/bar_contact_precedes_goal (0.00s)
+        ordering_test.go:83: bar crossed inside step, got net [1 0]
+    --- FAIL: TestChronology/no_bounce_after_the_ball_has_left_play (0.00s)
+        ordering_test.go:96: retroactive bounce after out: [31 -0.6125 0.1287687581403718]
+    --- FAIL: TestChronology/contact_event_at_the_ball_not_end_of_tick (0.00s)
+        ordering_test.go:106: event receive at 21.200000, expected x=20.11
+--- FAIL: TestRestartRequiresArrival (0.00s)
+    ordering_test.go:122: late taker jumped 36.78m
+--- FAIL: TestAreaConsistentWithPaint (0.00s)
+    ordering_test.go:145: side=0 x=9.500 y=9.000 expected penalty=true, restart=&{Why:free Side:1 Spot:{X:9.5 Y:30} TakeAt:580 Taker:20}
+    ordering_test.go:145: side=0 x=10.000 y=10.000 expected penalty=true, restart=&{Why:free Side:1 Spot:{X:10 Y:31} TakeAt:580 Taker:20}
+    ordering_test.go:145: side=1 x=9.500 y=9.000 expected penalty=true, restart=&{Why:free Side:0 Spot:{X:54.5 Y:30} TakeAt:580 Taker:5}
+    ordering_test.go:145: side=1 x=10.000 y=10.000 expected penalty=true, restart=&{Why:free Side:0 Spot:{X:54 Y:31} TakeAt:580 Taker:5}
+FAIL
+FAIL	match-engine/internal/pitch	0.455s
+FAIL

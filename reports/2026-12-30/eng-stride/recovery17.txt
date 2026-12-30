@@ -1,0 +1,6 @@
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (31.44s)
+=== RUN   TestSpaceActions
+--- PASS: TestSpaceActions (19.85s)
+PASS
+ok  	match-engine/internal/pitch	51.774s

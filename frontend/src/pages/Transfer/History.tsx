@@ -78,21 +78,21 @@ export default function TransferHistory({ embedded }: TransferHistoryProps = {})
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card">
           <div className="mb-2">
-            <span className="text-sm text-[#466353]">总支出</span>
+            <span className="text-sm text-dim">总支出</span>
           </div>
-          <p className="text-2xl font-bold text-[#FF6F59] stat-number">{(totalIn / 10000).toFixed(1)}万</p>
+          <p className="text-2xl font-bold text-alarm stat-number">{(totalIn / 10000).toFixed(1)}万</p>
         </div>
         <div className="card">
           <div className="mb-2">
-            <span className="text-sm text-[#466353]">总收入</span>
+            <span className="text-sm text-dim">总收入</span>
           </div>
-          <p className="text-2xl font-bold text-[#1F5F43] stat-number">{(totalOut / 10000).toFixed(1)}万</p>
+          <p className="text-2xl font-bold text-mint stat-number">{(totalOut / 10000).toFixed(1)}万</p>
         </div>
         <div className="card">
           <div className="mb-2">
-            <span className="text-sm text-[#466353]">净投入</span>
+            <span className="text-sm text-dim">净投入</span>
           </div>
-          <p className={clsx('text-2xl font-bold stat-number', totalIn - totalOut > 0 ? 'text-[#FF6F59]' : 'text-[#1F5F43]')}>
+          <p className={clsx('text-2xl font-bold stat-number', totalIn - totalOut > 0 ? 'text-alarm' : 'text-mint')}>
             {totalIn - totalOut > 0 ? '+' : ''}{((totalIn - totalOut) / 10000).toFixed(1)}万
           </p>
         </div>
@@ -100,12 +100,12 @@ export default function TransferHistory({ embedded }: TransferHistoryProps = {})
       )}
 
       {loading && (
-        <div className="flex items-center justify-center py-12 text-sm text-[#466353]">
+        <div className="flex items-center justify-center py-12 text-sm text-dim">
           加载中...
         </div>
       )}
       {error && (
-        <div className="p-4 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-sm">
+        <div className="p-4 bg-alarm/10 border border-alarm/40 text-alarm text-sm">
           {error}
         </div>
       )}
@@ -116,7 +116,7 @@ export default function TransferHistory({ embedded }: TransferHistoryProps = {})
             <h3 className="text-lg font-semibold mb-4">转会记录</h3>
             <div className="space-y-2">
               <div
-                className="fresh-roster-row text-[10px] font-black text-[#466353] uppercase tracking-wider opacity-80 pointer-events-none"
+                className="fresh-roster-row text-xs font-bold text-dim uppercase tracking-wider opacity-80 pointer-events-none"
                 style={{ gridTemplateColumns: '56px minmax(0, 1fr) minmax(0, 1fr) 120px 100px' }}
               >
                 <span className="text-center">头像</span>
@@ -150,28 +150,28 @@ export default function TransferHistory({ embedded }: TransferHistoryProps = {})
                     <Avatar src={r.avatar_url} name={r.player_name} size="lg" />
 
                     <div className="min-w-0 px-2 overflow-hidden">
-                      <p className="text-sm font-medium text-[#173126] truncate">
-                        <Link to={`/players/${r.player_id}`} className="hover:text-[#1F5F43] transition-colors">
+                      <p className="text-sm font-medium text-ink truncate">
+                        <Link to={`/players/${r.player_id}`} className="hover:text-mint transition-colors">
                           {r.player_name}
                         </Link>
                       </p>
-                      <p className="text-xs text-[#466353]">
+                      <p className="text-xs text-dim">
                         {TRANSFER_TYPE_NAMES[r.transfer_type]}
                       </p>
                     </div>
 
                     <div className="min-w-0 px-2 overflow-hidden flex items-center">
-                      <span className="text-sm text-[#173126] truncate">{flowText}</span>
+                      <span className="text-sm text-ink truncate">{flowText}</span>
                     </div>
 
                     <div className="text-right">
-                      <p className={clsx('text-sm font-bold', isIn ? 'text-[#FF6F59]' : isOut ? 'text-[#1F5F43]' : 'text-[#466353]')}>
+                      <p className={clsx('text-sm font-bold', isIn ? 'text-alarm' : isOut ? 'text-mint' : 'text-dim')}>
                         {isIn ? '-' : isOut ? '+' : ''}{(r.amount / 10000).toFixed(1)}万
                       </p>
                     </div>
 
                     <div className="text-right">
-                      <p className="text-xs text-[#466353]">
+                      <p className="text-xs text-dim">
                         {new Date(r.completed_at).toLocaleDateString()}
                       </p>
                     </div>
@@ -179,7 +179,7 @@ export default function TransferHistory({ embedded }: TransferHistoryProps = {})
                 )
               })}
               {records.length === 0 && (
-                <div className="text-center py-12 text-[#466353]">
+                <div className="text-center py-12 text-dim">
                   <p className="text-sm">暂无转会记录</p>
                 </div>
               )}
@@ -191,15 +191,15 @@ export default function TransferHistory({ embedded }: TransferHistoryProps = {})
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 bg-[#FFF8DC] border-2 border-[#1F5F43]/20 text-[#466353] hover:border-[#1F5F43] hover:text-[#173126] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 bg-field border border-line text-dim hover:border-ice hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-sm text-[#466353]">第 {page} / {totalPages} 页</span>
+              <span className="text-sm text-dim">第 {page} / {totalPages} 页</span>
               <button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="p-2 bg-[#FFF8DC] border-2 border-[#1F5F43]/20 text-[#466353] hover:border-[#1F5F43] hover:text-[#173126] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-2 bg-field border border-line text-dim hover:border-ice hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

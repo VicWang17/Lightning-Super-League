@@ -1,0 +1,24 @@
+{
+  "opening_round": {
+    "goals": 555,
+    "events": 238913,
+    "fixtures": 128,
+    "injuries": 27,
+    "reds": 10,
+    "reports": 128,
+    "standings": 256,
+    "awards": 128,
+    "appearances": 2075,
+    "ledger_entries": 1076
+  },
+  "violations": {
+    "queue": 0,
+    "wrong_season": 0,
+    "ledger": 0,
+    "season_ledger": 0,
+    "duplicate_charges": 0,
+    "contracts": 0,
+    "roster": 0
+  },
+  "digest": "dcdc6bbc882e1f1afc6785f9b745a850cd0203e9f2ed948ee87fa5e91d84bafd"
+}

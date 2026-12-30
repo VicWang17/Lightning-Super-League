@@ -1,0 +1,5 @@
+group,n,on_line,wait_goals,choice_goals
+all,2048,1539,831,883
+wait,562,417,226,226
+same side,743,560,300,95
+opposite side,743,562,305,562

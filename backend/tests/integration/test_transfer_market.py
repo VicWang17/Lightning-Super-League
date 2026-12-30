@@ -45,8 +45,13 @@ from app.services.ai_transfer_service import AITransferService
 from app.core.events import EventQueue, EventType
 
 
+# Transfer-success scenarios use ordinary 15-player squads. Callers in
+# other modules can request a boundary roster by specifying its size.
+pytestmark = pytest.mark.parametrize("transfer_setup", [15], indirect=True)
+
+
 @pytest_asyncio.fixture
-async def transfer_setup(db):
+async def transfer_setup(db, request):
     """创建测试所需的球队、球员、赛季"""
     suffix = uuid.uuid4().hex[:4]
     zone_id = int(uuid.uuid4().int % 1_000_000_000)
@@ -92,11 +97,12 @@ async def transfer_setup(db):
 
     # 创建球员（TeamA 拥有）
     players = []
-    for i in range(12):
+    size = getattr(request, "param", 12)
+    for i in range(size):
         p = Player(
             name=f"Player{i}",
             race=PlayerRace.ASIAN,
-            position=PlayerPosition.FW if i < 3 else PlayerPosition.MF if i < 7 else PlayerPosition.DF,
+            position=PlayerPosition.GK if i == size - 1 else PlayerPosition.FW if i < 3 else PlayerPosition.MF if i < 7 else PlayerPosition.DF,
             height=180,
             birth_offset=-22,
             team_id=team_a.id,
@@ -113,11 +119,11 @@ async def transfer_setup(db):
 
     # 创建 TeamB 球员
     players_b = []
-    for i in range(12):
+    for i in range(size):
         p = Player(
             name=f"PlayerB{i}",
             race=PlayerRace.WESTERN,
-            position=PlayerPosition.FW if i < 3 else PlayerPosition.MF if i < 7 else PlayerPosition.DF,
+            position=PlayerPosition.GK if i == size - 1 else PlayerPosition.FW if i < 3 else PlayerPosition.MF if i < 7 else PlayerPosition.DF,
             height=180,
             birth_offset=-22,
             team_id=team_b.id,

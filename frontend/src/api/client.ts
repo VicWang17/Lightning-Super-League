@@ -97,6 +97,9 @@ class ApiClient {
       throw new Error(data.detail || data.message || '请求失败')
     }
 
+    if (options.method && options.method !== 'GET' && data.success !== false) {
+      window.dispatchEvent(new Event('club:changed'))
+    }
     return data
   }
 
@@ -128,6 +131,9 @@ class ApiClient {
       throw new Error(data.detail || data.message || '请求失败')
     }
 
+    if (options.method && options.method !== 'GET' && data.success !== false) {
+      window.dispatchEvent(new Event('club:changed'))
+    }
     return data
   }
 
@@ -353,7 +359,7 @@ class ApiClient {
       total: number
       unread_count: number
       category_counts: Record<string, number>
-    }>(`/mail?${query.toString()}`, { method: 'GET' })
+    }>(`/mail/?${query.toString()}`, { method: 'GET' })
   }
 
   async getMailDetail(mailId: string) {
@@ -392,6 +398,8 @@ class ApiClient {
       total_expense: number
       income_breakdown: {
         broadcast: number
+        season_ticket: number
+        transfer: number
         sponsor: number
         match_bonus: number
         cup_prize: number
@@ -399,6 +407,7 @@ class ApiClient {
         other: number
       }
       expense_breakdown: {
+        medical: number
         wage: number
         youth: number
         transfer: number
@@ -460,8 +469,8 @@ class ApiClient {
         season_id: string
         source_type: string
         direction: string
-        amount: number
-        balance_after: number
+        amount: string | number
+        balance_after: string | number
         description: string
         extra_data: Record<string, unknown> | null
         created_at: string
@@ -612,7 +621,7 @@ class ApiClient {
       page: number
       page_size: number
       total_pages: number
-    }>(`/free-market?${query.toString()}`, { method: 'GET' })
+    }>(`/free-market/?${query.toString()}`, { method: 'GET' })
   }
 
   async getFreeMarketDetail(listingId: string) {

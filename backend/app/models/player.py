@@ -4,13 +4,13 @@ Player model - 球员模型 (PRD v5 简化版)
 属性: 23项, 范围 1-20
 年龄: birth_offset 相对偏移量
 """
-from decimal import Decimal
-from enum import Enum as PyEnum
-
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum as PyEnum
 
+from sqlalchemy import select
+from sqlalchemy.orm import column_property
+from app.models.season import Season, SeasonStatus
 from sqlalchemy import String, Integer, ForeignKey, Enum, DECIMAL, JSON, case, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.ext.hybrid import hybrid_property
@@ -101,7 +101,7 @@ class Player(Base):
     设计说明:
     - 位置简化为 FW/MF/DF/GK 四种
     - 属性 23 项, 范围 1-20
-    - 年龄用 birth_offset(负数), 当前年龄 = current_season + |offset|
+    - 年龄用 出生赛季编号 birth_offset，当前年龄 = 当前赛季号 − 出生赛季号
     - 性格完全隐藏, API 不暴露
     - 招牌技能以 JSON 存储
     """
@@ -121,7 +121,7 @@ class Player(Base):
     height: Mapped[int] = mapped_column(Integer, nullable=False)   # cm, 165-200
     
     # ===== 年龄系统 =====
-    # birth_offset: 负数, 如 -22 表示第0赛季时22岁, 第1赛季时23岁
+    # 出生赛季号可以为负、零或正数。例如第 39 季生成的 18 岁球员记为 21。
     birth_offset: Mapped[int] = mapped_column(Integer, nullable=False)
     
     # ===== 能力属性 (1-20) =====
@@ -265,11 +265,25 @@ class Player(Base):
     feedbacks: Mapped[list["PlayerFeedback"]] = relationship("PlayerFeedback", back_populates="player")
     awards: Mapped[list["PlayerAward"]] = relationship("PlayerAward", back_populates="player")
     
-    @property
-    def age(self, current_season: int = 0) -> int:
-        """计算当前年龄"""
-        return current_season + abs(self.birth_offset)
-    
+    # The world has one ongoing season. A scalar subquery keeps roster reads at
+    # one query even for unsigned players. A pending successor must not age them.
+    _world_season = column_property(
+        select(func.coalesce(func.max(Season.season_number), 1))
+        .where(Season.status != SeasonStatus.PENDING).correlate(None).scalar_subquery(),
+        expire_on_flush=False,
+    )
+
+    def age_at(self, season_number: int) -> int:
+        return season_number - self.birth_offset
+
+    @hybrid_property
+    def age(self) -> int:
+        return self.age_at(self._world_season or 1)
+
+    @age.expression
+    def age(cls):
+        return cls._world_season - cls.birth_offset
+
     @property
     def potential_letter(self) -> PotentialLetter:
         """根据隐藏潜力上限计算前端展示档位。"""

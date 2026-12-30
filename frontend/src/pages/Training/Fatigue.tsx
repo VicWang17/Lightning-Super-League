@@ -9,9 +9,9 @@ import { TrainingPageShell } from './components/TrainingPageShell'
 
 function getRiskColor(risk: string) {
   switch (risk) {
-    case 'high': return { border: 'rgba(255,111,89,0.4)', bg: 'rgba(255,111,89,0.12)', text: '#FF6F59' }
-    case 'medium': return { border: 'rgba(255,194,71,0.4)', bg: 'rgba(255,194,71,0.12)', text: '#C77A00' }
-    default: return { border: 'rgba(31,95,67,0.4)', bg: 'rgba(185,239,63,0.18)', text: '#1F5F43' }
+    case 'high': return { border: 'rgba(255,111,89,0.4)', bg: 'rgba(255,111,89,0.12)', text: '#ff907f' }
+    case 'medium': return { border: 'rgba(255,194,71,0.4)', bg: 'rgba(255,194,71,0.12)', text: '#ffce58' }
+    default: return { border: 'rgba(31,95,67,0.4)', bg: 'rgba(185,239,63,0.18)', text: '#70dfbc' }
   }
 }
 
@@ -67,7 +67,7 @@ export default function PlayerFatigue() {
   if (loading) {
     return (
       <TrainingPageShell title="球员疲劳" subtitle="监控全队疲劳状态，预防伤病">
-        <div className="training-panel" style={{ padding: 36, textAlign: 'center', color: 'var(--tr-muted)', fontWeight: 900 }}>
+        <div className="training-panel" style={{ padding: 36, textAlign: 'center', color: 'var(--tr-muted)', fontWeight: 650 }}>
           加载中…
         </div>
       </TrainingPageShell>
@@ -84,16 +84,16 @@ export default function PlayerFatigue() {
         </button>
       }
     >
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10, marginBottom: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(125px,1fr))', gap: 10, marginBottom: 16 }}>
         <div className="training-stat-tile is-amber">
           <span>平均疲劳</span>
-          <strong style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: avgFatigue > 60 ? '#FFC247' : undefined }}>
+          <strong style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: avgFatigue > 60 ? '#ffce58' : undefined }}>
             <FatigueStatus fatigue={avgFatigue} size={20} />
           </strong>
         </div>
         <div className="training-stat-tile is-red">
           <span>高风险球员</span>
-          <strong style={{ color: highRiskCount > 0 ? '#FF6F59' : undefined }}>{highRiskCount} 人</strong>
+          <strong style={{ color: highRiskCount > 0 ? '#ff907f' : undefined }}>{highRiskCount} 人</strong>
         </div>
         <div className="training-stat-tile is-blue">
           <span>总球员数</span>
@@ -107,7 +107,7 @@ export default function PlayerFatigue() {
 
       <div className="training-panel" style={{ padding: 16, marginTop: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ color: 'var(--tr-text)', fontSize: 18, fontWeight: 1000, margin: 0 }}>全队疲劳详情</h3>
+          <h3 style={{ color: 'var(--tr-text)', fontSize: 18, fontWeight: 700, margin: 0 }}>全队疲劳详情</h3>
         </div>
 
         <div style={{ display: 'grid', gap: 8 }}>
@@ -124,20 +124,20 @@ export default function PlayerFatigue() {
                   alignItems: 'center',
                   padding: 12,
                   background: 'var(--tr-panel)',
-                  border: '2px solid var(--tr-border)',
+                  border: '1px solid var(--tr-border)',
                 }}
               >
                 <Avatar
                   src={p.avatar_url ? `/${p.avatar_url}` : undefined}
                   name={p.player_name}
                   size="md"
-                  fallback={<User className="w-5 h-5 text-[#466353]" />}
+                  fallback={<User className="w-5 h-5 text-dim" />}
                 />
                 <div style={{ minWidth: 0 }}>
-                  <p style={{ color: 'var(--tr-text)', fontSize: 13, fontWeight: 800, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <p style={{ color: 'var(--tr-text)', fontSize: 13, fontWeight: 600, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {p.player_name}
                   </p>
-                  <p style={{ color: 'var(--tr-muted)', fontSize: 11, fontWeight: 800, margin: '2px 0 0' }}>
+                  <p style={{ color: 'var(--tr-muted)', fontSize: 11, fontWeight: 600, margin: '2px 0 0' }}>
                     {p.recommendation}
                   </p>
                 </div>
@@ -148,7 +148,7 @@ export default function PlayerFatigue() {
                   style={{
                     display: 'inline-block',
                     fontSize: 11,
-                    fontWeight: 1000,
+                    fontWeight: 700,
                     padding: '3px 6px',
                     border: `2px solid ${rc.border}`,
                     background: rc.bg,

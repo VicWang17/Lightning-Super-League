@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { 
-  ChevronLeft, 
+import {
+  ChevronLeft,
 } from '../../components/ui/pixel-icons'
 import { api } from '../../api/client'
 import { useLeagueDetail, useLeagueTable, useLeagueSchedule, useLeagueLeaderboard } from '../../hooks/useLeagues'
@@ -22,11 +22,11 @@ function Legend({ league }: { league: League }) {
   const items: { color: string; label: string }[] = []
 
   // 冠军（所有联赛都有）
-  items.push({ color: 'bg-[#FFC247]', label: '冠军' })
+  items.push({ color: 'bg-gold', label: '冠军' })
 
   // 直升升级
   if (league.promotion_spots > 0) {
-    items.push({ color: 'bg-[#1F5F43]', label: '升级区' })
+    items.push({ color: 'bg-action', label: '升级区' })
   }
 
   // 附加赛升级
@@ -41,7 +41,7 @@ function Legend({ league }: { league: League }) {
 
   // 降级
   if (league.relegation_spots > 0) {
-    items.push({ color: 'bg-[#FF6F59]', label: '降级区' })
+    items.push({ color: 'bg-alarm', label: '降级区' })
   }
 
   return (
@@ -49,7 +49,7 @@ function Legend({ league }: { league: League }) {
       {items.map((item) => (
         <div key={item.label + item.color} className="flex items-center gap-1.5">
           <div className={`w-3 h-3 ${item.color}`} />
-          <span className="text-[#466353]">{item.label}</span>
+          <span className="text-dim">{item.label}</span>
         </div>
       ))}
     </div>
@@ -57,21 +57,21 @@ function Legend({ league }: { league: League }) {
 }
 
 // 赛季选择器组件
-function SeasonSelector({ 
- seasons, 
- selectedSeasonId, 
- onChange 
-}: { 
- seasons: Season[]; 
- selectedSeasonId: string | undefined; 
- onChange: (seasonId: string) => void 
+function SeasonSelector({
+ seasons,
+ selectedSeasonId,
+ onChange
+}: {
+ seasons: Season[];
+ selectedSeasonId: string | undefined;
+ onChange: (seasonId: string) => void
 }) {
  return (
  <div className="relative">
  <select
  value={selectedSeasonId || ''}
  onChange={(e) => onChange(e.target.value)}
- className="appearance-none bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 text-[#173126] text-sm px-4 py-2 pr-8 focus:outline-none focus:border-[#1F5F43] focus:ring-1 focus:ring-[#1F5F43] cursor-pointer"
+ className="appearance-none bg-field border border-line text-ink text-sm px-4 py-2 pr-8 focus:outline-none focus:border-ice focus:ring-1 focus:ring-ice cursor-pointer"
  >
  {seasons.map((season) => (
  <option key={season.id} value={season.id}>
@@ -79,7 +79,7 @@ function SeasonSelector({
  </option>
  ))}
  </select>
- <ChevronLeft className="w-4 h-4 text-[#466353] absolute right-2 top-1/2 -translate-y-1/2 rotate-[-90deg] pointer-events-none" />
+ <ChevronLeft className="w-4 h-4 text-dim absolute right-2 top-1/2 -translate-y-1/2 rotate-[-90deg] pointer-events-none" />
  </div>
  )
 }
@@ -99,12 +99,12 @@ function getZoneType(position: number, league: League): ZoneType {
 }
 
 const zoneColors: Record<ZoneType, { bg: string; text: string; row: string; label: string }> = {
-  champion: { bg: 'bg-[#FFC247]', text: 'text-[#173126]', row: 'bg-[#FFC247]/5', label: '冠军' },
-  promotion: { bg: 'bg-[#1F5F43]', text: 'text-[#173126]', row: 'bg-[#1F5F43]/5', label: '升级区' },
-  promotion_playoff: { bg: 'bg-sky-500', text: 'text-[#173126]', row: 'bg-sky-500/5', label: '附加赛' },
-  safe: { bg: 'bg-[#FFF8DC]/80', text: 'text-[#466353]', row: '', label: '' },
-  relegation_playoff: { bg: 'bg-orange-500', text: 'text-[#173126]', row: 'bg-orange-500/5', label: '附加赛' },
-  relegation: { bg: 'bg-[#FF6F59]', text: 'text-[#173126]', row: 'bg-[#FF6F59]/5', label: '降级区' },
+  champion: { bg: 'bg-gold', text: 'text-ink', row: 'bg-gold/10', label: '冠军' },
+  promotion: { bg: 'bg-action', text: 'text-ink', row: 'bg-raised', label: '升级区' },
+  promotion_playoff: { bg: 'bg-sky-500', text: 'text-ink', row: 'bg-sky-500/5', label: '附加赛' },
+  safe: { bg: 'bg-field', text: 'text-dim', row: '', label: '' },
+  relegation_playoff: { bg: 'bg-orange-500', text: 'text-ink', row: 'bg-orange-500/5', label: '附加赛' },
+  relegation: { bg: 'bg-alarm', text: 'text-ink', row: 'bg-alarm/10', label: '降级区' },
 }
 
 // 积分榜行组件
@@ -112,11 +112,11 @@ function StandingRow({ standing, league }: { standing: LeagueStanding; league: L
   const zone = getZoneType(standing.position, league)
   const colors = zoneColors[zone]
 
-  let rowClass = 'hover:bg-[#FFF8DC]/80 transition-colors'
+  let rowClass = 'hover:bg-raised transition-colors'
   if (colors.row) rowClass += ' ' + colors.row
 
   return (
-    <tr className={`border-b border-[#1F5F43]/20 ${rowClass}`}>
+    <tr className={`border-b border-line ${rowClass}`}>
       <td className="py-3 px-4">
         <div className={`w-7 h-7 flex items-center justify-center text-sm font-bold pixel-number ${colors.bg} ${colors.text}`}>
           {standing.position}
@@ -125,15 +125,15 @@ function StandingRow({ standing, league }: { standing: LeagueStanding; league: L
       <td className="py-3 px-4">
         <Link
           to={`/teams/${standing.team.id}`}
-          className="font-medium text-[#173126] hover:text-[#1F5F43] transition-colors"
+          className="font-medium text-ink hover:text-mint transition-colors"
         >
           {standing.team.name}
         </Link>
       </td>
  <td className="py-3 px-4 text-center stat-number">{standing.played}</td>
- <td className="py-3 px-4 text-center stat-number text-[#1F5F43]">{standing.won}</td>
- <td className="py-3 px-4 text-center stat-number text-[#466353]">{standing.drawn}</td>
- <td className="py-3 px-4 text-center stat-number text-[#FF6F59]">{standing.lost}</td>
+ <td className="py-3 px-4 text-center stat-number text-mint">{standing.won}</td>
+ <td className="py-3 px-4 text-center stat-number text-dim">{standing.drawn}</td>
+ <td className="py-3 px-4 text-center stat-number text-alarm">{standing.lost}</td>
  <td className="py-3 px-4 text-center stat-number">{standing.goals_for}:{standing.goals_against}</td>
  <td className="py-3 px-4 text-center stat-number">{standing.goal_difference > 0 ? '+' : ''}{standing.goal_difference}</td>
  <td className="py-3 px-4 text-center">
@@ -144,14 +144,14 @@ function StandingRow({ standing, league }: { standing: LeagueStanding; league: L
  <div className="flex items-center gap-1">
  {standing.form.split('').map((result, idx) => {
  const colors = {
- 'W': 'bg-[#1F5F43]',
- 'D': 'bg-[#8B5A2B]/40',
- 'L': 'bg-[#FF6F59]'
+ 'W': 'bg-action',
+ 'D': 'bg-gold/25',
+ 'L': 'bg-alarm'
  }
  return (
- <div 
- key={idx} 
- className={`w-5 h-5 ${colors[result as keyof typeof colors]} flex items-center justify-center text-[10px] font-bold text-[#173126]`}
+ <div
+ key={idx}
+ className={`w-5 h-5 ${colors[result as keyof typeof colors]} flex items-center justify-center text-xs font-bold text-ink`}
  >
  {result}
  </div>
@@ -170,16 +170,16 @@ function PlayoffCard({ playoff }: { playoff: PlayoffMatch }) {
  const isLive = playoff.status === 'ongoing'
 
  return (
- <div className="p-3 bg-[#FFC247]/10 border-2 border-amber-500/30 shadow-pixel-sm hover:-translate-y-1 transition-all">
+ <div className="p-3 bg-gold/10 border border-amber-500/30 shadow-pixel-sm transition-all">
  <div className="flex items-center justify-between mb-2">
- <span className="text-xs font-medium text-[#C77A00]">{playoff.name}</span>
+ <span className="text-xs font-medium text-gold">{playoff.name}</span>
  {isLive && (
- <span className="text-xs px-2 py-0.5 rounded-none bg-[#FF6F59] text-[#F8FFD2] animate-pulse">
+ <span className="text-xs px-2 py-0.5 rounded-none bg-alarm text-night animate-pulse">
  进行中
  </span>
  )}
  {isFinished && (
- <span className="text-xs px-2 py-0.5 rounded-none bg-[#FFF8DC]/80 text-[#466353]">
+ <span className="text-xs px-2 py-0.5 rounded-none bg-field text-dim">
  已结束
  </span>
  )}
@@ -189,7 +189,7 @@ function PlayoffCard({ playoff }: { playoff: PlayoffMatch }) {
  <div className="flex-1 text-center">
  <Link
  to={`/teams/${playoff.home_team.id}`}
- className="font-medium text-[#173126] text-sm hover:text-[#1F5F43] transition-colors"
+ className="font-medium text-ink text-sm hover:text-mint transition-colors"
  >
  {playoff.home_team.name}
  </Link>
@@ -198,18 +198,18 @@ function PlayoffCard({ playoff }: { playoff: PlayoffMatch }) {
  <div className="px-3 text-center">
  {isFinished || isLive ? (
  <div className="text-xl font-bold pixel-number">
- <span className={isLive ? 'text-[#FF6F59]' : 'text-[#173126]'}>
+ <span className={isLive ? 'text-alarm' : 'text-ink'}>
  {playoff.home_score}
  </span>
- <span className="text-[#8B5A2B]/40 mx-1">:</span>
- <span className={isLive ? 'text-[#FF6F59]' : 'text-[#173126]'}>
+ <span className="text-dim mx-1">:</span>
+ <span className={isLive ? 'text-alarm' : 'text-ink'}>
  {playoff.away_score}
  </span>
  </div>
  ) : (
- <div className="text-sm font-bold pixel-number text-[#8B5A2B]/40">VS</div>
+ <div className="text-sm font-bold pixel-number text-dim">VS</div>
  )}
- <p className="text-xs text-[#466353] mt-1">
+ <p className="text-xs text-dim mt-1">
  {new Date(playoff.scheduled_at).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
  </p>
  </div>
@@ -217,7 +217,7 @@ function PlayoffCard({ playoff }: { playoff: PlayoffMatch }) {
  <div className="flex-1 text-center">
  <Link
  to={`/teams/${playoff.away_team.id}`}
- className="font-medium text-[#173126] text-sm hover:text-[#1F5F43] transition-colors"
+ className="font-medium text-ink text-sm hover:text-mint transition-colors"
  >
  {playoff.away_team.name}
  </Link>
@@ -237,14 +237,14 @@ function FixtureRow({ match }: { match: Match }) {
 
  return (
  <div
-   className="bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 shadow-pixel-sm hover:border-[#1F5F43] transition-colors cursor-pointer"
+   className="bg-field border border-line shadow-pixel-sm hover:border-ice transition-colors cursor-pointer"
    onClick={() => window.location.href = `/match/${match.id}`}
  >
    <div className="grid grid-cols-[minmax(0,1fr)_76px_minmax(0,1fr)] items-center gap-3 px-4 py-3">
-     <div className={`min-w-0 ${winner === 'home' ? 'text-[#1F5F43]' : 'text-[#173126]'}`}>
+     <div className={`min-w-0 ${winner === 'home' ? 'text-mint' : 'text-ink'}`}>
        <Link
          to={`/teams/${match.home_team.id}`}
-         className="block truncate font-bold hover:text-[#1F5F43] transition-colors"
+         className="block truncate font-bold hover:text-mint transition-colors"
          onClick={(e) => e.stopPropagation()}
        >
          {match.home_team.name}
@@ -253,21 +253,21 @@ function FixtureRow({ match }: { match: Match }) {
 
      <div className="text-center">
        {isFinished || isLive ? (
-         <div className={`text-lg font-black stat-number ${isLive ? 'text-[#FF6F59]' : 'text-[#173126]'}`}>
+         <div className={`text-lg font-bold stat-number ${isLive ? 'text-alarm' : 'text-ink'}`}>
            {match.home_score ?? '-'}:{match.away_score ?? '-'}
          </div>
        ) : (
-         <div className="text-xs font-black pixel-number text-[#8B5A2B]/40">VS</div>
+         <div className="text-xs font-bold pixel-number text-dim">VS</div>
        )}
-       <div className="mt-1 text-[10px] font-bold text-[#8B5A2B]/40">
+       <div className="mt-1 text-xs font-bold text-dim">
          {new Date(match.scheduled_at).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
        </div>
      </div>
 
-     <div className={`min-w-0 text-right ${winner === 'away' ? 'text-[#1F5F43]' : 'text-[#173126]'}`}>
+     <div className={`min-w-0 text-right ${winner === 'away' ? 'text-mint' : 'text-ink'}`}>
        <Link
          to={`/teams/${match.away_team.id}`}
-         className="block truncate font-bold hover:text-[#1F5F43] transition-colors"
+         className="block truncate font-bold hover:text-mint transition-colors"
          onClick={(e) => e.stopPropagation()}
        >
          {match.away_team.name}
@@ -275,7 +275,7 @@ function FixtureRow({ match }: { match: Match }) {
      </div>
    </div>
    {isLive && (
-     <div className="border-t border-[#1F5F43]/20 px-4 py-1 text-xs font-bold text-[#FF6F59]">进行中</div>
+     <div className="border-t border-line px-4 py-1 text-xs font-bold text-alarm">进行中</div>
    )}
  </div>
  )
@@ -294,7 +294,7 @@ function LeagueScheduleList({ matches }: { matches: Match[] }) {
  if (matchdays.length === 0) {
    return (
      <div className="text-center py-12">
-       <p className="text-[#466353]">暂无赛程数据</p>
+       <p className="text-dim">暂无赛程数据</p>
      </div>
    )
  }
@@ -304,21 +304,21 @@ function LeagueScheduleList({ matches }: { matches: Match[] }) {
      {matchdays.map((matchday, index) => {
        const roundMatches = matchesByMatchday[matchday]
        return (
-         <section key={matchday} className="border-2 border-[#1F5F43]/20 bg-white/70 shadow-pixel-sm overflow-hidden">
-           <div className="flex items-center justify-between border-b-2 border-[#1F5F43]/20 bg-[#FFF8DC]/80 px-4 py-3">
+         <section key={matchday} className="border border-line bg-panel shadow-pixel-sm overflow-hidden">
+           <div className="flex items-center justify-between border-b border-line bg-field px-4 py-3">
              <div className="flex items-center gap-3">
-               <div className="h-6 w-2 bg-[#1F5F43]" />
-               <h4 className="text-lg font-black text-[#173126]">第 {matchday} 轮</h4>
+               <div className="h-6 w-2 bg-action" />
+               <h4 className="text-lg font-bold text-ink">第 {matchday} 轮</h4>
              </div>
-             <span className="text-xs font-bold text-[#466353]">{roundMatches.length} 场</span>
+             <span className="text-xs font-bold text-dim">{roundMatches.length} 场</span>
            </div>
-           <div className="divide-y divide-[#1F5F43]/20">
+           <div className="divide-y divide-line">
              {roundMatches.map(match => (
                <FixtureRow key={match.id} match={match} />
              ))}
            </div>
            {index < matchdays.length - 1 && (
-             <div className="border-t border-[#1F5F43]/20 px-4 py-2 text-xs text-[#8B5A2B]/40">
+             <div className="border-t border-line px-4 py-2 text-xs text-dim">
                下一轮：第 {matchdays[index + 1]} 轮
              </div>
            )}
@@ -337,39 +337,39 @@ function LeagueDetail() {
  const [activeTab, setActiveTab] = useState<'standings' | 'schedule' | 'stats' | 'records' | 'awards'>('standings')
  const [selectedSeasonId, setSelectedSeasonId] = useState<string | undefined>(undefined)
  const [leaderboardType, setLeaderboardType] = useState<LeaderboardType>('goals')
- 
+
  const { league, loading: leagueLoading, error: leagueError } = useLeagueDetail(id)
  const { seasons, loading: seasonsLoading } = useSeasons()
  const { standings, loading: standingsLoading } = useLeagueTable(id, selectedSeasonId)
  const { matches, loading: matchesLoading } = useLeagueSchedule(id, selectedSeasonId)
  const { items: leaderboardItems, loading: leaderboardLoading } = useLeagueLeaderboard(id, leaderboardType, selectedSeasonId, 20)
  const { awards: leagueAwards, loading: awardsLoading } = useLeagueAwards(id, selectedSeasonId)
- 
+
  // 默认选中当前赛季
  useEffect(() => {
  if (league?.current_season && !selectedSeasonId) {
  setSelectedSeasonId(league.current_season.id)
  }
  }, [league?.current_season, selectedSeasonId])
- 
+
  if (leagueLoading) {
  return (
  <div className="max-w-[1200px]">
- <div className="h-8 w-32 bg-[#FFF8DC]/80 animate-pulse mb-4" />
- <div className="h-48 bg-[#FFF8DC]/80 animate-pulse" />
+ <div className="h-8 w-32 bg-field animate-pulse mb-4" />
+ <div className="h-48 bg-field animate-pulse" />
  </div>
  )
  }
- 
+
  if (!league) {
  return (
  <div className="max-w-[1200px] text-center py-20">
- <h2 className="text-xl font-bold text-[#173126] mb-2">联赛未找到</h2>
- <p className="text-[#466353] mb-2">该联赛不存在或已被删除</p>
+ <h2 className="text-xl font-bold text-ink mb-2">联赛未找到</h2>
+ <p className="text-dim mb-2">该联赛不存在或已被删除</p>
  {leagueError && (
- <p className="text-[#FF6F59] text-sm mb-6">错误: {leagueError}</p>
+ <p className="text-alarm text-sm mb-6">错误: {leagueError}</p>
  )}
- <p className="text-[#8B5A2B]/40 text-xs mb-6">联赛ID: {id || '未提供'}</p>
+ <p className="text-dim text-xs mb-6">联赛ID: {id || '未提供'}</p>
  <Link to="/leagues" className="btn-primary inline-flex items-center gap-2">
  返回联赛列表
  </Link>
@@ -381,15 +381,15 @@ function LeagueDetail() {
  <div className="max-w-[1200px]">
  {/* 返回按钮和所有比赛链接 */}
  <div className="flex items-center justify-between mb-4">
- <button 
+ <button
  onClick={() => navigate(-1)}
- className="text-sm text-[#466353] hover:text-[#173126] transition-colors"
+ className="text-sm text-dim hover:text-ink transition-colors"
  >
  返回上一页
  </button>
- <Link 
+ <Link
  to="/leagues"
- className="text-sm text-[#1F5F43] hover:text-[#173126] transition-colors"
+ className="text-sm text-mint hover:text-ink transition-colors"
  >
  所有联赛
  </Link>
@@ -403,8 +403,8 @@ function LeagueDetail() {
 
  {/* 附加赛信息 */}
  {league.playoffs && league.playoffs.length > 0 && (
- <div className="mb-6 p-4 border border-[#1F5F43]/20 bg-[#ECFFD8]">
- <h2 className="text-lg font-semibold text-[#173126] mb-4">升降级附加赛</h2>
+ <div className="mb-6 p-4 border border-line bg-field">
+ <h2 className="text-lg font-semibold text-ink mb-4">升降级附加赛</h2>
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  {league.playoffs.map(playoff => (
  <PlayoffCard key={playoff.id} playoff={playoff} />
@@ -426,12 +426,12 @@ function LeagueDetail() {
  value={activeTab}
  onChange={(v) => setActiveTab(v as 'standings' | 'schedule' | 'stats' | 'records' | 'awards')}
  />
- 
+
  {!seasonsLoading && seasons.length > 0 && (
- <SeasonSelector 
- seasons={seasons} 
- selectedSeasonId={selectedSeasonId} 
- onChange={setSelectedSeasonId} 
+ <SeasonSelector
+ seasons={seasons}
+ selectedSeasonId={selectedSeasonId}
+ onChange={setSelectedSeasonId}
  />
  )}
  </div>
@@ -443,23 +443,23 @@ function LeagueDetail() {
  <div className="mb-4">
  <Legend league={league} />
  </div>
- 
+
  {standingsLoading ? (
  <div className="space-y-2">
  {[1, 2, 3, 4, 5].map(i => (
- <div key={i} className="h-12 bg-[#FFF8DC]/80 animate-pulse" />
+ <div key={i} className="h-12 bg-field animate-pulse" />
  ))}
  </div>
  ) : standings.length === 0 ? (
  <div className="text-center py-12">
 
- <p className="text-[#466353]">暂无积分数据</p>
+ <p className="text-dim">暂无积分数据</p>
  </div>
  ) : (
  <div className="overflow-x-auto">
  <table className="w-full">
  <thead>
- <tr className="text-left text-xs text-[#466353] border-b border-[#1F5F43]/20">
+ <tr className="text-left text-xs text-dim border-b border-line">
  <th className="py-2 px-4 font-medium">排名</th>
  <th className="py-2 px-4 font-medium">球队</th>
  <th className="py-2 px-4 font-medium text-center">赛</th>
@@ -488,7 +488,7 @@ function LeagueDetail() {
  {matchesLoading ? (
  <div className="space-y-4">
  {[1, 2, 3, 4].map(i => (
- <div key={i} className="h-28 bg-[#FFF8DC]/80 animate-pulse" />
+ <div key={i} className="h-28 bg-field animate-pulse" />
  ))}
  </div>
  ) : (
@@ -527,9 +527,9 @@ function LeagueDetail() {
  <div className="space-y-8">
  {awardsLoading ? (
    <div className="space-y-4">
-     <div className="h-10 bg-[#FFF8DC]/80 animate-pulse" />
+     <div className="h-10 bg-field animate-pulse" />
      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-       {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-[#FFF8DC]/80 animate-pulse" />)}
+       {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-field animate-pulse" />)}
      </div>
    </div>
  ) : (
@@ -537,8 +537,8 @@ function LeagueDetail() {
      {/* 联赛最佳阵容 */}
      <section >
        <div className="flex items-center gap-2 mb-4">
-         <div className="w-1 h-5 bg-[#FFC247]" />
-         <h3 className="text-lg font-bold text-[#173126]">联赛最佳阵容</h3>
+         <div className="w-1 h-5 bg-gold" />
+         <h3 className="text-lg font-bold text-ink">联赛最佳阵容</h3>
        </div>
        <TeamOfSeasonGrid
          team={leagueAwards?.team_of_season || []}
@@ -550,8 +550,8 @@ function LeagueDetail() {
      {(leagueAwards?.best_fw || leagueAwards?.best_mf || leagueAwards?.best_df || leagueAwards?.best_gk) && (
        <section >
          <div className="flex items-center gap-2 mb-4">
-           <div className="w-1 h-5 bg-[#B9EF3F]" />
-           <h3 className="text-lg font-bold text-[#173126]">联赛最佳位置</h3>
+           <div className="w-1 h-5 bg-mint" />
+           <h3 className="text-lg font-bold text-ink">联赛最佳位置</h3>
          </div>
          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
            <AwardCard award={leagueAwards?.best_fw} size="lg" />
@@ -565,8 +565,8 @@ function LeagueDetail() {
      {/* 联赛数据之王 */}
      <section >
        <div className="flex items-center gap-2 mb-4">
-         <div className="w-1 h-5 bg-[#1F5F43]" />
-         <h3 className="text-lg font-bold text-[#173126]">联赛数据之王</h3>
+         <div className="w-1 h-5 bg-action" />
+         <h3 className="text-lg font-bold text-ink">联赛数据之王</h3>
        </div>
        <DataKingsRow
          goldenBoot={leagueAwards?.golden_boot}

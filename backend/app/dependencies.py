@@ -71,7 +71,6 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    logger.info(f"Received token: {credentials.credentials[:20]}...")
     payload = decode_token(credentials.credentials)
     if not payload:
         logger.warning("Failed to decode token")
@@ -81,7 +80,6 @@ async def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    logger.info(f"Token payload: {payload}")
     
     user_id = payload.get("sub")
     if not user_id:
@@ -101,3 +99,20 @@ async def get_current_user(
         )
     
     return user
+
+
+async def optional_manager(
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    db: AsyncSession = Depends(get_db),
+) -> User | None:
+    if credentials is None:
+        return None
+    return await get_current_user(credentials, db)
+
+
+async def require_team_manager(
+    team_id: str, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)
+) -> None:
+    from app.models.team import Team
+    if not await db.scalar(select(Team.id).where(Team.id == team_id, Team.user_id == user.id).with_for_update(read=True)):
+        raise HTTPException(status_code=403, detail="仅执教该球队的经理可以访问")

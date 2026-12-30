@@ -1,0 +1,18 @@
+STA 5 kickoff 69.6
+STA 10 kickoff 75.2
+STA 15 kickoff 80.8
+STA 20 kickoff 86.5
+season 1 rows 26880
+season 5 rows 66549
+season 10 rows 116186
+one roster, one query 105 SEARCH pair_score USING PRIMARY KEY (world=? AND a=? AND b=?)
+SQLite allocated MiB 11.56
+idle days 0 decayed 0.75
+idle days 7 decayed 0.6282
+idle days 28 decayed 0.3691
+idle days 56 decayed 0.1817
+idle days 84 decayed 0.0894
+starter game 1 target 100
+starter game 2 target 95
+starter game 3 target 90
+starter game 5 target 80

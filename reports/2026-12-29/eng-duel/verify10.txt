@@ -1,0 +1,58 @@
+=== RUN   TestDuelSpotKicks
+    duel_branch_test.go:266: mirrored spot kicks 2048
+--- PASS: TestDuelSpotKicks (1.46s)
+=== RUN   TestDuelReview
+    duel_review_test.go:220: 1628 shots
+--- PASS: TestDuelReview (3.81s)
+=== RUN   TestDuelClips
+    duel_review_test.go:279: spotSave 1 13280
+    duel_review_test.go:279: alone 1 19102
+    duel_review_test.go:279: catch 3 5897
+    duel_review_test.go:279: lost 3 6344
+    duel_review_test.go:279: spotGoal 3 37616
+    duel_review_test.go:279: rush 4 8324
+    duel_review_test.go:279: second 4 20990
+    duel_review_test.go:279: screen 4 24351
+    duel_review_test.go:279: gap 5 49693
+--- PASS: TestDuelClips (0.35s)
+=== RUN   TestDuelBreaks
+    duel_review_test.go:365: open possessions 524
+--- PASS: TestDuelBreaks (13.47s)
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (13.55s)
+=== RUN   TestDuelSwitches
+    flank_review_test.go:230: 11340 completed direct switches
+--- PASS: TestDuelSwitches (55.94s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (5.22s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 134781,
+          "Corners": 248,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 116,
+          "Games": 128,
+          "Goals": 572,
+          "GroundBounces": 5855,
+          "Headers": 2244,
+          "HighSpeedChanges": 0,
+          "Injuries": 19,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7072838,
+          "LongestExtraWait": 46,
+          "MaxBallSpeed": 23.902301841124537,
+          "MaxPlayerStep": 0.5154968495281147,
+          "Offsides": 174,
+          "Red": 6,
+          "Restarts": 11246,
+          "Saves": 481,
+          "Shots": 1628,
+          "Steps": 8734493
+        }
+--- PASS: TestRoundQualification (9.27s)
+PASS
+ok  	match-engine/internal/pitch	103.284s

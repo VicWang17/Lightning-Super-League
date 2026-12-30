@@ -212,7 +212,7 @@ class LeaderboardService:
         
         # 获取联赛所在 zone
         result = await self.db.execute(
-            select(League).where(League.id == league_id)
+            select(League).options(selectinload(League.system)).where(League.id == league_id)
         )
         league = result.scalar_one_or_none()
         if not league:
@@ -224,7 +224,8 @@ class LeaderboardService:
             select(Season)
             .where(Season.status.in_([SeasonStatus.ONGOING, SeasonStatus.PENDING]))
             .where(Season.zone_id == zone_id)
-            .order_by(Season.start_date)
+            .order_by((Season.status == SeasonStatus.ONGOING).desc(), Season.start_date)
+            .limit(1)
         )
         season = season_result.scalar_one_or_none()
         return str(season.id) if season else None

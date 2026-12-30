@@ -1,0 +1,73 @@
+{
+  "sha": "a2fe4fd77bf08438e4f89ccb9ea5d33e6f2a5f9d13feb7dbe194e44fb98e9a6c",
+  "start": 201,
+  "end": 301,
+  "output": [
+    {
+      "kind": "webgl",
+      "checks": [
+        {
+          "width": 1040,
+          "frames": 101,
+          "parts": 470,
+          "drawCalls": 1,
+          "ms_median_p95": [
+            10.1,
+            15.2
+          ],
+          "js_ms_median_p95": [
+            0.1,
+            0.3
+          ],
+          "wait_ms_median_p95": [
+            10,
+            15.1
+          ]
+        },
+        {
+          "width": 1872,
+          "frames": 101,
+          "parts": 470,
+          "drawCalls": 1,
+          "ms_median_p95": [
+            18.3,
+            29.6
+          ],
+          "js_ms_median_p95": [
+            0.1,
+            0.2
+          ],
+          "wait_ms_median_p95": [
+            18.2,
+            29.4
+          ]
+        }
+      ],
+      "error": 0
+    },
+    {
+      "kind": "software",
+      "checks": [
+        {
+          "width": 1040,
+          "frames": 101,
+          "parts": 470,
+          "drawCalls": 0,
+          "ms_median_p95": [
+            2.7,
+            3.7
+          ],
+          "js_ms_median_p95": [
+            1.2,
+            1.5
+          ],
+          "wait_ms_median_p95": [
+            1.5,
+            1.8
+          ]
+        }
+      ],
+      "error": 0
+    }
+  ]
+}

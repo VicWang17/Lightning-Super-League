@@ -121,7 +121,7 @@ def _player_age(player: Player) -> int:
             return int(explicit_age)
         except (TypeError, ValueError):
             pass
-    return int(abs(getattr(player, "birth_offset", 24) or 24))
+    return 24
 
 
 class InjuryService:

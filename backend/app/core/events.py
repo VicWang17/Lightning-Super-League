@@ -291,6 +291,7 @@ class EventQueue:
             .where(EventQueueModel.id == event_id)
             .values(
                 status=EventStatus.COMPLETED.value,
+                error_msg=None,
                 processed_at=datetime.utcnow(),
             )
         )
@@ -302,6 +303,7 @@ class EventQueue:
         event_id: int,
         error_msg: str,
         max_retries: int = 3,
+        now: Optional[datetime] = None,
     ) -> None:
         """标记事件失败，或重新放回队列（若 retry_count < max_retries）"""
         from app.models.events import EventQueue as EventQueueModel
@@ -325,7 +327,7 @@ class EventQueue:
             obj.status = EventStatus.PENDING.value
             obj.error_msg = truncated_msg
             # 退避：每次重试延迟 5 秒
-            obj.scheduled_at = datetime.utcnow() + timedelta(seconds=5 * obj.retry_count)
+            obj.scheduled_at = (now or datetime.utcnow()) + timedelta(seconds=5 * obj.retry_count)
             logger.warning(f"Event retry scheduled: id={event_id}, retry={obj.retry_count}, error={error_msg}")
 
     @staticmethod

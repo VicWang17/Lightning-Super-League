@@ -1,0 +1,30 @@
+{
+  "version": "pitch/5",
+  "games": 128,
+  "launches": {
+    "pass": 97112,
+    "chip": 24251,
+    "cross": 7616,
+    "shot": 3547
+  },
+  "origins": {
+    "chip": 10857,
+    "cross": 1929,
+    "head": 1144,
+    "pass": 154,
+    "parry": 29,
+    "shot": 75,
+    "post": 9,
+    "deflection": 11
+  },
+  "headers": 14208,
+  "min": 45,
+  "max": 180,
+  "in_20_steps": {
+    "1": 12969,
+    "2": 931,
+    "3": 284,
+    "4": 24
+  },
+  "clusters": []
+}

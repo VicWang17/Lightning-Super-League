@@ -1,0 +1,14 @@
+=== RUN   TestDuelWidth
+    study_test.go:255: width 512 observations
+--- PASS: TestDuelWidth (16.23s)
+=== RUN   TestFinishPanel
+    study_test.go:255: finish 1280 observations
+--- PASS: TestFinishPanel (55.53s)
+=== RUN   TestSpacePanel
+    study_test.go:255: panel 2688 observations
+--- PASS: TestSpacePanel (145.83s)
+=== RUN   TestPressValidation
+    study_test.go:255: validation 896 observations
+--- PASS: TestPressValidation (81.84s)
+PASS
+ok  	match-engine/internal/pitch	300.226s

@@ -1,14 +1,15 @@
 """
 Player management API routes
 """
-from fastapi import APIRouter, Depends, Query
+from pydantic import Field
+from fastapi import APIRouter, Depends, Query, HTTPException
 from typing import List, Optional
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
-from app.dependencies import get_db
+from app.dependencies import get_db, get_current_user, require_team_manager
 from app.schemas import (
     ResponseSchema,
     PaginatedResponse,
@@ -279,7 +280,7 @@ async def list_players(
             short_description=p.short_description,
             race=p.race,
             avatar_url=p.avatar_url,
-            age=abs(p.birth_offset),  # TODO: 加上当前赛季序号
+            age=p.age,
             position=p.position,
             ovr=p.ovr,
             potential_letter=p.potential_letter,
@@ -388,7 +389,7 @@ async def get_player(player_id: str, db: AsyncSession = Depends(get_db)):
             position=player.position,
             height=player.height,
             birth_offset=player.birth_offset,
-            age=abs(player.birth_offset),
+            age=player.age,
             abilities=abilities,
             ovr=player.ovr,
             potential_letter=player.potential_letter,
@@ -781,8 +782,8 @@ async def get_player_recent_matches(
         else:
             competition = fixture.fixture_type.value
 
-        minutes = int(ps.get("minutes_played") or 0)
-        if not minutes:
+        minutes = ps.get("minutes_played")
+        if minutes is None:
             minutes = 70 if mr.resolution in {"extra_time", "penalties"} else 50
 
         items.append(
@@ -810,7 +811,8 @@ async def get_player_recent_matches(
                 crosses=int(ps.get("crosses", 0)),
                 dribbles=int(ps.get("dribbles", 0)),
                 tackles=int(ps.get("tackles", 0)),
-                tackles_succ=round(int(ps.get("tackles", 0)) * _accuracy_ratio(ps.get("tackle_accuracy", 0))),
+                tackles_succ=(ps["tackles_succ"] if "tackles_succ" in ps else
+                              round(int(ps.get("tackles", 0)) * _accuracy_ratio(ps.get("tackle_accuracy", 0)))),
                 interceptions=int(ps.get("interceptions", 0)),
                 clearances=int(ps.get("clearances", 0)),
                 blocks=int(ps.get("blocks", 0)),
@@ -844,23 +846,7 @@ async def get_player_contract(
     if not contract:
         return ResponseSchema(success=False, message="球员没有生效的合同", code=404)
     
-    return ResponseSchema(
-        success=True,
-        data=PlayerContractResponse(
-            player_id=contract.player_id,
-            team_id=contract.team_id,
-            contract_type=contract.contract_type,
-            start_season_number=contract.start_season_number,
-            end_season_number=contract.end_season_number,
-            wage=contract.wage,
-            recommended_wage=contract.recommended_wage,
-            wage_ratio=contract.wage_ratio,
-            release_clause=contract.release_clause,
-            squad_role=contract.squad_role,
-            status=contract.status,
-            created_at=contract.created_at,
-        ),
-    )
+    return _contract_response(contract)
 
 
 @router.post(
@@ -872,8 +858,10 @@ async def preview_contract(
     player_id: str,
     req: ContractPreviewRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """预览合同 offer，返回建议工资、满意度、工资帽压力等"""
+    await require_team_manager(req.team_id, db, user)
     contract_service = ContractService(db)
     preview = await contract_service.preview_contract_offer(
         player_id=player_id,
@@ -886,27 +874,7 @@ async def preview_contract(
     return ResponseSchema(success=True, data=preview.to_dict())
 
 
-@router.post(
-    "/{player_id}/contract/sign",
-    response_model=ResponseSchema[PlayerContractResponse],
-    summary="签约",
-)
-async def sign_contract(
-    player_id: str,
-    req: ContractSignRequest,
-    db: AsyncSession = Depends(get_db),
-):
-    """与球员签订新合同"""
-    contract_service = ContractService(db)
-    contract = await contract_service.sign_contract(
-        player_id=player_id,
-        team_id=req.team_id,
-        contract_type=req.contract_type,
-        years=req.years,
-        wage=req.wage,
-        squad_role=req.squad_role,
-        release_clause=req.release_clause,
-    )
+def _contract_response(contract):
     return ResponseSchema(
         success=True,
         data=PlayerContractResponse(
@@ -924,6 +892,40 @@ async def sign_contract(
             created_at=contract.created_at,
         ),
     )
+
+
+class ListedSigning(ContractSignRequest):
+    """Old clients may submit a player alone. Never infer a fee on their behalf."""
+    listing_id: str | None = None
+    wage: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    signing_fee: Decimal | None = None
+
+
+@router.post(
+    "/{player_id}/contract/sign",
+    response_model=ResponseSchema[PlayerContractResponse],
+    summary="签约",
+)
+async def sign_contract(
+    player_id: str,
+    req: ListedSigning,
+    db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    """与球员签订新合同"""
+    await require_team_manager(req.team_id, db, user)
+    if not req.listing_id or req.signing_fee is None or req.release_clause is not None:
+        raise HTTPException(409, "请从自由市场确认签字费。青训签约和本队续约请使用对应入口")
+    service = ContractService(db)
+    try:
+        listing, player, _, kind = await service.free_agent_offer(req.listing_id, req.team_id, lock=True)
+        if (player.id != player_id or listing.signing_fee != req.signing_fee
+                or req.contract_type.value != kind.value):
+            raise HTTPException(409, "球员、签字费或合同类型不符，请重新查看挂牌")
+        signed = await service.sign_free_agent(listing.id, req.team_id, req.years, req.wage, req.squad_role)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    return _contract_response(signed)
 
 
 @router.post(
@@ -935,8 +937,10 @@ async def renew_contract(
     player_id: str,
     req: ContractSignRequest,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     """与球员续约"""
+    await require_team_manager(req.team_id, db, user)
     contract_service = ContractService(db)
     contract = await contract_service.renew_contract(
         player_id=player_id,
@@ -946,29 +950,14 @@ async def renew_contract(
         squad_role=req.squad_role,
         release_clause=req.release_clause,
     )
-    return ResponseSchema(
-        success=True,
-        data=PlayerContractResponse(
-            player_id=contract.player_id,
-            team_id=contract.team_id,
-            contract_type=contract.contract_type,
-            start_season_number=contract.start_season_number,
-            end_season_number=contract.end_season_number,
-            wage=contract.wage,
-            recommended_wage=contract.recommended_wage,
-            wage_ratio=contract.wage_ratio,
-            release_clause=contract.release_clause,
-            squad_role=contract.squad_role,
-            status=contract.status,
-            created_at=contract.created_at,
-        ),
-    )
+    return _contract_response(contract)
 
 
 @router.post(
     "/{player_id}/contract/release",
     response_model=ResponseSchema[dict],
     summary="解约",
+    dependencies=[Depends(require_team_manager)],
 )
 async def release_player(
     player_id: str,
@@ -1217,9 +1206,9 @@ async def get_player_growth(
         .limit(1)
     )
     season = season_result.scalar_one_or_none()
-    current_age = abs(player.birth_offset)
+    current_age = player.age
     if season:
-        current_age = season.season_number + abs(player.birth_offset)
+        current_age = player.age_at(season.season_number)
 
     current_ovr = player.ovr
     peak_age = player.growth_peak_age or 28

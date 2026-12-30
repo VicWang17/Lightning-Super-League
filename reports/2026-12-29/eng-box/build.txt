@@ -1,0 +1,4 @@
+253 passed, 13657 warnings in 31.35s
+../.cache/engbox/dist/assets/Stadium-aivdTQct.js                               547.33 kB │ gzip: 139.65 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 7.48s

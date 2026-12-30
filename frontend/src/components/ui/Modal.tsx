@@ -39,7 +39,7 @@ const Modal = ({
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog
         as="div"
-        className="relative z-50"
+        className="relative z-[90]"
         onClose={closeOnOverlayClick ? onClose : () => {}}
       >
         {/* Backdrop */}
@@ -52,7 +52,7 @@ const Modal = ({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-[#173126]/38 backdrop-blur-sm" />
+          <div className="fixed inset-0 bg-night/80" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -68,24 +68,24 @@ const Modal = ({
             >
               <Dialog.Panel
                 className={clsx(
-                  'fresh-auth-card w-full transform overflow-hidden text-left align-middle transition-all',
+                  'ls-panel w-full transform text-left align-middle transition-all',
                   sizes[size]
                 )}
               >
                 {/* Header */}
                 {(title || showCloseButton) && (
-                  <div className="flex items-start justify-between px-6 py-4 border-b-2 border-[#1F5F43]/25">
+                  <div className="flex items-start justify-between px-4 sm:px-6 py-4 border-b border-line">
                     <div>
                       {title && (
                         <Dialog.Title
                           as="h3"
-                          className="text-lg font-black text-[#173126]"
+                          className="text-lg font-bold text-ink"
                         >
                           {title}
                         </Dialog.Title>
                       )}
                       {description && (
-                        <Dialog.Description className="mt-1 text-sm font-semibold text-[#466353]">
+                        <Dialog.Description className="mt-1 text-sm font-semibold text-dim">
                           {description}
                         </Dialog.Description>
                       )}
@@ -93,7 +93,7 @@ const Modal = ({
                     {showCloseButton && (
                       <button
                         onClick={onClose}
-                        className="ml-4 text-[#466353] hover:text-[#173126] transition-colors"
+                        aria-label="关闭" className="ml-4 text-dim hover:text-ink transition-colors"
                       >
                         <X className="w-5 h-5" />
                       </button>
@@ -102,11 +102,11 @@ const Modal = ({
                 )}
 
                 {/* Content */}
-                <div className="px-6 py-4">{children}</div>
+                <div className="px-4 sm:px-6 py-4">{children}</div>
 
                 {/* Footer */}
                 {footer && (
-                  <div className="flex items-center justify-end gap-3 px-6 py-4 border-t-2 border-[#1F5F43]/25 bg-[#F8FFD2]/70">
+                  <div className="flex items-center justify-end gap-3 px-4 sm:px-6 py-4 border-t border-line bg-panel">
                     {footer}
                   </div>
                 )}

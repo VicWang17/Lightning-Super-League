@@ -9,6 +9,7 @@ import { api } from '../../api/client'
 interface ContractModalProps {
   player: Player
   teamId: string
+  academyPlayerId?: string
   existingContract?: PlayerContract | null
   contractType?: 'NORMAL' | 'ROOKIE' | 'FREE'
   signingFee?: number
@@ -27,18 +28,18 @@ const SQUAD_ROLE_LABELS: Record<SquadRole, string> = {
 }
 
 const REACTION_COLORS: Record<string, string> = {
-  '非常满意': 'text-[#1F5F43]',
+  '非常满意': 'text-mint',
   '满意': 'text-emerald-300',
-  '平常': 'text-[#466353]',
-  '不满': 'text-[#C77A00]',
-  '非常不满': 'text-[#FF6F59]',
+  '平常': 'text-dim',
+  '不满': 'text-gold',
+  '非常不满': 'text-alarm',
 }
 
-export function ContractModal({ player, teamId, existingContract, contractType: propContractType, signingFee, onClose, onSuccess }: ContractModalProps) {
+export function ContractModal({ player, teamId, academyPlayerId, existingContract, contractType: propContractType, signingFee, onClose, onSuccess }: ContractModalProps) {
   const isRenewal = !!existingContract
   const isRookie = propContractType === 'ROOKIE'
   const yearOptions = isRookie ? [1, 2] : [1, 2, 3, 4]
-  const [years, setYears] = useState(isRenewal ? 2 : 2)
+  const [years, setYears] = useState(2)
   const [wage, setWage] = useState(Math.round(player.wage / 1000) * 1000)
   const [squadRole, setSquadRole] = useState<SquadRole>(isRookie ? 'youngster' : player.squad_role)
   const [preview, setPreview] = useState<ContractPreview | null>(null)
@@ -57,7 +58,9 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
         wage,
         squad_role: squadRole,
       }
-      const res = await api.previewContract(player.id, offer)
+      const res = academyPlayerId
+        ? await api.previewYouthSigning(academyPlayerId, offer)
+        : await api.previewContract(player.id, offer)
       if (res.success && res.data) {
         setPreview(res.data as ContractPreview)
       } else {
@@ -82,8 +85,10 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
         wage,
         squad_role: squadRole,
       }
-      const fn = isRenewal ? api.renewContract : api.signContract
-      const res = await fn(player.id, offer)
+      if (!academyPlayerId && !isRenewal) throw new Error('请从对应市场入口签约')
+      const res = academyPlayerId
+        ? await api.signYouthPlayer(academyPlayerId, offer)
+        : await api.renewContract(player.id, offer)
       if (res.success) {
         onSuccess()
         onClose()
@@ -107,34 +112,34 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
     <Modal isOpen={true} onClose={onClose}>
       <div className="w-full max-w-lg">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-[#173126] flex items-center gap-2">
-            {isRenewal ? '续约合同' : isRookie ? '新人合同 (ROOKIE)' : '新签合同'}
+          <h2 className="text-xl font-bold text-ink flex items-center gap-2">
+            {isRenewal ? '续约合同' : isRookie ? '青训提拔合同' : '新签合同'}
           </h2>
-          <button onClick={onClose} className="text-[#466353] hover:text-[#173126]">
+          <button onClick={onClose} className="text-dim hover:text-ink">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-4">
           {/* 球员信息 */}
-          <div className="flex items-center gap-3 p-3 bg-[#FFF8DC]/80 rounded">
+          <div className="flex items-center gap-3 p-3 bg-field rounded">
             <span className="text-lg">👤</span>
             <div>
-              <p className="font-medium text-[#173126]">{player.name}</p>
-              <p className="text-xs text-[#466353]">{player.position} · OVR {player.ovr}</p>
+              <p className="font-medium text-ink">{player.name}</p>
+              <p className="text-xs text-dim">{player.position} · OVR {player.ovr}</p>
             </div>
           </div>
 
           {/* 当前合同 */}
           {existingContract && (
             <div className="grid grid-cols-2 gap-2 text-sm">
-              <div className="p-2 bg-[#FFF8DC]/80">
-                <span className="text-[#466353]">当前工资</span>
-                <p className="text-[#173126] font-bold">€{(existingContract.wage / 1000).toFixed(0)}K</p>
+              <div className="p-2 bg-field">
+                <span className="text-dim">当前工资</span>
+                <p className="text-ink font-bold">€{(existingContract.wage / 1000).toFixed(0)}K</p>
               </div>
-              <div className="p-2 bg-[#FFF8DC]/80">
-                <span className="text-[#466353]">合同到期</span>
-                <p className="text-[#173126] font-bold">第 {existingContract.end_season_number} 赛季</p>
+              <div className="p-2 bg-field">
+                <span className="text-dim">合同到期</span>
+                <p className="text-ink font-bold">第 {existingContract.end_season_number} 赛季</p>
               </div>
             </div>
           )}
@@ -142,16 +147,16 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
           {/* 合同参数 */}
           <div className="space-y-3">
             <div>
-              <label className="text-sm text-[#466353] block mb-1">合同年限</label>
+              <label className="text-sm text-dim block mb-1">合同年限</label>
               <div className="flex gap-2">
                 {yearOptions.map(y => (
                   <button
                     key={y}
                     onClick={() => { setYears(y); setPreview(null) }}
-                    className={`px-4 py-2 text-sm border-2 transition-colors ${
+                    className={`px-4 py-2 text-sm border transition-colors ${
                       years === y
-                        ? 'border-[#1F5F43] text-[#1F5F43] bg-[#B9EF3F]/20'
-                        : 'border-[#1F5F43]/20 text-[#466353] hover:border-[#1F5F43]'
+                        ? 'border-line text-mint bg-mint/20'
+                        : 'border-line text-dim hover:border-ice'
                     }`}
                   >
                     {y} 年
@@ -161,12 +166,12 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
             </div>
 
             <div>
-              <label className="text-sm text-[#466353] block mb-1">赛季工资 (€)</label>
+              <label className="text-sm text-dim block mb-1">赛季工资 (€)</label>
               <input
                 type="number"
                 value={wage}
                 onChange={e => { setWage(Number(e.target.value)); setPreview(null) }}
-                className="w-full px-3 py-2 bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 text-[#173126] text-sm focus:border-[#1F5F43] outline-none"
+                className="w-full px-3 py-2 bg-field border border-line text-ink text-sm focus:border-ice outline-none"
                 step={1000}
                 min={0}
               />
@@ -176,7 +181,7 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
                     <button
                       key={btn.label}
                       onClick={() => { setWage(btn.value); setPreview(null) }}
-                      className="px-2 py-1 text-xs bg-[#F8FFD2] text-[#466353] hover:text-[#173126] border border-[#1F5F43]/20 hover:border-[#1F5F43] transition-colors"
+                      className="px-2 py-1 text-xs bg-panel text-dim hover:text-ink border border-line hover:border-ice transition-colors"
                     >
                       {btn.label}
                     </button>
@@ -186,11 +191,11 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
             </div>
 
             <div>
-              <label className="text-sm text-[#466353] block mb-1">阵容角色</label>
+              <label className="text-sm text-dim block mb-1">阵容角色</label>
               <select
                 value={squadRole}
                 onChange={e => { setSquadRole(e.target.value as SquadRole); setPreview(null) }}
-                className="w-full px-3 py-2 bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 text-[#173126] text-sm focus:border-[#1F5F43] outline-none"
+                className="w-full px-3 py-2 bg-field border border-line text-ink text-sm focus:border-ice outline-none"
               >
                 {Object.entries(SQUAD_ROLE_LABELS).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
@@ -202,7 +207,7 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
           {/* 预览按钮 */}
           <Button
             onClick={handlePreview}
-            disabled={loading}
+            disabled={loading || wage < 0 || !Number.isFinite(wage)}
             className="w-full"
           >
             {loading ? '计算中...' : '预览合同'}
@@ -210,38 +215,38 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
 
           {/* 预览结果 */}
           {preview && (
-            <Card className="bg-[#B9EF3F]/15 border-[#1F5F43]/25">
+            <Card className="bg-mint/15 border-line">
               <div className="space-y-2 text-sm">
                 {signingFee !== undefined && signingFee > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-[#466353]">签字费</span>
-                    <span className="text-[#1F5F43] font-bold">€{(signingFee / 1000).toFixed(0)}K</span>
+                    <span className="text-dim">签字费</span>
+                    <span className="text-mint font-bold">€{(signingFee / 1000).toFixed(0)}K</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-[#466353]">建议工资</span>
-                  <span className="text-[#173126]">€{(preview.recommended_wage / 1000).toFixed(0)}K</span>
+                  <span className="text-dim">建议工资</span>
+                  <span className="text-ink">€{(preview.recommended_wage / 1000).toFixed(0)}K</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#466353]">工资比例</span>
-                  <span className={preview.wage_ratio >= 1.0 ? 'text-[#1F5F43]' : 'text-[#C77A00]'}>
+                  <span className="text-dim">工资比例</span>
+                  <span className={preview.wage_ratio >= 1.0 ? 'text-mint' : 'text-gold'}>
                     {(preview.wage_ratio * 100).toFixed(0)}%
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#466353]">球员反应</span>
-                  <span className={REACTION_COLORS[preview.visible_reaction] || 'text-[#173126]'}>
+                  <span className="text-dim">球员反应</span>
+                  <span className={REACTION_COLORS[preview.visible_reaction] || 'text-ink'}>
                     {preview.visible_reaction}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#466353]">工资帽压力</span>
-                  <span className={preview.wage_cap_after_pct > 100 ? 'text-[#FF6F59]' : 'text-[#173126]'}>
+                  <span className="text-dim">工资帽压力</span>
+                  <span className={preview.wage_cap_after_pct > 100 ? 'text-alarm' : 'text-ink'}>
                     {preview.wage_cap_after_pct}%
                   </span>
                 </div>
                 {preview.warnings.length > 0 && (
-                  <div className="space-y-1 text-[#C77A00] pt-2 border-t border-[#1F5F43]/20">
+                  <div className="space-y-1 text-gold pt-2 border-t border-line">
                     {preview.warnings.map((w, i) => (
                       <p key={i}>{w}</p>
                     ))}
@@ -253,7 +258,7 @@ export function ContractModal({ player, teamId, existingContract, contractType: 
 
           {/* 错误 */}
           {error && (
-            <p className="text-[#FF6F59] text-sm">{error}</p>
+            <p className="text-alarm text-sm">{error}</p>
           )}
 
           {/* 提交 */}

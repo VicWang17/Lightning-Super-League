@@ -1,0 +1,16 @@
+flight,firstResult,n,flat,bend,gameMeanDiff,low,high
+bend_pass,receive,3094,402,499,0.031894,0.023311,0.040476
+bend_pass,header,3094,0,0,0,0.0,0.0
+bend_pass,intercept,3094,1902,1822,-0.028098,-0.041423,-0.014772
+bend_pass,miscontrol,3094,693,655,-0.010748,-0.021893,0.000397
+bend_pass,throw,3094,43,56,0.003627,0.000901,0.006354
+bend_chip,receive,768,420,407,-0.012146,-0.04226,0.017967
+bend_chip,header,768,80,78,-0.001542,-0.022977,0.019894
+bend_chip,intercept,768,47,22,-0.033116,-0.047522,-0.018709
+bend_chip,miscontrol,768,166,169,0.000712,-0.028366,0.029791
+bend_chip,throw,768,33,63,0.037412,0.017594,0.057229
+bend_cross,receive,338,107,95,-0.028529,-0.07448,0.017423
+bend_cross,header,338,85,98,0.061111,0.019131,0.103091
+bend_cross,intercept,338,56,57,-0.009459,-0.051473,0.032554
+bend_cross,miscontrol,338,64,59,-0.026426,-0.084508,0.031655
+bend_cross,throw,338,5,7,0.008559,-0.009154,0.026271

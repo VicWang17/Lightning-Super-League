@@ -1,0 +1,16 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (15.79s)
+PASS
+ok  	match-engine/internal/pitch	16.061s
+pitch/7 final state matches 128/128
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (14.72s)
+PASS
+ok  	match-engine/internal/pitch	14.936s
+pitch/8 final state matches 128/128
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (14.52s)
+PASS
+ok  	match-engine/internal/pitch	14.770s
+pitch/9 final state matches 128/128
+pitch/10 new vs explicit replay matched 128/128

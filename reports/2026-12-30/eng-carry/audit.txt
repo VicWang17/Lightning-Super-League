@@ -1,0 +1,83 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (26.52s)
+=== RUN   TestFirstShotStyle
+    box_test.go:194: side 0, first shots out of 63, finisher 32 creator 14
+    box_test.go:194: side 1, first shots out of 63, finisher 32 creator 14
+--- PASS: TestFirstShotStyle (0.04s)
+=== RUN   TestCarryAudit
+--- PASS: TestCarryAudit (19.63s)
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (20.13s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (7.49s)
+=== RUN   TestShotProjection
+    keeper_test.go:101: live vs projection 4096, frame 352, in 2650
+--- PASS: TestShotProjection (0.02s)
+=== RUN   TestLineAudit
+--- PASS: TestLineAudit (21.65s)
+=== RUN   TestSweptGeometry
+    qualification_test.go:78: 4096 trajectories, post 242, bar 282, clear 3508
+--- PASS: TestSweptGeometry (0.02s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.01s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 138070,
+          "Corners": 489,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 142,
+          "Games": 128,
+          "Goals": 677,
+          "GroundBounces": 7039,
+          "Headers": 2719,
+          "HighSpeedChanges": 0,
+          "Injuries": 8,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7084683,
+          "LongestExtraWait": 61,
+          "MaxBallSpeed": 28.05500225178811,
+          "MaxPlayerStep": 0.42369884559671606,
+          "Offsides": 191,
+          "Red": 2,
+          "Restarts": 10473,
+          "Saves": 731,
+          "Shots": 2160,
+          "Steps": 8731494
+        }
+--- PASS: TestRoundQualification (10.90s)
+=== RUN   TestRelayContests
+--- PASS: TestRelayContests (41.63s)
+=== RUN   TestSpaceActions
+--- PASS: TestSpaceActions (13.51s)
+=== RUN   TestStrideCensus
+--- PASS: TestStrideCensus (17.38s)
+=== RUN   TestStyleChoices
+    style_test.go:145: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.328
+    style_test.go:145: scene 0 style 1 shot/pass/loss/kept [127 0 0 1] release-or-cutoff 1.071
+    style_test.go:145: scene 0 style 2 shot/pass/loss/kept [108 5 0 15] release-or-cutoff 2.119
+    style_test.go:145: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.917
+    style_test.go:145: scene 1 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.346
+    style_test.go:145: scene 1 style 1 shot/pass/loss/kept [55 73 0 0] release-or-cutoff 0.504
+    style_test.go:145: scene 1 style 2 shot/pass/loss/kept [71 43 1 13] release-or-cutoff 1.487
+    style_test.go:145: scene 1 style 3 shot/pass/loss/kept [116 12 0 0] release-or-cutoff 0.789
+    style_test.go:145: scene 2 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.357
+    style_test.go:145: scene 2 style 1 shot/pass/loss/kept [78 50 0 0] release-or-cutoff 0.655
+    style_test.go:145: scene 2 style 2 shot/pass/loss/kept [79 49 0 0] release-or-cutoff 0.986
+    style_test.go:145: scene 2 style 3 shot/pass/loss/kept [107 20 1 0] release-or-cutoff 0.685
+    style_test.go:145: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 3 style 1 shot/pass/loss/kept [98 30 0 0] release-or-cutoff 0.298
+    style_test.go:145: scene 3 style 2 shot/pass/loss/kept [110 18 0 0] release-or-cutoff 0.433
+    style_test.go:145: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.346
+    style_test.go:145: scene 4 style 1 shot/pass/loss/kept [113 15 0 0] release-or-cutoff 0.807
+    style_test.go:145: scene 4 style 2 shot/pass/loss/kept [79 44 0 5] release-or-cutoff 1.495
+    style_test.go:145: scene 4 style 3 shot/pass/loss/kept [125 3 0 0] release-or-cutoff 0.805
+--- PASS: TestStyleChoices (0.56s)
+=== RUN   TestSpinFlight
+--- PASS: TestSpinFlight (0.00s)
+PASS
+matchedAll

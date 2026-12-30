@@ -1,0 +1,9 @@
+=== RUN   TestSpaceFlightLedger
+--- PASS: TestSpaceFlightLedger (19.50s)
+PASS
+ok  	match-engine/internal/pitch	21.665s
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 319537 events, 99112/137229 completed, 419 first time, 9681 loose
+--- PASS: TestFirstTouchRound (33.00s)
+PASS
+ok  	match-engine/internal/scorecard	34.856s

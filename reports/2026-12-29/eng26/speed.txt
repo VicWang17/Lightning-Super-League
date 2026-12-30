@@ -1,0 +1,12 @@
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/6         	      12	 123150496 ns/op	 1891766 B/op	    4273 allocs/op
+BenchmarkOutletVersions/pitch/6         	      12	 106615701 ns/op	 1891766 B/op	    4273 allocs/op
+BenchmarkOutletVersions/pitch/6         	      12	 104091601 ns/op	 1891754 B/op	    4273 allocs/op
+BenchmarkOutletVersions/pitch/7         	      12	 133103628 ns/op	 1912570 B/op	    5136 allocs/op
+BenchmarkOutletVersions/pitch/7         	      12	 103059632 ns/op	 1912570 B/op	    5136 allocs/op
+BenchmarkOutletVersions/pitch/7         	      12	 103534170 ns/op	 1912570 B/op	    5136 allocs/op
+PASS
+ok  	match-engine/internal/pitch	9.495s

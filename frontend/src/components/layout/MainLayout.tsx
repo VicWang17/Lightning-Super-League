@@ -1,44 +1,22 @@
 import { Outlet, useLocation } from 'react-router-dom'
+import { Suspense, useEffect } from 'react'
 import Header from './Header'
 import TopNav from './TopNav'
+import { BriefingProvider } from '../../hooks/useBriefing'
 
-function getPageBackground(pathname: string) {
-  if (pathname === '/dashboard') return 'dashboard'
-  if (pathname.startsWith('/mail')) return 'inbox'
-  if (/^\/team\/players\/[^/]+/.test(pathname) || /^\/players\/[^/]+/.test(pathname)) return 'player-detail'
-  if (pathname.startsWith('/team/tactics')) return 'tactics'
-  if (pathname.startsWith('/team') || pathname.startsWith('/players')) return 'locker'
-  if (pathname.startsWith('/match')) return 'match'
-  if (pathname.startsWith('/training')) return 'training'
-  if (pathname.startsWith('/leagues') || pathname.startsWith('/competitions')) return 'league'
-  if (pathname.startsWith('/cups')) return 'cup'
-  if (pathname.startsWith('/transfer')) return 'transfer'
-  if (pathname.startsWith('/youth')) return 'youth'
-  if (pathname.startsWith('/finance')) return 'finance'
-  if (pathname.startsWith('/world')) return 'world'
-  return 'default'
-}
-
-function MainLayout() {
-  const location = useLocation()
-  const pageBackground = getPageBackground(location.pathname)
-
-  return (
-    <div className="min-h-screen flex flex-col game-shell" data-page-bg={pageBackground}>
-      {/* Top Command Bar */}
-      <Header />
-
-      {/* Navigation Tab Bar */}
+export default function MainLayout() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo({ top: 0 }) }, [pathname])
+  return <BriefingProvider>
+    <div className="ls-shell">
+      <a className="ls-skip" href="#main">跳到正文</a>
       <TopNav />
-
-      {/* Main Content */}
-      <main className="game-main flex-1 overflow-auto">
-        <div className="max-w-[1400px] mx-auto p-5 lg:p-7">
-          <Outlet />
-        </div>
-      </main>
+      <div className="ls-stage">
+        <Header />
+        <main id="main" className="ls-main">
+          <Suspense fallback={<div className="ls-state" role="status">载入中…</div>}><Outlet /></Suspense>
+        </main>
+      </div>
     </div>
-  )
+  </BriefingProvider>
 }
-
-export default MainLayout

@@ -1,0 +1,45 @@
+=== RUN   TestTacticsChangeDecisionsNotLegs
+--- PASS: TestTacticsChangeDecisionsNotLegs (0.00s)
+=== RUN   TestTacticsStaminaAndRelevantSkills
+--- PASS: TestTacticsStaminaAndRelevantSkills (0.00s)
+=== RUN   TestSweptGeometry
+    qualification_test.go:78: 4096 trajectories, post 242, bar 282, clear 3508
+--- PASS: TestSweptGeometry (0.02s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 30/64
+--- PASS: TestMovingContactAndReach (0.01s)
+=== RUN   TestReceiverDoesNotBacktrack
+--- PASS: TestReceiverDoesNotBacktrack (0.00s)
+=== RUN   TestNoBlindStep
+--- PASS: TestNoBlindStep (0.00s)
+=== RUN   TestOpenLoftCanBeTakenDown
+--- PASS: TestOpenLoftCanBeTakenDown (0.00s)
+=== RUN   TestHeadWithSupport
+--- PASS: TestHeadWithSupport (0.00s)
+=== RUN   TestGroupStepRequiresCoverAndPressure
+--- PASS: TestGroupStepRequiresCoverAndPressure (0.00s)
+=== RUN   TestHandOffWhenCovered
+--- PASS: TestHandOffWhenCovered (0.00s)
+=== RUN   TestOffsideAtContactAndInvolvement
+--- PASS: TestOffsideAtContactAndInvolvement (0.00s)
+=== RUN   TestLeadAndPreparationRecovery
+--- PASS: TestLeadAndPreparationRecovery (0.00s)
+=== RUN   TestPassAwayFromCloseBlock
+--- PASS: TestPassAwayFromCloseBlock (0.00s)
+=== RUN   TestLoftNeedsAnOpenLanding
+--- PASS: TestLoftNeedsAnOpenLanding (0.00s)
+=== RUN   TestCheckingForwardCanDrawMarker
+    space_test.go:347: attack 0, goal-side target follows decoy by -0.74 m in zone, 2.95 m tight
+    space_test.go:347: attack 1, goal-side target follows decoy by -0.74 m in zone, 2.95 m tight
+--- PASS: TestCheckingForwardCanDrawMarker (0.00s)
+=== RUN   TestOutletAndRunnerAreDifferentPlayers
+--- PASS: TestOutletAndRunnerAreDifferentPlayers (0.00s)
+=== RUN   TestWindowsAreDirectional
+    windows_test.go:51: 0.4617215931458773 1.344074534322348 {0.9316340984198672 0.7208067083750538 0.5796366409911442} {-0.283306061702593 0.15071325026823212 0.5796366409911442} {-0.5796366409911442 -0.5796366409911442 0.5796366409911442}
+--- PASS: TestWindowsAreDirectional (0.00s)
+=== RUN   TestArrivalEstimate
+    windows_test.go:112: 4096 approaches, absolute prediction error median 0.169s P95 0.398s max 0.477s; matched direction tests 2048/2048
+--- PASS: TestArrivalEstimate (0.02s)
+PASS
+ok  	match-engine/internal/pitch	0.369s
+ok  	match-engine/internal/pitch	10.369s

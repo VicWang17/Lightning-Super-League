@@ -1,0 +1,2250 @@
+{
+  "group": "round1",
+  "comparison": null,
+  "version": {
+    "pitch/1": 128
+  },
+  "matches": 128,
+  "teams": 256,
+  "started_ns": 1798005961381000000,
+  "same_entire_match": 0,
+  "hz": 20,
+  "break_ticks": 6000,
+  "methods": {
+    "regular": 128
+  },
+  "goals": 556,
+  "events": 238974,
+  "events_by_type": {
+    "start": 256,
+    "pass": 70732,
+    "receive": 62116,
+    "tackle": 20957,
+    "cross": 4040,
+    "header": 8686,
+    "bounce": 15616,
+    "goal_kick": 1697,
+    "intercept": 20031,
+    "shot": 6028,
+    "save": 5986,
+    "throw": 5266,
+    "goal": 556,
+    "chip": 14182,
+    "foul": 1298,
+    "yellow": 277,
+    "dribble": 185,
+    "penalty": 124,
+    "added": 256,
+    "half": 128,
+    "post": 158,
+    "end": 128,
+    "block": 99,
+    "corner": 44,
+    "injury": 28,
+    "sub": 29,
+    "offside": 58,
+    "red": 10,
+    "tactics": 3
+  },
+  "seconds": [
+    3347.3,
+    3449.3
+  ],
+  "clock": {
+    "samples": 227,
+    "requests": 29056,
+    "warmup_probes": 0,
+    "interruptions": [
+      {
+        "elapsed": 350.063,
+        "interruption": "ConnectError"
+      },
+      {
+        "elapsed": 352.095,
+        "interruption": "ConnectError"
+      }
+    ],
+    "last_sample_s": 3457.664,
+    "p95_of_batch_p95_ms": 91.16,
+    "worst_observed_lag_ms": 2585.52,
+    "worst_batch_p95_lag_ms": 2173.65
+  },
+  "games": [
+    {
+      "index": 1,
+      "fixture": "022fa091-e33a-4cda-9a4d-2c92b340bb14",
+      "score": [
+        1,
+        3
+      ],
+      "goals_by_period": [
+        1,
+        3
+      ],
+      "half_tick": 31186,
+      "ticks": 68084,
+      "events": 1849,
+      "sha256": "a25af22ec6fedd00940ffca3546d5fe192b682bb82d7713cca3ba68c1ed8f6c5",
+      "orders": 0
+    },
+    {
+      "index": 2,
+      "fixture": "0d00ea2d-9ef9-4dc7-a9fd-9d06a83c60f8",
+      "score": [
+        4,
+        2
+      ],
+      "goals_by_period": [
+        1,
+        5
+      ],
+      "half_tick": 30826,
+      "ticks": 67832,
+      "events": 1832,
+      "sha256": "4628e017a7f78c6e2400d145ba3459275f31d910acaf0a874e0b1b22afb872bd",
+      "orders": 0
+    },
+    {
+      "index": 3,
+      "fixture": "0e5020b3-43fb-4964-b3b4-6597e9ed78b6",
+      "score": [
+        2,
+        6
+      ],
+      "goals_by_period": [
+        6,
+        2
+      ],
+      "half_tick": 31026,
+      "ticks": 67732,
+      "events": 1889,
+      "sha256": "82d48e6ec1bf176920d2afaf005c146e5a04ab227564abf6aa8c9267aba7510d",
+      "orders": 0
+    },
+    {
+      "index": 4,
+      "fixture": "0e737616-055e-4088-82b8-8a4f826eb33a",
+      "score": [
+        2,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30857,
+      "ticks": 67750,
+      "events": 1839,
+      "sha256": "9a7a7cbf0e484c6f2c743ac7858feafd2501bc3c42d8b438a147222948dbf068",
+      "orders": 0
+    },
+    {
+      "index": 5,
+      "fixture": "10ce7a5c-ff1e-4ac5-9b4e-4240ef50b6ef",
+      "score": [
+        2,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        2
+      ],
+      "half_tick": 30820,
+      "ticks": 67800,
+      "events": 1881,
+      "sha256": "ba10e0689491a008891db7b37c99bb89e02b203216505515d4ecdced5a23f173",
+      "orders": 0
+    },
+    {
+      "index": 6,
+      "fixture": "1322d1bb-d59c-4ad5-bb8f-6ab0a93aec03",
+      "score": [
+        2,
+        1
+      ],
+      "goals_by_period": [
+        3,
+        0
+      ],
+      "half_tick": 31180,
+      "ticks": 68308,
+      "events": 1843,
+      "sha256": "2e014db3a320a2e612ae9448c176f812c1dcb32b00b3c39e7704c72bd161deee",
+      "orders": 0
+    },
+    {
+      "index": 7,
+      "fixture": "132d255d-c5ad-4d26-a7ad-75492fc8293b",
+      "score": [
+        0,
+        3
+      ],
+      "goals_by_period": [
+        2,
+        1
+      ],
+      "half_tick": 31126,
+      "ticks": 68020,
+      "events": 1852,
+      "sha256": "37d94058e02f8932cef39161f9a8a7ab3972289e2963c98020a83a29c868432c",
+      "orders": 0
+    },
+    {
+      "index": 8,
+      "fixture": "13513469-b134-4d9a-b4ac-4d8d97443d8c",
+      "score": [
+        4,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        3
+      ],
+      "half_tick": 30800,
+      "ticks": 67586,
+      "events": 1986,
+      "sha256": "5c54090d3e4af45e5b2a6d12c48e8df32a0f225a40ca13f4fbe140dcbf3cb3f4",
+      "orders": 0
+    },
+    {
+      "index": 9,
+      "fixture": "167db1e9-f0bf-42f2-9594-6f44f71054aa",
+      "score": [
+        0,
+        2
+      ],
+      "goals_by_period": [
+        0,
+        2
+      ],
+      "half_tick": 30926,
+      "ticks": 67666,
+      "events": 1850,
+      "sha256": "aac5b8d6a0a2757ff1e178e5f8c3c0b4079ff04b7a83ed9bedfa79b4402becdb",
+      "orders": 0
+    },
+    {
+      "index": 10,
+      "fixture": "1876d630-dd28-46b6-9da1-eb14bcd7049e",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        0,
+        2
+      ],
+      "half_tick": 30406,
+      "ticks": 67059,
+      "events": 1952,
+      "sha256": "a2fbfa7595170152ca98b9f13e4079924722509b38aa80688de9a4248e55f27e",
+      "orders": 0
+    },
+    {
+      "index": 11,
+      "fixture": "189b93c7-fa87-4f83-9795-969df165c483",
+      "score": [
+        0,
+        5
+      ],
+      "goals_by_period": [
+        2,
+        3
+      ],
+      "half_tick": 30973,
+      "ticks": 68019,
+      "events": 1868,
+      "sha256": "8243c1deb76cd9f5cf37b2b74a09c7e861083a676be62aa82dbcb9be92dfe888",
+      "orders": 0
+    },
+    {
+      "index": 12,
+      "fixture": "194fa407-0618-4170-8598-1b29de1ef060",
+      "score": [
+        0,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        0
+      ],
+      "half_tick": 31113,
+      "ticks": 68520,
+      "events": 1837,
+      "sha256": "89ad77f7b4b18ee5c8eea05ce0ba16b081246e78a80e84e7f63fb5a0ce3846dc",
+      "orders": 0
+    },
+    {
+      "index": 13,
+      "fixture": "1b42d55d-d262-4065-9551-a63db680096f",
+      "score": [
+        0,
+        4
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 30840,
+      "ticks": 67820,
+      "events": 1912,
+      "sha256": "3b72f08e65626b114aae42b1c472185add390e9b1d5030c74af0883b806ea3ba",
+      "orders": 0
+    },
+    {
+      "index": 14,
+      "fixture": "203773d4-0896-491d-b3a2-4a5e323d4c8a",
+      "score": [
+        2,
+        4
+      ],
+      "goals_by_period": [
+        1,
+        5
+      ],
+      "half_tick": 31102,
+      "ticks": 68255,
+      "events": 1908,
+      "sha256": "e358d8d5057e3d7bfe154af08602704812211d5b5eab7cf40b48eee8693662b3",
+      "orders": 0
+    },
+    {
+      "index": 15,
+      "fixture": "21439d33-6535-40ab-8f80-5a048581a3a6",
+      "score": [
+        3,
+        2
+      ],
+      "goals_by_period": [
+        1,
+        4
+      ],
+      "half_tick": 30433,
+      "ticks": 67298,
+      "events": 1933,
+      "sha256": "2be89104f4579b2c7a70bf876bab48081069cb7ef9adfd77488f344ae341201d",
+      "orders": 0
+    },
+    {
+      "index": 16,
+      "fixture": "22de1f1c-d6c3-4472-b67d-3dced84883aa",
+      "score": [
+        3,
+        2
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 30900,
+      "ticks": 67626,
+      "events": 1894,
+      "sha256": "918935afdf695fc42f06cfe653f7e74c61a52e502f32fd1bf8d22322c0266147",
+      "orders": 0
+    },
+    {
+      "index": 17,
+      "fixture": "25d88088-f2df-4f87-a046-5b77b5b677f5",
+      "score": [
+        2,
+        1
+      ],
+      "goals_by_period": [
+        3,
+        0
+      ],
+      "half_tick": 31053,
+      "ticks": 68059,
+      "events": 1886,
+      "sha256": "535f5a293bec75701f3448f7a96ea3c960d842b70b4fc4c29b363a6108826695",
+      "orders": 0
+    },
+    {
+      "index": 18,
+      "fixture": "280edd57-63a7-475c-8025-e94709316fed",
+      "score": [
+        0,
+        7
+      ],
+      "goals_by_period": [
+        4,
+        3
+      ],
+      "half_tick": 30840,
+      "ticks": 67640,
+      "events": 1795,
+      "sha256": "02cb5112d93ad776a0bbff6ebb8804f3a4db7ff53cb395ee15995cbe2cb7c46b",
+      "orders": 0
+    },
+    {
+      "index": 19,
+      "fixture": "2a3565bc-08a9-4b37-a9cd-b880d2b80df4",
+      "score": [
+        0,
+        3
+      ],
+      "goals_by_period": [
+        1,
+        2
+      ],
+      "half_tick": 31025,
+      "ticks": 67988,
+      "events": 1886,
+      "sha256": "1ebf6cf4bd0d326e3dffe058770453de2c33459671eb860d59afc1f2489843ff",
+      "orders": 0
+    },
+    {
+      "index": 20,
+      "fixture": "2dacd958-98d3-403d-84cc-0a0252b974d6",
+      "score": [
+        4,
+        3
+      ],
+      "goals_by_period": [
+        2,
+        5
+      ],
+      "half_tick": 31033,
+      "ticks": 68460,
+      "events": 1874,
+      "sha256": "3b53da1566cd38fde7200d80bb5c403867d826d2a03638059369c46959c062b3",
+      "orders": 0
+    },
+    {
+      "index": 21,
+      "fixture": "2f031736-6a02-461b-89e0-eea40da996df",
+      "score": [
+        2,
+        2
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 30926,
+      "ticks": 67663,
+      "events": 1902,
+      "sha256": "26999676bd20254c92124333c93f6ac5a53ce22955f8e9d586251becd6807119",
+      "orders": 0
+    },
+    {
+      "index": 22,
+      "fixture": "2f064063-f722-404b-a116-88ffe0344836",
+      "score": [
+        0,
+        2
+      ],
+      "goals_by_period": [
+        0,
+        2
+      ],
+      "half_tick": 30860,
+      "ticks": 67862,
+      "events": 1840,
+      "sha256": "d951c45bb941f94254137e5498ffd5052a1d1845474c336ea691236e00ce67d9",
+      "orders": 0
+    },
+    {
+      "index": 23,
+      "fixture": "2fafaaf8-5c78-4716-861c-3487e178addf",
+      "score": [
+        1,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        0
+      ],
+      "half_tick": 30586,
+      "ticks": 67084,
+      "events": 1915,
+      "sha256": "0f1c5fb5febe887b03b66ee8a588074e55738297805f818be8f5fa6337e8d2e3",
+      "orders": 0
+    },
+    {
+      "index": 24,
+      "fixture": "313b24a2-31f5-45bd-98b9-0c19aab15156",
+      "score": [
+        2,
+        3
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 30866,
+      "ticks": 67532,
+      "events": 1906,
+      "sha256": "bfa7f0db33f83646be206d311f2c34c106db1fb2e0069b56e31241faf6477dff",
+      "orders": 0
+    },
+    {
+      "index": 25,
+      "fixture": "32ca4129-6bf7-45e7-b639-97ed6b4dc1ad",
+      "score": [
+        0,
+        5
+      ],
+      "goals_by_period": [
+        2,
+        3
+      ],
+      "half_tick": 30740,
+      "ticks": 67440,
+      "events": 1805,
+      "sha256": "7d9daad7d409e6967cc6395a5418ae4d72e375e80208510d09d134813b2fd29e",
+      "orders": 0
+    },
+    {
+      "index": 26,
+      "fixture": "340c9b24-6a11-4fd8-85af-fcb754df0a48",
+      "score": [
+        0,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        0
+      ],
+      "half_tick": 30481,
+      "ticks": 67067,
+      "events": 1909,
+      "sha256": "ad73ee5fc557bf2ada33c637e3b598e0851a18758ccd3f94c1b5824b8d263d22",
+      "orders": 0
+    },
+    {
+      "index": 27,
+      "fixture": "390c3d58-5548-4d86-b0ca-88737c16c532",
+      "score": [
+        3,
+        2
+      ],
+      "goals_by_period": [
+        2,
+        3
+      ],
+      "half_tick": 30706,
+      "ticks": 67646,
+      "events": 1894,
+      "sha256": "ba862e6ce02c73cfc198a95ba1d2d5ee95faf3bd3dd2755bc7fec508933628d9",
+      "orders": 0
+    },
+    {
+      "index": 28,
+      "fixture": "3f8bb375-d57e-40f5-970c-1328510e8277",
+      "score": [
+        1,
+        4
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 31086,
+      "ticks": 68432,
+      "events": 1855,
+      "sha256": "6d2510a03a4a56e24c1038619f5bcaf573604f0c2c610aebac839796c1940be1",
+      "orders": 0
+    },
+    {
+      "index": 29,
+      "fixture": "3f9cc017-0bea-4725-a6cc-c83fd93e00eb",
+      "score": [
+        1,
+        2
+      ],
+      "goals_by_period": [
+        1,
+        2
+      ],
+      "half_tick": 30640,
+      "ticks": 67353,
+      "events": 1903,
+      "sha256": "a5611a72697053e929de9d07f4353d6fd8b1589ce53189f923f51ce85158c1a4",
+      "orders": 0
+    },
+    {
+      "index": 30,
+      "fixture": "40485497-701a-4386-929f-8935dd036122",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        0,
+        2
+      ],
+      "half_tick": 30540,
+      "ticks": 67333,
+      "events": 1915,
+      "sha256": "c66252eb2123b296f4992a17ab4d528f334d8efbb504cc7bae6a0edc64e98951",
+      "orders": 0
+    },
+    {
+      "index": 31,
+      "fixture": "4089af5f-bad7-4569-ade8-210b40cfe517",
+      "score": [
+        4,
+        2
+      ],
+      "goals_by_period": [
+        4,
+        2
+      ],
+      "half_tick": 31395,
+      "ticks": 68248,
+      "events": 1842,
+      "sha256": "e4b90a119b018e43e293d6e95cbef2932103387bf38fda97f73a4ea56c68fbd9",
+      "orders": 0
+    },
+    {
+      "index": 32,
+      "fixture": "423c24dd-68f4-4773-85e5-372c723b78f0",
+      "score": [
+        1,
+        3
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 31186,
+      "ticks": 68092,
+      "events": 1807,
+      "sha256": "64956e83d0beacbdb07575499838a4699af35d63e8a042a0a2d853ca88a8222b",
+      "orders": 0
+    },
+    {
+      "index": 33,
+      "fixture": "46137e0b-9a10-4428-a0af-ced9e469c5f0",
+      "score": [
+        7,
+        0
+      ],
+      "goals_by_period": [
+        3,
+        4
+      ],
+      "half_tick": 31068,
+      "ticks": 68261,
+      "events": 1841,
+      "sha256": "89f52d50c70d32e78265198d5d28e89054585e8448e14457f5398b28b7718cb6",
+      "orders": 0
+    },
+    {
+      "index": 34,
+      "fixture": "4a0d096b-0407-477f-8586-b7689ee6d18f",
+      "score": [
+        3,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        3
+      ],
+      "half_tick": 31064,
+      "ticks": 68147,
+      "events": 1827,
+      "sha256": "6a8ac10325bd1520d35ed2e01b07bb5b60a3b74a1ead82feb3b4b16dc298147a",
+      "orders": 0
+    },
+    {
+      "index": 35,
+      "fixture": "4a6d97f6-d863-4be2-9d7f-a01184d31d2e",
+      "score": [
+        5,
+        6
+      ],
+      "goals_by_period": [
+        6,
+        5
+      ],
+      "half_tick": 31145,
+      "ticks": 68113,
+      "events": 1780,
+      "sha256": "a83d401f1d9a213e30869a45f7e5b86a7791575c52d48f4a1e98a7f8f05861a9",
+      "orders": 0
+    },
+    {
+      "index": 36,
+      "fixture": "4b8e5ec3-e653-4f2d-822b-e9331ae7c024",
+      "score": [
+        8,
+        0
+      ],
+      "goals_by_period": [
+        4,
+        4
+      ],
+      "half_tick": 31113,
+      "ticks": 68273,
+      "events": 1954,
+      "sha256": "205a5165f145add898409fee24c0bc5a7f713354bb1e88b111bb745a65b44707",
+      "orders": 0
+    },
+    {
+      "index": 37,
+      "fixture": "4d1e7e64-0e6d-4fb8-88cd-50ca1c53ebf1",
+      "score": [
+        0,
+        5
+      ],
+      "goals_by_period": [
+        2,
+        3
+      ],
+      "half_tick": 30760,
+      "ticks": 67700,
+      "events": 1815,
+      "sha256": "06c261c334c47f2970c6644a90fa08ea26601eb2488c564fbd0b7d2852171f39",
+      "orders": 0
+    },
+    {
+      "index": 38,
+      "fixture": "4e3dd80e-67b8-48bf-abb8-ba0370186518",
+      "score": [
+        6,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        5
+      ],
+      "half_tick": 30913,
+      "ticks": 68106,
+      "events": 1921,
+      "sha256": "8094b5abee5b3f514c1eb78d2d1cd242cae2743f37bc20cb07a690eac295f323",
+      "orders": 0
+    },
+    {
+      "index": 39,
+      "fixture": "513f511c-35ab-4de3-b7ac-ac5e985f80c3",
+      "score": [
+        0,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        0
+      ],
+      "half_tick": 30713,
+      "ticks": 67413,
+      "events": 1823,
+      "sha256": "f2e5b272d30b85801de13b1999f8c57ed14e86d1352e6ebec644e82c481fae79",
+      "orders": 0
+    },
+    {
+      "index": 40,
+      "fixture": "53f84b5f-cdad-4f89-b31b-cd4b5e52f5ff",
+      "score": [
+        2,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        2
+      ],
+      "half_tick": 30806,
+      "ticks": 67492,
+      "events": 1925,
+      "sha256": "ec8170567c4df7785972c6853a51b2291de8ff6a73894f36e481d68b82a53c7d",
+      "orders": 0
+    },
+    {
+      "index": 41,
+      "fixture": "54a41905-a9a0-4cdb-a4eb-504d9ea78a13",
+      "score": [
+        1,
+        3
+      ],
+      "goals_by_period": [
+        3,
+        1
+      ],
+      "half_tick": 30955,
+      "ticks": 67885,
+      "events": 1876,
+      "sha256": "178f20b9d350eb1dd604ab4a2b5dab115596d8f0d8c83aa930ffe30b57ba6b92",
+      "orders": 0
+    },
+    {
+      "index": 42,
+      "fixture": "558675bd-92c9-4aee-8bea-7a335e0f6706",
+      "score": [
+        5,
+        4
+      ],
+      "goals_by_period": [
+        4,
+        5
+      ],
+      "half_tick": 31486,
+      "ticks": 68986,
+      "events": 1840,
+      "sha256": "e9378f77893e7a8d1d1076f392ad16d104c6455aecac4e9ab1aa8c2c1d018181",
+      "orders": 0
+    },
+    {
+      "index": 43,
+      "fixture": "569b2613-db91-4e95-996c-154d4ab2c7db",
+      "score": [
+        0,
+        6
+      ],
+      "goals_by_period": [
+        2,
+        4
+      ],
+      "half_tick": 30793,
+      "ticks": 67885,
+      "events": 1989,
+      "sha256": "559eab2f0f31caee8c02ea8dc08c5a5b6a0e46d986f69a95c550c9f7785de582",
+      "orders": 0
+    },
+    {
+      "index": 44,
+      "fixture": "58197de1-0966-4e00-8e08-7c6c64e84c54",
+      "score": [
+        7,
+        1
+      ],
+      "goals_by_period": [
+        3,
+        5
+      ],
+      "half_tick": 31103,
+      "ticks": 68515,
+      "events": 1813,
+      "sha256": "18c302c7c04f9855e4b60562f632c91d1c43905af710b5da2d7edb90099ad127",
+      "orders": 0
+    },
+    {
+      "index": 45,
+      "fixture": "598c3087-71b1-49de-8c68-7d66d5d232f9",
+      "score": [
+        2,
+        3
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 30873,
+      "ticks": 67613,
+      "events": 1820,
+      "sha256": "37f07b5995eaba19f5a5ea771644a4ca9c293d7bccece8ceb8b46f10b07385d3",
+      "orders": 0
+    },
+    {
+      "index": 46,
+      "fixture": "5d5a0242-9272-4415-9e0c-23e16a7ce195",
+      "score": [
+        3,
+        2
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 31106,
+      "ticks": 68159,
+      "events": 1752,
+      "sha256": "d5fe12fdd4352e60bc43ac7134788e685612df20a0943363cc46a81a03b2ab29",
+      "orders": 0
+    },
+    {
+      "index": 47,
+      "fixture": "5d65d900-2c4d-40ec-b440-ca4e7bf05918",
+      "score": [
+        3,
+        3
+      ],
+      "goals_by_period": [
+        6,
+        0
+      ],
+      "half_tick": 30880,
+      "ticks": 67546,
+      "events": 1903,
+      "sha256": "6862cf65b55ba19d71fe15cb13b7ca3e97dd0228a4dfeee9acadd32ccf232128",
+      "orders": 0
+    },
+    {
+      "index": 48,
+      "fixture": "6074d040-eef2-46b2-925a-dcf439856f9a",
+      "score": [
+        5,
+        5
+      ],
+      "goals_by_period": [
+        5,
+        5
+      ],
+      "half_tick": 31080,
+      "ticks": 68026,
+      "events": 1893,
+      "sha256": "21dce935c94491f0b012d8cdceaf44848b10fffe1be6af0519ad1dd9006eb487",
+      "orders": 0
+    },
+    {
+      "index": 49,
+      "fixture": "628d9a67-3510-401c-874c-980d976da429",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        2,
+        0
+      ],
+      "half_tick": 30714,
+      "ticks": 67387,
+      "events": 1839,
+      "sha256": "ef3ee1429a8a0faa1fc0a667ad5ea9e3393b9fae60c23d4a8b6844aaf1bbde45",
+      "orders": 0
+    },
+    {
+      "index": 50,
+      "fixture": "63cc1a0d-728d-43ca-b306-0223479d9690",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30666,
+      "ticks": 67439,
+      "events": 1841,
+      "sha256": "ac2a67ae76ecb603e61399eae35c3374610ca290ba9c4346f256f8def4a4b8af",
+      "orders": 0
+    },
+    {
+      "index": 51,
+      "fixture": "64cd6999-7ad2-4723-a780-3d498bcf3469",
+      "score": [
+        3,
+        1
+      ],
+      "goals_by_period": [
+        4,
+        0
+      ],
+      "half_tick": 31313,
+      "ticks": 68359,
+      "events": 1809,
+      "sha256": "f45a40cc0491164aaa787a7d7df385e2a05636f65f0304435bfb7e3ec5977f39",
+      "orders": 0
+    },
+    {
+      "index": 52,
+      "fixture": "6501e1a5-16a5-4f0b-9741-c5938cfc9ee4",
+      "score": [
+        1,
+        4
+      ],
+      "goals_by_period": [
+        2,
+        3
+      ],
+      "half_tick": 30960,
+      "ticks": 67869,
+      "events": 1844,
+      "sha256": "e38af7c16a2d4f3b7613230ae99b6215d7de439c9d06437ceff48451dc172262",
+      "orders": 0
+    },
+    {
+      "index": 53,
+      "fixture": "65990204-8184-4ed9-9ed9-3e441af6eefb",
+      "score": [
+        2,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        2
+      ],
+      "half_tick": 31120,
+      "ticks": 68066,
+      "events": 1872,
+      "sha256": "4f2c4b87325e319bb65e495dd028948e7df5954a109589a5e0ea8edb6cef1d02",
+      "orders": 0
+    },
+    {
+      "index": 54,
+      "fixture": "66979b46-5138-4e0b-a404-e739d7e40909",
+      "score": [
+        1,
+        2
+      ],
+      "goals_by_period": [
+        0,
+        3
+      ],
+      "half_tick": 30867,
+      "ticks": 67867,
+      "events": 1853,
+      "sha256": "50fe5e1a5d9b34a591af4ad311465cd51ac1b099222c55276e3ed880740305de",
+      "orders": 0
+    },
+    {
+      "index": 55,
+      "fixture": "692bb54a-1033-4e61-ad7f-0973b05e31c3",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30546,
+      "ticks": 67246,
+      "events": 1951,
+      "sha256": "f853fa1c81a7b9107e28fad5532776d065ec5a6f31be4488c46fb32c1fa6d10f",
+      "orders": 0
+    },
+    {
+      "index": 56,
+      "fixture": "6a621bdc-223b-48da-b75e-79b02b544e25",
+      "score": [
+        0,
+        2
+      ],
+      "goals_by_period": [
+        0,
+        2
+      ],
+      "half_tick": 30613,
+      "ticks": 67179,
+      "events": 1923,
+      "sha256": "2add44bbdde016dfa019e8bb47860af0b1c7eb87ec28e38f6ddac0a78e978ec7",
+      "orders": 0
+    },
+    {
+      "index": 57,
+      "fixture": "6c2236f9-d30a-4646-ba8b-678f43728520",
+      "score": [
+        6,
+        2
+      ],
+      "goals_by_period": [
+        5,
+        3
+      ],
+      "half_tick": 30860,
+      "ticks": 67759,
+      "events": 1861,
+      "sha256": "8ac8243bed9c4476c5311909ce8d42a7f2cc037b6204e355d96e0bf2fe8a6e1d",
+      "orders": 0
+    },
+    {
+      "index": 58,
+      "fixture": "6da6f0cf-2f0a-4a1c-b654-3086326d427d",
+      "score": [
+        4,
+        1
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 30789,
+      "ticks": 67562,
+      "events": 1827,
+      "sha256": "65b98c3024e0dfe6b4d4fd3b02f0dcc01bf69ef30a87aa089092a72b53fcb4ef",
+      "orders": 0
+    },
+    {
+      "index": 59,
+      "fixture": "6e312672-fd2b-43f7-99c7-78317fe8ec52",
+      "score": [
+        1,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        1
+      ],
+      "half_tick": 30513,
+      "ticks": 67021,
+      "events": 1922,
+      "sha256": "0390b690811d9d2619ec802e2e0663d9d53dace3434e8a13c4fdfe41255cfdba",
+      "orders": 0
+    },
+    {
+      "index": 60,
+      "fixture": "76837f7f-9462-428f-a1f9-ae044023d317",
+      "score": [
+        4,
+        3
+      ],
+      "goals_by_period": [
+        3,
+        4
+      ],
+      "half_tick": 30733,
+      "ticks": 67346,
+      "events": 1916,
+      "sha256": "405bbcbcacba3dc2e0456596b5ca3a51cb1dbfc82d27873d47cfff9107612f3e",
+      "orders": 0
+    },
+    {
+      "index": 61,
+      "fixture": "7a1fa9b2-7f52-4ab2-add4-9a6f2cc93746",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30653,
+      "ticks": 67426,
+      "events": 1945,
+      "sha256": "e8d69601ee897995cd947283ed38f53360bcada46c3eed071d4ae16e26f91b48",
+      "orders": 0
+    },
+    {
+      "index": 62,
+      "fixture": "7b81ac1c-0a49-4f37-9c42-d639354cab92",
+      "score": [
+        4,
+        0
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 30940,
+      "ticks": 67680,
+      "events": 1812,
+      "sha256": "300306e3bba784c62fe51951c609697d630c8c1e3c8ab6e9d69db00955825e5a",
+      "orders": 0
+    },
+    {
+      "index": 63,
+      "fixture": "7cb2a7c4-2ecf-4a73-88f0-c1172ac4e613",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        2,
+        0
+      ],
+      "half_tick": 30887,
+      "ticks": 67733,
+      "events": 1910,
+      "sha256": "e9bfe4bd1da66243eb44c6a2717a782862dc4b950f529d9b03ae03cdc6a46d17",
+      "orders": 0
+    },
+    {
+      "index": 64,
+      "fixture": "85e30911-0033-4336-a4a4-fc1e36fb4a43",
+      "score": [
+        0,
+        7
+      ],
+      "goals_by_period": [
+        5,
+        2
+      ],
+      "half_tick": 30993,
+      "ticks": 67820,
+      "events": 1816,
+      "sha256": "71e4f73f09c4f32a195ffe47f290e91f790e0d2d3dd2a2398a819c8745356d15",
+      "orders": 0
+    },
+    {
+      "index": 65,
+      "fixture": "86082d5a-309a-4f0f-bafd-8795ac7e2b5f",
+      "score": [
+        0,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        0
+      ],
+      "half_tick": 30600,
+      "ticks": 67086,
+      "events": 1934,
+      "sha256": "2101ca552b4f1a9c4a97e18716eafd14338debd556bcea537fc6c3ba9cd7b0ad",
+      "orders": 0
+    },
+    {
+      "index": 66,
+      "fixture": "8739a051-1713-4f06-a656-9d3075089bb1",
+      "score": [
+        1,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        0
+      ],
+      "half_tick": 30460,
+      "ticks": 67146,
+      "events": 1928,
+      "sha256": "1c914280919f7a17ceb51f0808c519ddaea9b7df9cec6c78b58f85c086e1167d",
+      "orders": 0
+    },
+    {
+      "index": 67,
+      "fixture": "88182d8e-9615-4668-8539-e763d12134e0",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30706,
+      "ticks": 67432,
+      "events": 1874,
+      "sha256": "b73c06335fb7cf9fed4f9cf9ecd9a33a1fc9fd32355109880c846b881ef3c43d",
+      "orders": 0
+    },
+    {
+      "index": 68,
+      "fixture": "8851b254-7ceb-453b-8010-f2828bac41a7",
+      "score": [
+        2,
+        2
+      ],
+      "goals_by_period": [
+        4,
+        0
+      ],
+      "half_tick": 30916,
+      "ticks": 67529,
+      "events": 1852,
+      "sha256": "eb58af5be41289be7ca2a7a86eb942ba26b9b3db381332b902626bbdbf65d564",
+      "orders": 0
+    },
+    {
+      "index": 69,
+      "fixture": "887038a0-f06b-42ec-9e91-548a00177cbe",
+      "score": [
+        0,
+        5
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 31120,
+      "ticks": 68081,
+      "events": 1924,
+      "sha256": "55601576f11cc9a9f48362e3fef8177feb9497c5a42321488d181895a5f20432",
+      "orders": 3
+    },
+    {
+      "index": 70,
+      "fixture": "8b7052bd-7e2c-4434-89f0-840b939a721f",
+      "score": [
+        0,
+        4
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 30813,
+      "ticks": 67559,
+      "events": 1819,
+      "sha256": "19e5baf8485b57c2986e9a6f73efc636a70f6481f693681277a013828178652a",
+      "orders": 0
+    },
+    {
+      "index": 71,
+      "fixture": "91505bcf-0e07-420d-8604-d2037299f072",
+      "score": [
+        0,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        0
+      ],
+      "half_tick": 30486,
+      "ticks": 67059,
+      "events": 1931,
+      "sha256": "6cc06d27e55c1f75bb3560f6924ad97af5ab469bfcad57313fd54e1b195a3d64",
+      "orders": 0
+    },
+    {
+      "index": 72,
+      "fixture": "9368a58d-0988-4d45-9506-63937f7f8c34",
+      "score": [
+        3,
+        2
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 31093,
+      "ticks": 68227,
+      "events": 1867,
+      "sha256": "f347da1c26f6730706b520a2fb53b2af4f8fa05669959ab46be82c5fdf27b41f",
+      "orders": 0
+    },
+    {
+      "index": 73,
+      "fixture": "94236636-ebad-4254-902e-12f7394824ef",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        2,
+        0
+      ],
+      "half_tick": 31083,
+      "ticks": 67839,
+      "events": 1821,
+      "sha256": "c0bf20af7a51cfd95f6a30bd83d45026c124ae5e6c2609b5ff1859223923eed3",
+      "orders": 0
+    },
+    {
+      "index": 74,
+      "fixture": "9564d1fd-d681-471b-a045-20e70c08800d",
+      "score": [
+        1,
+        3
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 30546,
+      "ticks": 67412,
+      "events": 1861,
+      "sha256": "6f9c6996f89875ad6d44b447fdc1f1a62481527cefd9f5ffdcf54acbae48857b",
+      "orders": 0
+    },
+    {
+      "index": 75,
+      "fixture": "9772941a-6ffe-4bc4-8e62-1ceeee9bb574",
+      "score": [
+        0,
+        3
+      ],
+      "goals_by_period": [
+        1,
+        2
+      ],
+      "half_tick": 30880,
+      "ticks": 68073,
+      "events": 1913,
+      "sha256": "2fb3b7e874e5425f7924b5bd75ae772096ccff8e0bcd1b0b58bc4465dac0c4f5",
+      "orders": 0
+    },
+    {
+      "index": 76,
+      "fixture": "979dc12e-8d4b-48ba-984a-63f91f9ba488",
+      "score": [
+        1,
+        2
+      ],
+      "goals_by_period": [
+        1,
+        2
+      ],
+      "half_tick": 30820,
+      "ticks": 67540,
+      "events": 1807,
+      "sha256": "64686cc52ea2e953743d67a15bebea66569818438230a8b45544ffd1c36ab7fa",
+      "orders": 0
+    },
+    {
+      "index": 77,
+      "fixture": "97c2283d-4f99-4f97-8dd2-3616b46eb644",
+      "score": [
+        4,
+        1
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 31120,
+      "ticks": 67923,
+      "events": 1828,
+      "sha256": "932d6560927aae8be5091213c408698983aeda32255735a99aad80fbb4f575b5",
+      "orders": 0
+    },
+    {
+      "index": 78,
+      "fixture": "989a5518-898a-4bf7-8350-1386a0aab255",
+      "score": [
+        2,
+        4
+      ],
+      "goals_by_period": [
+        4,
+        2
+      ],
+      "half_tick": 31033,
+      "ticks": 68000,
+      "events": 1838,
+      "sha256": "ae39d6059a55c26d52fbd7beea5ed75109becd41ab4b5cddb452d64ff1cefd16",
+      "orders": 0
+    },
+    {
+      "index": 79,
+      "fixture": "98eaf700-c6b6-4c72-83e5-82463cb6f41f",
+      "score": [
+        2,
+        3
+      ],
+      "goals_by_period": [
+        5,
+        0
+      ],
+      "half_tick": 30840,
+      "ticks": 67513,
+      "events": 1817,
+      "sha256": "a621c55398dc3531a7382e7769e3dabf0f67af098d2e414b7f5aee08ce261620",
+      "orders": 0
+    },
+    {
+      "index": 80,
+      "fixture": "9d9f163b-0c9d-44f2-b503-5d4c5227abcb",
+      "score": [
+        3,
+        1
+      ],
+      "goals_by_period": [
+        3,
+        1
+      ],
+      "half_tick": 30920,
+      "ticks": 67633,
+      "events": 1819,
+      "sha256": "6f39d98ddb21a08a27677c2b40ef689fe5ae4f1b6d69012ad0907f888a6a3ba9",
+      "orders": 0
+    },
+    {
+      "index": 81,
+      "fixture": "9ddf99b6-7ad3-4188-adec-6184f983006c",
+      "score": [
+        1,
+        2
+      ],
+      "goals_by_period": [
+        1,
+        2
+      ],
+      "half_tick": 30873,
+      "ticks": 67846,
+      "events": 1890,
+      "sha256": "f456062eccb34cf02879847f86d3075dfd0b61fd3dd63665862fc168d4855223",
+      "orders": 0
+    },
+    {
+      "index": 82,
+      "fixture": "9e81ee6f-3471-4383-8c03-2f7289e6f991",
+      "score": [
+        1,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        1
+      ],
+      "half_tick": 30533,
+      "ticks": 66946,
+      "events": 1932,
+      "sha256": "4e9d505367973eb2cd9662dbd4cc6510253be2bfc9e210a1ecbf86e074753fb6",
+      "orders": 0
+    },
+    {
+      "index": 83,
+      "fixture": "9ffeb269-2f8c-4231-9860-3ef48dd5a312",
+      "score": [
+        2,
+        0
+      ],
+      "goals_by_period": [
+        2,
+        0
+      ],
+      "half_tick": 31046,
+      "ticks": 68099,
+      "events": 1834,
+      "sha256": "d18d0a4fac86027594fba3100cb4e35dc9106067bebbfa41117892234d54b0fa",
+      "orders": 0
+    },
+    {
+      "index": 84,
+      "fixture": "a49f1b6e-d4eb-43b5-8a27-524b5316da33",
+      "score": [
+        4,
+        3
+      ],
+      "goals_by_period": [
+        4,
+        3
+      ],
+      "half_tick": 30804,
+      "ticks": 67564,
+      "events": 1876,
+      "sha256": "3c9579dfe147eacdd11ec1f777b4cd61f98e1c48f9f0030b27cb198f23f51800",
+      "orders": 0
+    },
+    {
+      "index": 85,
+      "fixture": "a641d948-fcfc-4366-bfef-960d40d74150",
+      "score": [
+        4,
+        5
+      ],
+      "goals_by_period": [
+        2,
+        7
+      ],
+      "half_tick": 30666,
+      "ticks": 67599,
+      "events": 1876,
+      "sha256": "907d092e707ebd9cf592039f7ff91f8cb2ca58ef802e0b02273312ee23285d0c",
+      "orders": 0
+    },
+    {
+      "index": 86,
+      "fixture": "a7f97a60-91ea-46fb-8189-87c983c4a2ed",
+      "score": [
+        1,
+        6
+      ],
+      "goals_by_period": [
+        4,
+        3
+      ],
+      "half_tick": 31081,
+      "ticks": 68164,
+      "events": 1840,
+      "sha256": "8c9ea38f2be28eef5167d78c8e3491d6a5a55f7ab60a8e68364889ca8afdd2d0",
+      "orders": 0
+    },
+    {
+      "index": 87,
+      "fixture": "aa9c6e0e-b375-4fe8-b3d4-59f09c67b5bb",
+      "score": [
+        2,
+        2
+      ],
+      "goals_by_period": [
+        3,
+        1
+      ],
+      "half_tick": 30746,
+      "ticks": 67519,
+      "events": 1914,
+      "sha256": "a365f3a2eb394616823618e28fd75c429ee6b72b809b6ae595861d7a92bfd1fc",
+      "orders": 0
+    },
+    {
+      "index": 88,
+      "fixture": "add7a9c3-b028-4f85-b784-88dbcb7462ae",
+      "score": [
+        1,
+        3
+      ],
+      "goals_by_period": [
+        4,
+        0
+      ],
+      "half_tick": 31020,
+      "ticks": 67573,
+      "events": 1845,
+      "sha256": "8a405e672541395daac3e3bfdaaa6bf6986a453a1e4bcb72fc0854945d6d306b",
+      "orders": 0
+    },
+    {
+      "index": 89,
+      "fixture": "af520518-2609-4ca9-875f-2aad58ca745f",
+      "score": [
+        0,
+        4
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 30733,
+      "ticks": 67746,
+      "events": 1848,
+      "sha256": "51ef48f34b8ecfd43ff5897b82598c7bf77daf1fc4530a27cc4f50bd5ba30a1f",
+      "orders": 0
+    },
+    {
+      "index": 90,
+      "fixture": "b9a689da-cd3a-49b6-a67c-3b24eab2740f",
+      "score": [
+        2,
+        0
+      ],
+      "goals_by_period": [
+        2,
+        0
+      ],
+      "half_tick": 30659,
+      "ticks": 67192,
+      "events": 1902,
+      "sha256": "c44000ea1415e10b101b786912fc74a87e7e8b1ff6d3d9d4fbb9ec63236ee43b",
+      "orders": 0
+    },
+    {
+      "index": 91,
+      "fixture": "ba6a745f-33ee-42aa-aa85-c89c2787d234",
+      "score": [
+        0,
+        2
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30637,
+      "ticks": 67165,
+      "events": 1915,
+      "sha256": "fc0743c16a593f24eabecab8d1a36ddb612b5d792d68354d35212b82fe5cd4bd",
+      "orders": 0
+    },
+    {
+      "index": 92,
+      "fixture": "bc7fb930-9deb-4e31-9f8d-5f0833fd1378",
+      "score": [
+        5,
+        0
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 31066,
+      "ticks": 68079,
+      "events": 1936,
+      "sha256": "2a56cb193a3e58b8c7413666afabf00a34dc96934674ebbc816f05f71399aaed",
+      "orders": 0
+    },
+    {
+      "index": 93,
+      "fixture": "c4e57704-3bb3-47e7-bf39-70c250df7321",
+      "score": [
+        0,
+        7
+      ],
+      "goals_by_period": [
+        3,
+        4
+      ],
+      "half_tick": 31446,
+      "ticks": 68528,
+      "events": 1811,
+      "sha256": "f66d3a144ab5ba45ffbbb71b3e8d2fc382b2e5134c323341d27a7a0fc5bc2c2d",
+      "orders": 0
+    },
+    {
+      "index": 94,
+      "fixture": "cb0c224d-7b5e-4eb2-9027-32a959bab0d0",
+      "score": [
+        3,
+        2
+      ],
+      "goals_by_period": [
+        2,
+        3
+      ],
+      "half_tick": 30786,
+      "ticks": 67526,
+      "events": 1915,
+      "sha256": "859beb2011a50788ab816bc98afc32ee3d94b0bdaa56fee12befdcb8ee4c7e69",
+      "orders": 0
+    },
+    {
+      "index": 95,
+      "fixture": "cb21699b-cca0-4a53-a406-a48bffd59d40",
+      "score": [
+        5,
+        0
+      ],
+      "goals_by_period": [
+        2,
+        3
+      ],
+      "half_tick": 31176,
+      "ticks": 68189,
+      "events": 1820,
+      "sha256": "79445576e27531488102c21d694678cdc127089e0ea4797bf9a8c76758f14ac3",
+      "orders": 0
+    },
+    {
+      "index": 96,
+      "fixture": "d08feb85-a7e9-404b-99b1-82ee015e29fa",
+      "score": [
+        2,
+        4
+      ],
+      "goals_by_period": [
+        2,
+        4
+      ],
+      "half_tick": 31246,
+      "ticks": 68346,
+      "events": 1839,
+      "sha256": "0ec6570a66ff69f11eedbcb0075e9a68a695e41d4e3775c622f165f8b2563d45",
+      "orders": 0
+    },
+    {
+      "index": 97,
+      "fixture": "d0be55f8-9712-4874-9444-ce7ad06a9289",
+      "score": [
+        1,
+        7
+      ],
+      "goals_by_period": [
+        6,
+        2
+      ],
+      "half_tick": 31275,
+      "ticks": 68301,
+      "events": 1797,
+      "sha256": "8e8f0e5349ba0e34ae948890263e50d56cbd49f19f36189b77e24471eefad09c",
+      "orders": 0
+    },
+    {
+      "index": 98,
+      "fixture": "d0f2f8de-8743-427e-8f8d-e395e2373487",
+      "score": [
+        2,
+        4
+      ],
+      "goals_by_period": [
+        4,
+        2
+      ],
+      "half_tick": 31263,
+      "ticks": 68366,
+      "events": 1850,
+      "sha256": "f8d88d9bef45bbe1a67f1dda71debdf2cc397e564f22b4d5d36c816fff0c0a8b",
+      "orders": 0
+    },
+    {
+      "index": 99,
+      "fixture": "d1a00d6a-84ac-49b6-8375-add5e3d5e2c1",
+      "score": [
+        5,
+        1
+      ],
+      "goals_by_period": [
+        4,
+        2
+      ],
+      "half_tick": 31140,
+      "ticks": 68253,
+      "events": 1873,
+      "sha256": "32b5cf636ecd21868f9dd1778eb6a57b0194664f664c406452b9a5dd597ba84f",
+      "orders": 0
+    },
+    {
+      "index": 100,
+      "fixture": "d42be4fe-f701-4f18-b824-5eb052a90105",
+      "score": [
+        2,
+        2
+      ],
+      "goals_by_period": [
+        3,
+        1
+      ],
+      "half_tick": 30973,
+      "ticks": 68135,
+      "events": 1868,
+      "sha256": "6de9cadcd68657b11756fe22f4dcfa1482feb11afb30252f127fbc784e113d73",
+      "orders": 0
+    },
+    {
+      "index": 101,
+      "fixture": "d4b5f68d-d364-42ce-a58d-dab9b42cd083",
+      "score": [
+        0,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        0
+      ],
+      "half_tick": 30746,
+      "ticks": 67532,
+      "events": 1790,
+      "sha256": "425947a0aba7381f15fc9f37a0de8d623784a8e03d4ff99c39fdc19bac006b47",
+      "orders": 0
+    },
+    {
+      "index": 102,
+      "fixture": "d62b58e8-6497-4af6-aa7d-af7dc8220bae",
+      "score": [
+        2,
+        3
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 31313,
+      "ticks": 68429,
+      "events": 1904,
+      "sha256": "5d016ce68eeafb858e70b57c1c44438bf2c82ae07e891c3fd6ad9d5b934c4b73",
+      "orders": 0
+    },
+    {
+      "index": 103,
+      "fixture": "d665fca7-6840-475b-a9f9-3beaa3e4ea36",
+      "score": [
+        0,
+        3
+      ],
+      "goals_by_period": [
+        2,
+        1
+      ],
+      "half_tick": 31286,
+      "ticks": 68392,
+      "events": 1831,
+      "sha256": "d6d13e32f33787ab64c7abfcdae5d3572269855daad291d6e33a38ab196f5522",
+      "orders": 0
+    },
+    {
+      "index": 104,
+      "fixture": "da26edd1-3d9b-4d9b-911d-842272c1f4c6",
+      "score": [
+        5,
+        1
+      ],
+      "goals_by_period": [
+        4,
+        2
+      ],
+      "half_tick": 31046,
+      "ticks": 67846,
+      "events": 1829,
+      "sha256": "4da8908bb8ab6597eff8accd1dda96738338366580532e8faac15582509040b6",
+      "orders": 0
+    },
+    {
+      "index": 105,
+      "fixture": "dad5fb8e-f8ae-42b0-b679-7d7a6ea51813",
+      "score": [
+        5,
+        0
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 31060,
+      "ticks": 68120,
+      "events": 1932,
+      "sha256": "4a22e07aa27e6bbe3e63efc66a14b18a519d12af3bdf6356f5ced165341a939d",
+      "orders": 0
+    },
+    {
+      "index": 106,
+      "fixture": "dd6b0902-6145-48b4-bb33-f3c852bb212b",
+      "score": [
+        9,
+        1
+      ],
+      "goals_by_period": [
+        3,
+        7
+      ],
+      "half_tick": 30944,
+      "ticks": 68157,
+      "events": 1769,
+      "sha256": "3010f5978fedca80dd09ae25535a33a60913721283f435faeb2d945beda83c68",
+      "orders": 0
+    },
+    {
+      "index": 107,
+      "fixture": "e15837f5-0c5b-4f47-bb10-7b6773c9d024",
+      "score": [
+        1,
+        5
+      ],
+      "goals_by_period": [
+        4,
+        2
+      ],
+      "half_tick": 30853,
+      "ticks": 67646,
+      "events": 1801,
+      "sha256": "35bbeca534772ad74ead6deb15ef44c32baa16314c536cc9561d3135a0551355",
+      "orders": 0
+    },
+    {
+      "index": 108,
+      "fixture": "e2ce5273-c5a5-47f7-99d4-9d8cff6bb4e0",
+      "score": [
+        2,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30888,
+      "ticks": 67825,
+      "events": 1837,
+      "sha256": "c21bcce01606a4a467da59cf5975b79921ea228ef127d839b127724a081ea146",
+      "orders": 0
+    },
+    {
+      "index": 109,
+      "fixture": "e2f09416-5bc7-451d-9d99-1e2d3df24ce0",
+      "score": [
+        7,
+        0
+      ],
+      "goals_by_period": [
+        4,
+        3
+      ],
+      "half_tick": 31086,
+      "ticks": 67946,
+      "events": 1923,
+      "sha256": "a3034dd472ffdd4ad631cde560b3b27f82996d469d0b835ee303c0b358635a6f",
+      "orders": 0
+    },
+    {
+      "index": 110,
+      "fixture": "e3d3fa60-a92c-487f-99ed-87ba8a22dc97",
+      "score": [
+        0,
+        3
+      ],
+      "goals_by_period": [
+        0,
+        3
+      ],
+      "half_tick": 31010,
+      "ticks": 68128,
+      "events": 1851,
+      "sha256": "12b9bf9d5d8786b46ec890b1acea29e640c6a2bfae65a45d8e11693758392a5e",
+      "orders": 0
+    },
+    {
+      "index": 111,
+      "fixture": "e44a1a33-d2ab-418d-a901-a8d97e941ad5",
+      "score": [
+        4,
+        2
+      ],
+      "goals_by_period": [
+        5,
+        1
+      ],
+      "half_tick": 30940,
+      "ticks": 67800,
+      "events": 1826,
+      "sha256": "26d68c77311d54f97f75cf8ef6255d2c3a7a362aae7cecc09ea1ad3595afa032",
+      "orders": 0
+    },
+    {
+      "index": 112,
+      "fixture": "e6c226a2-abf4-4482-8b7f-a5ec1c39744f",
+      "score": [
+        1,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        0
+      ],
+      "half_tick": 31233,
+      "ticks": 68466,
+      "events": 1854,
+      "sha256": "eccce122197a1f500ae70ee66fc02066696a2a7dcaf677fab0a9581e3cce7059",
+      "orders": 0
+    },
+    {
+      "index": 113,
+      "fixture": "e7bb5f3b-6955-49c4-92c4-8568076f9332",
+      "score": [
+        1,
+        5
+      ],
+      "goals_by_period": [
+        6,
+        0
+      ],
+      "half_tick": 31313,
+      "ticks": 68220,
+      "events": 1823,
+      "sha256": "daefef7d228f5b64675700ca5065465a7eaa4e2649a51f6e715bbf776cbc6b69",
+      "orders": 0
+    },
+    {
+      "index": 114,
+      "fixture": "e8e7d57e-d806-4fc7-98bd-8a7b96404ac0",
+      "score": [
+        0,
+        7
+      ],
+      "goals_by_period": [
+        4,
+        3
+      ],
+      "half_tick": 31060,
+      "ticks": 68182,
+      "events": 1807,
+      "sha256": "84703f5d327e0a1cba8e36bd339282c9aa6429eb12295c79b28e0ebf57fc510c",
+      "orders": 0
+    },
+    {
+      "index": 115,
+      "fixture": "e9ff4372-e29e-47e7-913a-7b47f83fe9e3",
+      "score": [
+        0,
+        0
+      ],
+      "goals_by_period": [
+        0,
+        0
+      ],
+      "half_tick": 30513,
+      "ticks": 67039,
+      "events": 1930,
+      "sha256": "eb38743393743cf4755c0083482d32a6637139a0a51d45b0d09a05e46f914b41",
+      "orders": 0
+    },
+    {
+      "index": 116,
+      "fixture": "ed941993-66b7-465b-81c9-35e89fe3b8a7",
+      "score": [
+        1,
+        2
+      ],
+      "goals_by_period": [
+        0,
+        3
+      ],
+      "half_tick": 31006,
+      "ticks": 68170,
+      "events": 1809,
+      "sha256": "0f559664aeff0e921be931ed4aaaf60005538dca56cc9e689d1d965d13eb6a1c",
+      "orders": 0
+    },
+    {
+      "index": 117,
+      "fixture": "ee7b982b-d3b4-4b2b-ad31-b76d01c35e6a",
+      "score": [
+        2,
+        2
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 30666,
+      "ticks": 67479,
+      "events": 1811,
+      "sha256": "43fd14ca6b02252f1c053f4f2318bb4a30a621eca43fbd51f44276595db05eae",
+      "orders": 0
+    },
+    {
+      "index": 118,
+      "fixture": "eefbf00b-056d-4db7-be07-e5b02a200b7d",
+      "score": [
+        4,
+        1
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 31018,
+      "ticks": 68118,
+      "events": 1815,
+      "sha256": "ac464f2d4e551c24e4d5d995af1a73c00c25ed2f9d63a18ccac006114517e72b",
+      "orders": 0
+    },
+    {
+      "index": 119,
+      "fixture": "ef8268ac-ece1-4e44-83eb-47beddb67112",
+      "score": [
+        3,
+        2
+      ],
+      "goals_by_period": [
+        1,
+        4
+      ],
+      "half_tick": 31126,
+      "ticks": 68119,
+      "events": 1849,
+      "sha256": "2786044149ffb165f255e33f7c4d1daa73aa31e7e6dbc9730e8269710ee64656",
+      "orders": 0
+    },
+    {
+      "index": 120,
+      "fixture": "ef99e215-c11f-42c7-8e0b-697f9df72dd7",
+      "score": [
+        3,
+        1
+      ],
+      "goals_by_period": [
+        2,
+        2
+      ],
+      "half_tick": 31096,
+      "ticks": 68176,
+      "events": 1832,
+      "sha256": "662df21a2e05c32eccc1f93a6895aee43832c06212c6d79037164cb8251fb0b6",
+      "orders": 0
+    },
+    {
+      "index": 121,
+      "fixture": "efc8971c-e849-43d1-8531-95ec6b3103a9",
+      "score": [
+        7,
+        1
+      ],
+      "goals_by_period": [
+        4,
+        4
+      ],
+      "half_tick": 31085,
+      "ticks": 68191,
+      "events": 1819,
+      "sha256": "12a462c4b305ca12b8850e4924cc622274ef89fe63cb4cf02a02730b09a5a776",
+      "orders": 0
+    },
+    {
+      "index": 122,
+      "fixture": "f36501af-adfc-4a3a-afe6-50e1e2724054",
+      "score": [
+        1,
+        0
+      ],
+      "goals_by_period": [
+        1,
+        0
+      ],
+      "half_tick": 30960,
+      "ticks": 67600,
+      "events": 1832,
+      "sha256": "340f41b96412cf8538b3d817ff3a64005d26d77ee05a2d65cde7cc5650007909",
+      "orders": 0
+    },
+    {
+      "index": 123,
+      "fixture": "f5f4e330-2f00-4c7d-a324-a7c796b5429a",
+      "score": [
+        5,
+        0
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 31080,
+      "ticks": 68053,
+      "events": 1906,
+      "sha256": "e4eca400189431dfe8dc25537bd0b286e7ede092e29a32f193a4fb3f5d246108",
+      "orders": 0
+    },
+    {
+      "index": 124,
+      "fixture": "f62db0b4-4f17-4d90-bbb9-d745979eb792",
+      "score": [
+        0,
+        5
+      ],
+      "goals_by_period": [
+        4,
+        1
+      ],
+      "half_tick": 30733,
+      "ticks": 67286,
+      "events": 1920,
+      "sha256": "5475bd438860a0796f6f5ec22570d13869563c6e08985984ffbb1445e02a1851",
+      "orders": 0
+    },
+    {
+      "index": 125,
+      "fixture": "fb5c6b79-b257-448e-9c78-a10b90d6b740",
+      "score": [
+        1,
+        1
+      ],
+      "goals_by_period": [
+        1,
+        1
+      ],
+      "half_tick": 30493,
+      "ticks": 66946,
+      "events": 1922,
+      "sha256": "a42580134ba0bc82dbc6690f1d86c47c97d9675410df3f5b59fefd4569c1b24b",
+      "orders": 0
+    },
+    {
+      "index": 126,
+      "fixture": "fcceafa8-b35d-4236-aa57-b5dbb1383e5c",
+      "score": [
+        5,
+        3
+      ],
+      "goals_by_period": [
+        4,
+        4
+      ],
+      "half_tick": 30771,
+      "ticks": 67911,
+      "events": 1897,
+      "sha256": "e839daec801810562f9b6aae56d114c77556975c959caafe72e126f380d6f5dc",
+      "orders": 0
+    },
+    {
+      "index": 127,
+      "fixture": "fec24d96-e2ae-4cfa-8912-bfe1e70d7cec",
+      "score": [
+        1,
+        3
+      ],
+      "goals_by_period": [
+        3,
+        1
+      ],
+      "half_tick": 30820,
+      "ticks": 67446,
+      "events": 1916,
+      "sha256": "5eb8d36712512c2068ad6c6d3864ca97b4629d2d328c101e61606db2c46219bb",
+      "orders": 0
+    },
+    {
+      "index": 128,
+      "fixture": "ff590e97-2aa2-4744-810b-7c57bbaaddd7",
+      "score": [
+        0,
+        5
+      ],
+      "goals_by_period": [
+        3,
+        2
+      ],
+      "half_tick": 30866,
+      "ticks": 67605,
+      "events": 1953,
+      "sha256": "57b168b7bf955e7f909a3359ed6900ce4fc00fb9b5e8719cd20083fbddd7ef74",
+      "orders": 0
+    }
+  ]
+}

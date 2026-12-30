@@ -1,0 +1,236 @@
+{"elapsed": -16.671, "interruption": "HTTPStatusError"}
+{"elapsed": -14.549, "interruption": "HTTPStatusError"}
+{"elapsed": -12.42, "interruption": "HTTPStatusError"}
+{"elapsed": -10.299, "interruption": "HTTPStatusError"}
+{"elapsed": -8.223, "interruption": "HTTPStatusError"}
+{"elapsed": -6.146, "interruption": "HTTPStatusError"}
+{"elapsed": -4.047, "interruption": "HTTPStatusError"}
+{"elapsed": -1.925, "interruption": "HTTPStatusError"}
+{"elapsed": 0.157, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 6.97, "latency_p95_ms": 15.78, "lag_p50_ms": 41.08, "lag_p95_ms": 82.82, "lag_max_ms": 91.89}
+{"elapsed": 15.25, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 17.01, "latency_p95_ms": 48.07, "lag_p50_ms": 35.78, "lag_p95_ms": 77.12, "lag_max_ms": 86.58}
+{"elapsed": 30.525, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 12.76, "latency_p95_ms": 30.91, "lag_p50_ms": 37.59, "lag_p95_ms": 77.16, "lag_max_ms": 83.07}
+{"elapsed": 45.701, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 14.17, "latency_p95_ms": 40.11, "lag_p50_ms": 34.92, "lag_p95_ms": 75.14, "lag_max_ms": 86.61}
+{"elapsed": 60.902, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.99, "latency_p95_ms": 23.86, "lag_p50_ms": 39.45, "lag_p95_ms": 72.4, "lag_max_ms": 85.44}
+{"elapsed": 76.044, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.67, "latency_p95_ms": 47.85, "lag_p50_ms": 37.45, "lag_p95_ms": 76.15, "lag_max_ms": 90.39}
+{"elapsed": 91.243, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.02, "latency_p95_ms": 22.69, "lag_p50_ms": 43.36, "lag_p95_ms": 73.88, "lag_max_ms": 92.28}
+{"elapsed": 106.386, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 15.68, "latency_p95_ms": 40.36, "lag_p50_ms": 37.22, "lag_p95_ms": 74.94, "lag_max_ms": 84.37}
+{"elapsed": 121.601, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 12.33, "latency_p95_ms": 36.25, "lag_p50_ms": 34.78, "lag_p95_ms": 71.58, "lag_max_ms": 87.07}
+{"elapsed": 136.809, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.65, "latency_p95_ms": 23.76, "lag_p50_ms": 44.14, "lag_p95_ms": 75.08, "lag_max_ms": 88.86}
+{"elapsed": 151.934, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 30.84, "latency_p95_ms": 78.88, "lag_p50_ms": 22.56, "lag_p95_ms": 66.83, "lag_max_ms": 92.65}
+{"elapsed": 167.363, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 39.71, "latency_p95_ms": 134.81, "lag_p50_ms": 12.15, "lag_p95_ms": 56.1, "lag_max_ms": 77.76}
+{"elapsed": 183.008, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 48.93, "latency_p95_ms": 246.91, "lag_p50_ms": 6.41, "lag_p95_ms": 67.98, "lag_max_ms": 74.67}
+{"elapsed": 199.008, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 42.73, "latency_p95_ms": 485.18, "lag_p50_ms": 7.68, "lag_p95_ms": 68.27, "lag_max_ms": 86.89}
+{"elapsed": 215.16, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 13.07, "latency_p95_ms": 76.42, "lag_p50_ms": 36.97, "lag_p95_ms": 77.65, "lag_max_ms": 95.08}
+{"elapsed": 230.427, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 73.72, "latency_p95_ms": 206.15, "lag_p50_ms": 0, "lag_p95_ms": 50.61, "lag_max_ms": 66.32}
+{"elapsed": 246.485, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 14.92, "latency_p95_ms": 53.76, "lag_p50_ms": 40.02, "lag_p95_ms": 71.46, "lag_max_ms": 84.41}
+{"elapsed": 261.736, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 30.3, "latency_p95_ms": 140.96, "lag_p50_ms": 19.74, "lag_p95_ms": 62.7, "lag_max_ms": 83.1}
+{"elapsed": 277.3, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.21, "latency_p95_ms": 25.92, "lag_p50_ms": 42.51, "lag_p95_ms": 72.97, "lag_max_ms": 86.1}
+{"elapsed": 292.442, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 17.62, "latency_p95_ms": 49.87, "lag_p50_ms": 32.64, "lag_p95_ms": 67.53, "lag_max_ms": 80.68}
+{"elapsed": 307.712, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.33, "latency_p95_ms": 22.65, "lag_p50_ms": 39.69, "lag_p95_ms": 79.11, "lag_max_ms": 92.86}
+{"elapsed": 322.853, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.62, "latency_p95_ms": 26.74, "lag_p50_ms": 39.32, "lag_p95_ms": 79.26, "lag_max_ms": 94.75}
+{"elapsed": 337.997, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 23.36, "latency_p95_ms": 49.5, "lag_p50_ms": 35.51, "lag_p95_ms": 72.78, "lag_max_ms": 86.67}
+{"elapsed": 353.299, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.35, "latency_p95_ms": 34.16, "lag_p50_ms": 41.19, "lag_p95_ms": 80.31, "lag_max_ms": 89.77}
+{"elapsed": 368.475, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 16.8, "latency_p95_ms": 56.4, "lag_p50_ms": 33.79, "lag_p95_ms": 70.97, "lag_max_ms": 88.06}
+{"elapsed": 383.774, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 40.92, "latency_p95_ms": 102.25, "lag_p50_ms": 18.74, "lag_p95_ms": 61.06, "lag_max_ms": 77.91}
+{"elapsed": 399.326, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.13, "latency_p95_ms": 22.94, "lag_p50_ms": 39.5, "lag_p95_ms": 80.89, "lag_max_ms": 92.65}
+{"elapsed": 414.458, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 27.0, "latency_p95_ms": 55.61, "lag_p50_ms": 26.49, "lag_p95_ms": 69.72, "lag_max_ms": 84.54}
+{"elapsed": 429.8, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 14.69, "latency_p95_ms": 40.66, "lag_p50_ms": 38.17, "lag_p95_ms": 72.18, "lag_max_ms": 82.02}
+{"elapsed": 445.025, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.57, "latency_p95_ms": 29.96, "lag_p50_ms": 37.82, "lag_p95_ms": 78.84, "lag_max_ms": 90.08}
+{"elapsed": 460.184, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.24, "latency_p95_ms": 32.56, "lag_p50_ms": 39.32, "lag_p95_ms": 73.47, "lag_max_ms": 90.84}
+{"elapsed": 475.356, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 25.99, "latency_p95_ms": 86.44, "lag_p50_ms": 20.91, "lag_p95_ms": 69.79, "lag_max_ms": 77.47}
+{"elapsed": 490.776, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 12.61, "latency_p95_ms": 27.39, "lag_p50_ms": 37.74, "lag_p95_ms": 77.32, "lag_max_ms": 82.34}
+{"elapsed": 505.951, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 47.28, "latency_p95_ms": 210.66, "lag_p50_ms": 5.85, "lag_p95_ms": 60.09, "lag_max_ms": 86.05}
+{"elapsed": 521.782, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 18.9, "latency_p95_ms": 178.87, "lag_p50_ms": 27.55, "lag_p95_ms": 69.09, "lag_max_ms": 86.67}
+{"elapsed": 537.242, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.2, "latency_p95_ms": 30.76, "lag_p50_ms": 40.13, "lag_p95_ms": 72.38, "lag_max_ms": 82.07}
+{"elapsed": 552.401, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.64, "latency_p95_ms": 36.81, "lag_p50_ms": 39.03, "lag_p95_ms": 72.15, "lag_max_ms": 87.43}
+{"elapsed": 567.59, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 15.76, "latency_p95_ms": 63.96, "lag_p50_ms": 35.07, "lag_p95_ms": 67.45, "lag_max_ms": 76.97}
+{"elapsed": 582.875, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 12.62, "latency_p95_ms": 38.27, "lag_p50_ms": 39.33, "lag_p95_ms": 77.83, "lag_max_ms": 89.24}
+{"elapsed": 598.062, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.95, "latency_p95_ms": 27.02, "lag_p50_ms": 39.89, "lag_p95_ms": 75.15, "lag_max_ms": 94.68}
+{"elapsed": 613.228, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.46, "latency_p95_ms": 26.66, "lag_p50_ms": 42.24, "lag_p95_ms": 80.21, "lag_max_ms": 92.94}
+{"elapsed": 628.372, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 13.47, "latency_p95_ms": 39.3, "lag_p50_ms": 37.61, "lag_p95_ms": 77.35, "lag_max_ms": 84.88}
+{"elapsed": 643.561, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.82, "latency_p95_ms": 25.98, "lag_p50_ms": 40.51, "lag_p95_ms": 73.22, "lag_max_ms": 88.57}
+{"elapsed": 658.731, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 22.83, "latency_p95_ms": 82.84, "lag_p50_ms": 30.21, "lag_p95_ms": 72.48, "lag_max_ms": 79.46}
+{"elapsed": 674.1, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.12, "latency_p95_ms": 31.29, "lag_p50_ms": 38.48, "lag_p95_ms": 75.8, "lag_max_ms": 88.1}
+{"elapsed": 689.261, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.04, "latency_p95_ms": 24.88, "lag_p50_ms": 38.93, "lag_p95_ms": 76.5, "lag_max_ms": 83.84}
+{"elapsed": 704.392, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.46, "latency_p95_ms": 22.19, "lag_p50_ms": 44.84, "lag_p95_ms": 78.46, "lag_max_ms": 90.46}
+{"elapsed": 719.529, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 38.71, "latency_p95_ms": 129.69, "lag_p50_ms": 14.88, "lag_p95_ms": 57.93, "lag_max_ms": 81.95}
+{"elapsed": 735.614, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 20.48, "latency_p95_ms": 150.02, "lag_p50_ms": 31.06, "lag_p95_ms": 69.24, "lag_max_ms": 81.4}
+{"elapsed": 751.014, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 29.98, "latency_p95_ms": 72.45, "lag_p50_ms": 20.12, "lag_p95_ms": 68.98, "lag_max_ms": 81.87}
+{"elapsed": 766.417, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 36.15, "latency_p95_ms": 116.17, "lag_p50_ms": 14.86, "lag_p95_ms": 71.29, "lag_max_ms": 82.62}
+{"elapsed": 781.957, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 17.33, "latency_p95_ms": 47.01, "lag_p50_ms": 32.17, "lag_p95_ms": 68.41, "lag_max_ms": 83.98}
+{"elapsed": 797.204, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.97, "latency_p95_ms": 23.03, "lag_p50_ms": 39.26, "lag_p95_ms": 71.8, "lag_max_ms": 82.24}
+{"elapsed": 812.334, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.84, "latency_p95_ms": 20.85, "lag_p50_ms": 43.88, "lag_p95_ms": 76.95, "lag_max_ms": 89.23}
+{"elapsed": 827.469, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.87, "latency_p95_ms": 33.06, "lag_p50_ms": 39.73, "lag_p95_ms": 78.93, "lag_max_ms": 87.0}
+{"elapsed": 842.642, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.17, "latency_p95_ms": 32.34, "lag_p50_ms": 43.13, "lag_p95_ms": 75.23, "lag_max_ms": 92.82}
+{"elapsed": 857.814, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.99, "latency_p95_ms": 27.16, "lag_p50_ms": 39.66, "lag_p95_ms": 68.63, "lag_max_ms": 90.58}
+{"elapsed": 872.977, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.06, "latency_p95_ms": 27.0, "lag_p50_ms": 36.04, "lag_p95_ms": 80.07, "lag_max_ms": 85.7}
+{"elapsed": 888.148, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.15, "latency_p95_ms": 21.33, "lag_p50_ms": 44.24, "lag_p95_ms": 72.23, "lag_max_ms": 90.25}
+{"elapsed": 903.272, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.75, "latency_p95_ms": 28.14, "lag_p50_ms": 37.43, "lag_p95_ms": 76.01, "lag_max_ms": 91.82}
+{"elapsed": 918.428, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.05, "latency_p95_ms": 55.65, "lag_p50_ms": 38.09, "lag_p95_ms": 79.32, "lag_max_ms": 91.55}
+{"elapsed": 933.599, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.58, "latency_p95_ms": 26.89, "lag_p50_ms": 37.64, "lag_p95_ms": 76.78, "lag_max_ms": 89.25}
+{"elapsed": 948.752, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.66, "latency_p95_ms": 25.51, "lag_p50_ms": 42.55, "lag_p95_ms": 73.69, "lag_max_ms": 90.76}
+{"elapsed": 963.883, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.32, "latency_p95_ms": 19.21, "lag_p50_ms": 39.23, "lag_p95_ms": 80.18, "lag_max_ms": 96.04}
+{"elapsed": 979.001, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.16, "latency_p95_ms": 21.01, "lag_p50_ms": 37.67, "lag_p95_ms": 75.01, "lag_max_ms": 89.74}
+{"elapsed": 994.142, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.25, "latency_p95_ms": 22.68, "lag_p50_ms": 39.8, "lag_p95_ms": 75.45, "lag_max_ms": 95.53}
+{"elapsed": 1009.3, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 16.85, "latency_p95_ms": 48.54, "lag_p50_ms": 34.54, "lag_p95_ms": 66.63, "lag_max_ms": 87.87}
+{"elapsed": 1024.567, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.67, "latency_p95_ms": 25.64, "lag_p50_ms": 40.26, "lag_p95_ms": 75.81, "lag_max_ms": 82.24}
+{"elapsed": 1039.715, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.77, "latency_p95_ms": 23.73, "lag_p50_ms": 39.15, "lag_p95_ms": 76.62, "lag_max_ms": 88.22}
+{"elapsed": 1054.861, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.85, "latency_p95_ms": 33.98, "lag_p50_ms": 36.78, "lag_p95_ms": 75.96, "lag_max_ms": 93.3}
+{"elapsed": 1070.033, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.69, "latency_p95_ms": 24.16, "lag_p50_ms": 39.86, "lag_p95_ms": 73.6, "lag_max_ms": 96.98}
+{"elapsed": 1085.183, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.83, "latency_p95_ms": 29.71, "lag_p50_ms": 45.22, "lag_p95_ms": 78.47, "lag_max_ms": 95.84}
+{"elapsed": 1100.327, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 19.78, "latency_p95_ms": 57.11, "lag_p50_ms": 33.56, "lag_p95_ms": 78.15, "lag_max_ms": 82.32}
+{"elapsed": 1115.607, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 20.13, "latency_p95_ms": 49.24, "lag_p50_ms": 31.76, "lag_p95_ms": 68.56, "lag_max_ms": 82.98}
+{"elapsed": 1130.902, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 12.6, "latency_p95_ms": 32.61, "lag_p50_ms": 35.38, "lag_p95_ms": 75.46, "lag_max_ms": 88.32}
+{"elapsed": 1146.085, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 13.58, "latency_p95_ms": 31.87, "lag_p50_ms": 38.89, "lag_p95_ms": 74.12, "lag_max_ms": 91.22}
+{"elapsed": 1161.285, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.14, "latency_p95_ms": 31.94, "lag_p50_ms": 38.87, "lag_p95_ms": 69.95, "lag_max_ms": 87.48}
+{"elapsed": 1176.454, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.14, "latency_p95_ms": 22.3, "lag_p50_ms": 40.16, "lag_p95_ms": 77.03, "lag_max_ms": 90.96}
+{"elapsed": 1191.597, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.76, "latency_p95_ms": 22.2, "lag_p50_ms": 38.71, "lag_p95_ms": 73.82, "lag_max_ms": 83.04}
+{"elapsed": 1206.738, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.68, "latency_p95_ms": 24.59, "lag_p50_ms": 40.61, "lag_p95_ms": 70.15, "lag_max_ms": 87.04}
+{"elapsed": 1221.894, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.13, "latency_p95_ms": 24.42, "lag_p50_ms": 45.19, "lag_p95_ms": 70.8, "lag_max_ms": 90.7}
+{"elapsed": 1237.032, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.21, "latency_p95_ms": 25.59, "lag_p50_ms": 41.01, "lag_p95_ms": 72.82, "lag_max_ms": 90.96}
+{"elapsed": 1252.185, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.04, "latency_p95_ms": 20.0, "lag_p50_ms": 41.41, "lag_p95_ms": 79.96, "lag_max_ms": 92.33}
+{"elapsed": 1267.311, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.58, "latency_p95_ms": 23.68, "lag_p50_ms": 37.56, "lag_p95_ms": 73.89, "lag_max_ms": 81.06}
+{"elapsed": 1282.447, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.51, "latency_p95_ms": 20.7, "lag_p50_ms": 43.2, "lag_p95_ms": 72.28, "lag_max_ms": 82.1}
+{"elapsed": 1297.573, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.32, "latency_p95_ms": 22.13, "lag_p50_ms": 40.4, "lag_p95_ms": 78.94, "lag_max_ms": 90.21}
+{"elapsed": 1312.708, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.95, "latency_p95_ms": 20.89, "lag_p50_ms": 36.74, "lag_p95_ms": 76.75, "lag_max_ms": 88.52}
+{"elapsed": 1327.851, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 11.73, "latency_p95_ms": 32.64, "lag_p50_ms": 39.54, "lag_p95_ms": 71.55, "lag_max_ms": 83.49}
+{"elapsed": 1343.025, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 9.48, "latency_p95_ms": 23.07, "lag_p50_ms": 38.37, "lag_p95_ms": 78.91, "lag_max_ms": 87.96}
+{"elapsed": 1358.161, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 8.83, "latency_p95_ms": 22.56, "lag_p50_ms": 37.7, "lag_p95_ms": 80.05, "lag_max_ms": 89.79}
+{"elapsed": 1373.294, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 13.1, "latency_p95_ms": 31.02, "lag_p50_ms": 40.03, "lag_p95_ms": 79.24, "lag_max_ms": 93.08}
+{"elapsed": 1388.483, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 14.67, "latency_p95_ms": 83.94, "lag_p50_ms": 32.57, "lag_p95_ms": 74.19, "lag_max_ms": 88.1}
+{"elapsed": 1403.748, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 10.86, "latency_p95_ms": 26.97, "lag_p50_ms": 39.03, "lag_p95_ms": 74.65, "lag_max_ms": 88.24}
+{"elapsed": 1418.9, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 15.84, "latency_p95_ms": 44.62, "lag_p50_ms": 34.93, "lag_p95_ms": 70.5, "lag_max_ms": 84.28}
+{"elapsed": 1434.133, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 32.87, "latency_p95_ms": 99.68, "lag_p50_ms": 24.24, "lag_p95_ms": 59.9, "lag_max_ms": 85.07}
+{"elapsed": 1449.641, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 22.71, "latency_p95_ms": 65.44, "lag_p50_ms": 29.65, "lag_p95_ms": 69.69, "lag_max_ms": 84.75}
+{"elapsed": 1465.023, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 17.59, "latency_p95_ms": 63.17, "lag_p50_ms": 28.98, "lag_p95_ms": 62.74, "lag_max_ms": 86.18}
+{"elapsed": 1480.465, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 13.79, "latency_p95_ms": 57.76, "lag_p50_ms": 34.79, "lag_p95_ms": 76.51, "lag_max_ms": 86.6}
+{"elapsed": 1495.695, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 40.62, "latency_p95_ms": 232.65, "lag_p50_ms": 5.21, "lag_p95_ms": 59.68, "lag_max_ms": 74.89}
+{"elapsed": 1511.584, "games": 128, "stages": {"first": 128}, "latency_p50_ms": 17.37, "latency_p95_ms": 39.07, "lag_p50_ms": 37.51, "lag_p95_ms": 72.16, "lag_max_ms": 84.76}
+{"elapsed": 1526.884, "games": 128, "stages": {"first": 118, "interval": 10}, "latency_p50_ms": 15.67, "latency_p95_ms": 89.48, "lag_p50_ms": 36.07, "lag_p95_ms": 73.52, "lag_max_ms": 87.15}
+{"elapsed": 1542.399, "games": 128, "stages": {"first": 79, "interval": 49}, "latency_p50_ms": 20.85, "latency_p95_ms": 96.68, "lag_p50_ms": 29.12, "lag_p95_ms": 69.37, "lag_max_ms": 76.4}
+{"elapsed": 1557.841, "games": 128, "stages": {"first": 15, "interval": 113}, "latency_p50_ms": 12.95, "latency_p95_ms": 34.09, "lag_p50_ms": 40.88, "lag_p95_ms": 74.23, "lag_max_ms": 86.99}
+{"elapsed": 1573.054, "games": 128, "stages": {"first": 1, "interval": 127}, "latency_p50_ms": 14.69, "latency_p95_ms": 167.9, "lag_p50_ms": 36.5, "lag_p95_ms": 72.63, "lag_max_ms": 87.74}
+{"elapsed": 1588.432, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 18.48, "latency_p95_ms": 46.09, "lag_p50_ms": 34.55, "lag_p95_ms": 69.58, "lag_max_ms": 78.75}
+{"elapsed": 1603.703, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 17.16, "latency_p95_ms": 41.66, "lag_p50_ms": 35.77, "lag_p95_ms": 65.91, "lag_max_ms": 82.94}
+{"elapsed": 1618.961, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 19.07, "latency_p95_ms": 48.73, "lag_p50_ms": 33.4, "lag_p95_ms": 69.8, "lag_max_ms": 87.42}
+{"elapsed": 1634.229, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 10.37, "latency_p95_ms": 25.21, "lag_p50_ms": 40.4, "lag_p95_ms": 76.8, "lag_max_ms": 89.32}
+{"elapsed": 1649.379, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 15.58, "latency_p95_ms": 50.68, "lag_p50_ms": 38.53, "lag_p95_ms": 73.4, "lag_max_ms": 84.85}
+{"elapsed": 1664.609, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 28.29, "latency_p95_ms": 77.79, "lag_p50_ms": 23.14, "lag_p95_ms": 69.12, "lag_max_ms": 86.21}
+{"elapsed": 1680.038, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 25.85, "latency_p95_ms": 341.43, "lag_p50_ms": 40.95, "lag_p95_ms": 362.6, "lag_max_ms": 464.34}
+{"elapsed": 1695.885, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 14.94, "latency_p95_ms": 34.95, "lag_p50_ms": 41.21, "lag_p95_ms": 66.67, "lag_max_ms": 78.81}
+{"elapsed": 1711.098, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 12.58, "latency_p95_ms": 25.92, "lag_p50_ms": 41.32, "lag_p95_ms": 73.28, "lag_max_ms": 87.24}
+{"elapsed": 1726.276, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 13.05, "latency_p95_ms": 31.35, "lag_p50_ms": 34.72, "lag_p95_ms": 79.08, "lag_max_ms": 87.97}
+{"elapsed": 1741.518, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 17.39, "latency_p95_ms": 499.03, "lag_p50_ms": 45.39, "lag_p95_ms": 1671.34, "lag_max_ms": 2022.27}
+{"elapsed": 1757.318, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 10.95, "latency_p95_ms": 28.37, "lag_p50_ms": 35.55, "lag_p95_ms": 73.43, "lag_max_ms": 94.18}
+{"elapsed": 1772.485, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 8.76, "latency_p95_ms": 21.94, "lag_p50_ms": 41.86, "lag_p95_ms": 76.51, "lag_max_ms": 90.27}
+{"elapsed": 1787.985, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 11.04, "latency_p95_ms": 25.3, "lag_p50_ms": 42.34, "lag_p95_ms": 78.65, "lag_max_ms": 89.71}
+{"elapsed": 1803.142, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 39.77, "latency_p95_ms": 128.19, "lag_p50_ms": 15.05, "lag_p95_ms": 59.99, "lag_max_ms": 72.02}
+{"elapsed": 1818.749, "games": 128, "stages": {"interval": 128}, "latency_p50_ms": 32.17, "latency_p95_ms": 79.24, "lag_p50_ms": 21.3, "lag_p95_ms": 60.79, "lag_max_ms": 88.26}
+{"elapsed": 1834.237, "games": 128, "stages": {"interval": 106, "second": 22}, "latency_p50_ms": 26.86, "latency_p95_ms": 58.16, "lag_p50_ms": 25.13, "lag_p95_ms": 70.37, "lag_max_ms": 82.93}
+{"elapsed": 1849.618, "games": 128, "stages": {"interval": 51, "second": 77}, "latency_p50_ms": 40.12, "latency_p95_ms": 100.26, "lag_p50_ms": 13.66, "lag_p95_ms": 59.45, "lag_max_ms": 77.22}
+{"elapsed": 1865.219, "games": 128, "stages": {"interval": 6, "second": 122}, "latency_p50_ms": 14.36, "latency_p95_ms": 103.8, "lag_p50_ms": 33.96, "lag_p95_ms": 74.78, "lag_max_ms": 87.2}
+{"elapsed": 1880.511, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 34.97, "latency_p95_ms": 108.88, "lag_p50_ms": 17.87, "lag_p95_ms": 60.43, "lag_max_ms": 80.47}
+{"elapsed": 1896.032, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 21.86, "latency_p95_ms": 71.2, "lag_p50_ms": 26.47, "lag_p95_ms": 70.12, "lag_max_ms": 77.57}
+{"elapsed": 1911.365, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 14.02, "latency_p95_ms": 77.11, "lag_p50_ms": 36.25, "lag_p95_ms": 72.25, "lag_max_ms": 82.38}
+{"elapsed": 1926.611, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 19.62, "latency_p95_ms": 51.26, "lag_p50_ms": 34.44, "lag_p95_ms": 69.6, "lag_max_ms": 86.37}
+{"elapsed": 1941.906, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.0, "latency_p95_ms": 20.57, "lag_p50_ms": 43.4, "lag_p95_ms": 76.86, "lag_max_ms": 88.45}
+{"elapsed": 1957.033, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.08, "latency_p95_ms": 22.87, "lag_p50_ms": 41.48, "lag_p95_ms": 78.74, "lag_max_ms": 90.34}
+{"elapsed": 1972.174, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 17.22, "latency_p95_ms": 42.04, "lag_p50_ms": 33.61, "lag_p95_ms": 78.14, "lag_max_ms": 86.89}
+{"elapsed": 1987.419, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 20.93, "latency_p95_ms": 54.03, "lag_p50_ms": 30.68, "lag_p95_ms": 77.88, "lag_max_ms": 79.69}
+{"elapsed": 2002.699, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.37, "latency_p95_ms": 19.52, "lag_p50_ms": 42.11, "lag_p95_ms": 75.87, "lag_max_ms": 91.23}
+{"elapsed": 2017.82, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.57, "latency_p95_ms": 19.99, "lag_p50_ms": 41.97, "lag_p95_ms": 80.82, "lag_max_ms": 83.23}
+{"elapsed": 2032.949, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 12.94, "latency_p95_ms": 33.35, "lag_p50_ms": 36.28, "lag_p95_ms": 71.3, "lag_max_ms": 91.62}
+{"elapsed": 2048.147, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 14.74, "latency_p95_ms": 43.16, "lag_p50_ms": 34.76, "lag_p95_ms": 71.53, "lag_max_ms": 85.42}
+{"elapsed": 2063.387, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.84, "latency_p95_ms": 30.71, "lag_p50_ms": 42.41, "lag_p95_ms": 72.46, "lag_max_ms": 86.26}
+{"elapsed": 2078.536, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.94, "latency_p95_ms": 19.27, "lag_p50_ms": 44.15, "lag_p95_ms": 73.36, "lag_max_ms": 89.13}
+{"elapsed": 2093.668, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 12.13, "latency_p95_ms": 23.97, "lag_p50_ms": 41.95, "lag_p95_ms": 78.12, "lag_max_ms": 86.63}
+{"elapsed": 2108.839, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.2, "latency_p95_ms": 21.33, "lag_p50_ms": 45.35, "lag_p95_ms": 74.66, "lag_max_ms": 83.94}
+{"elapsed": 2123.975, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 16.71, "latency_p95_ms": 65.81, "lag_p50_ms": 30.5, "lag_p95_ms": 78.42, "lag_max_ms": 83.51}
+{"elapsed": 2139.26, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.19, "latency_p95_ms": 19.94, "lag_p50_ms": 45.45, "lag_p95_ms": 74.46, "lag_max_ms": 90.91}
+{"elapsed": 2154.381, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 12.93, "latency_p95_ms": 31.82, "lag_p50_ms": 41.33, "lag_p95_ms": 77.3, "lag_max_ms": 91.43}
+{"elapsed": 2169.564, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 15.29, "latency_p95_ms": 42.23, "lag_p50_ms": 32.4, "lag_p95_ms": 70.68, "lag_max_ms": 90.4}
+{"elapsed": 2184.79, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 16.75, "latency_p95_ms": 52.84, "lag_p50_ms": 34.81, "lag_p95_ms": 69.25, "lag_max_ms": 80.22}
+{"elapsed": 2200.075, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.35, "latency_p95_ms": 20.69, "lag_p50_ms": 38.26, "lag_p95_ms": 75.32, "lag_max_ms": 90.55}
+{"elapsed": 2215.21, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.66, "latency_p95_ms": 18.79, "lag_p50_ms": 39.71, "lag_p95_ms": 75.5, "lag_max_ms": 85.88}
+{"elapsed": 2230.343, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.67, "latency_p95_ms": 19.22, "lag_p50_ms": 42.92, "lag_p95_ms": 72.51, "lag_max_ms": 81.49}
+{"elapsed": 2245.475, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.58, "latency_p95_ms": 40.24, "lag_p50_ms": 37.29, "lag_p95_ms": 77.0, "lag_max_ms": 91.82}
+{"elapsed": 2260.632, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.9, "latency_p95_ms": 21.56, "lag_p50_ms": 42.59, "lag_p95_ms": 77.33, "lag_max_ms": 89.75}
+{"elapsed": 2275.775, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.75, "latency_p95_ms": 20.39, "lag_p50_ms": 42.03, "lag_p95_ms": 77.18, "lag_max_ms": 90.34}
+{"elapsed": 2290.915, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.08, "latency_p95_ms": 19.32, "lag_p50_ms": 40.86, "lag_p95_ms": 79.02, "lag_max_ms": 89.37}
+{"elapsed": 2306.042, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.0, "latency_p95_ms": 18.19, "lag_p50_ms": 44.59, "lag_p95_ms": 76.75, "lag_max_ms": 92.64}
+{"elapsed": 2321.16, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.81, "latency_p95_ms": 27.75, "lag_p50_ms": 42.01, "lag_p95_ms": 81.14, "lag_max_ms": 90.33}
+{"elapsed": 2336.315, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.87, "latency_p95_ms": 19.7, "lag_p50_ms": 41.51, "lag_p95_ms": 77.26, "lag_max_ms": 91.07}
+{"elapsed": 2351.456, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.31, "latency_p95_ms": 36.75, "lag_p50_ms": 42.22, "lag_p95_ms": 76.17, "lag_max_ms": 91.66}
+{"elapsed": 2366.617, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.11, "latency_p95_ms": 21.04, "lag_p50_ms": 39.12, "lag_p95_ms": 75.08, "lag_max_ms": 87.66}
+{"elapsed": 2381.767, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.69, "latency_p95_ms": 23.59, "lag_p50_ms": 40.71, "lag_p95_ms": 79.04, "lag_max_ms": 92.07}
+{"elapsed": 2396.909, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.12, "latency_p95_ms": 20.17, "lag_p50_ms": 39.79, "lag_p95_ms": 77.51, "lag_max_ms": 92.96}
+{"elapsed": 2412.048, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 17.05, "latency_p95_ms": 45.46, "lag_p50_ms": 35.1, "lag_p95_ms": 71.87, "lag_max_ms": 82.65}
+{"elapsed": 2427.304, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.94, "latency_p95_ms": 22.03, "lag_p50_ms": 38.62, "lag_p95_ms": 75.21, "lag_max_ms": 84.86}
+{"elapsed": 2442.454, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.99, "latency_p95_ms": 28.29, "lag_p50_ms": 37.8, "lag_p95_ms": 77.01, "lag_max_ms": 92.8}
+{"elapsed": 2457.615, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.05, "latency_p95_ms": 21.01, "lag_p50_ms": 39.85, "lag_p95_ms": 74.4, "lag_max_ms": 85.55}
+{"elapsed": 2472.757, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.18, "latency_p95_ms": 27.21, "lag_p50_ms": 35.75, "lag_p95_ms": 78.15, "lag_max_ms": 81.12}
+{"elapsed": 2487.904, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.72, "latency_p95_ms": 22.66, "lag_p50_ms": 37.72, "lag_p95_ms": 75.32, "lag_max_ms": 83.2}
+{"elapsed": 2503.057, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 11.58, "latency_p95_ms": 30.14, "lag_p50_ms": 40.5, "lag_p95_ms": 69.29, "lag_max_ms": 80.55}
+{"elapsed": 2518.232, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.43, "latency_p95_ms": 20.06, "lag_p50_ms": 40.27, "lag_p95_ms": 76.28, "lag_max_ms": 92.64}
+{"elapsed": 2533.364, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.36, "latency_p95_ms": 20.07, "lag_p50_ms": 38.24, "lag_p95_ms": 73.57, "lag_max_ms": 88.04}
+{"elapsed": 2548.497, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.71, "latency_p95_ms": 22.99, "lag_p50_ms": 41.01, "lag_p95_ms": 70.83, "lag_max_ms": 92.14}
+{"elapsed": 2563.632, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 11.53, "latency_p95_ms": 46.17, "lag_p50_ms": 37.16, "lag_p95_ms": 69.52, "lag_max_ms": 90.06}
+{"elapsed": 2578.835, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.88, "latency_p95_ms": 24.43, "lag_p50_ms": 38.71, "lag_p95_ms": 72.34, "lag_max_ms": 87.44}
+{"elapsed": 2594.002, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.56, "latency_p95_ms": 19.16, "lag_p50_ms": 39.98, "lag_p95_ms": 79.48, "lag_max_ms": 87.45}
+{"elapsed": 2609.144, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.15, "latency_p95_ms": 22.3, "lag_p50_ms": 38.85, "lag_p95_ms": 75.94, "lag_max_ms": 86.44}
+{"elapsed": 2624.299, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.93, "latency_p95_ms": 31.66, "lag_p50_ms": 38.41, "lag_p95_ms": 73.59, "lag_max_ms": 88.15}
+{"elapsed": 2639.452, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.53, "latency_p95_ms": 26.61, "lag_p50_ms": 37.99, "lag_p95_ms": 74.32, "lag_max_ms": 82.97}
+{"elapsed": 2654.596, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.33, "latency_p95_ms": 20.13, "lag_p50_ms": 36.45, "lag_p95_ms": 78.1, "lag_max_ms": 87.95}
+{"elapsed": 2669.749, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.03, "latency_p95_ms": 21.16, "lag_p50_ms": 39.46, "lag_p95_ms": 78.94, "lag_max_ms": 87.49}
+{"elapsed": 2684.897, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.46, "latency_p95_ms": 25.66, "lag_p50_ms": 40.15, "lag_p95_ms": 75.33, "lag_max_ms": 81.74}
+{"elapsed": 2700.042, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 15.74, "latency_p95_ms": 42.26, "lag_p50_ms": 38.7, "lag_p95_ms": 77.21, "lag_max_ms": 91.43}
+{"elapsed": 2715.266, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 11.25, "latency_p95_ms": 23.53, "lag_p50_ms": 40.96, "lag_p95_ms": 75.74, "lag_max_ms": 89.42}
+{"elapsed": 2730.416, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 12.34, "latency_p95_ms": 25.99, "lag_p50_ms": 42.63, "lag_p95_ms": 75.59, "lag_max_ms": 92.11}
+{"elapsed": 2745.582, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.63, "latency_p95_ms": 18.73, "lag_p50_ms": 41.43, "lag_p95_ms": 81.51, "lag_max_ms": 89.28}
+{"elapsed": 2760.709, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.03, "latency_p95_ms": 19.35, "lag_p50_ms": 42.59, "lag_p95_ms": 73.33, "lag_max_ms": 82.56}
+{"elapsed": 2775.825, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.35, "latency_p95_ms": 19.94, "lag_p50_ms": 42.2, "lag_p95_ms": 81.69, "lag_max_ms": 90.3}
+{"elapsed": 2791.014, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.49, "latency_p95_ms": 22.32, "lag_p50_ms": 42.03, "lag_p95_ms": 76.97, "lag_max_ms": 87.58}
+{"elapsed": 2806.167, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 14.2, "latency_p95_ms": 41.45, "lag_p50_ms": 33.78, "lag_p95_ms": 76.58, "lag_max_ms": 89.27}
+{"elapsed": 2821.4, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 11.11, "latency_p95_ms": 26.36, "lag_p50_ms": 40.93, "lag_p95_ms": 75.11, "lag_max_ms": 91.64}
+{"elapsed": 2836.637, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 16.22, "latency_p95_ms": 163.33, "lag_p50_ms": 31.61, "lag_p95_ms": 69.55, "lag_max_ms": 79.57}
+{"elapsed": 2852.066, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 14.03, "latency_p95_ms": 186.96, "lag_p50_ms": 38.83, "lag_p95_ms": 67.13, "lag_max_ms": 89.59}
+{"elapsed": 2867.429, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.05, "latency_p95_ms": 23.96, "lag_p50_ms": 38.45, "lag_p95_ms": 75.25, "lag_max_ms": 88.19}
+{"elapsed": 2882.565, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.62, "latency_p95_ms": 22.49, "lag_p50_ms": 41.31, "lag_p95_ms": 74.54, "lag_max_ms": 85.4}
+{"elapsed": 2897.703, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.26, "latency_p95_ms": 24.58, "lag_p50_ms": 41.78, "lag_p95_ms": 70.66, "lag_max_ms": 87.05}
+{"elapsed": 2912.831, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.05, "latency_p95_ms": 23.19, "lag_p50_ms": 44.17, "lag_p95_ms": 77.76, "lag_max_ms": 87.67}
+{"elapsed": 2927.965, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.61, "latency_p95_ms": 22.46, "lag_p50_ms": 41.7, "lag_p95_ms": 74.89, "lag_max_ms": 88.05}
+{"elapsed": 2943.096, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.29, "latency_p95_ms": 18.87, "lag_p50_ms": 45.34, "lag_p95_ms": 74.13, "lag_max_ms": 91.69}
+{"elapsed": 2958.215, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.12, "latency_p95_ms": 23.17, "lag_p50_ms": 41.66, "lag_p95_ms": 76.3, "lag_max_ms": 84.93}
+{"elapsed": 2973.342, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 7.81, "latency_p95_ms": 18.39, "lag_p50_ms": 42.93, "lag_p95_ms": 72.96, "lag_max_ms": 85.12}
+{"elapsed": 2988.465, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.36, "latency_p95_ms": 21.01, "lag_p50_ms": 40.57, "lag_p95_ms": 77.04, "lag_max_ms": 93.07}
+{"elapsed": 3003.589, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.15, "latency_p95_ms": 20.24, "lag_p50_ms": 42.44, "lag_p95_ms": 75.23, "lag_max_ms": 92.76}
+{"elapsed": 3018.715, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 13.72, "latency_p95_ms": 38.0, "lag_p50_ms": 37.54, "lag_p95_ms": 69.45, "lag_max_ms": 83.77}
+{"elapsed": 3033.912, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.37, "latency_p95_ms": 20.08, "lag_p50_ms": 42.25, "lag_p95_ms": 73.52, "lag_max_ms": 92.45}
+{"elapsed": 3049.035, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.77, "latency_p95_ms": 19.97, "lag_p50_ms": 43.88, "lag_p95_ms": 74.71, "lag_max_ms": 84.98}
+{"elapsed": 3064.173, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.7, "latency_p95_ms": 31.64, "lag_p50_ms": 42.1, "lag_p95_ms": 78.06, "lag_max_ms": 87.04}
+{"elapsed": 3079.333, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.85, "latency_p95_ms": 23.84, "lag_p50_ms": 41.97, "lag_p95_ms": 73.97, "lag_max_ms": 89.78}
+{"elapsed": 3094.505, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.69, "latency_p95_ms": 21.19, "lag_p50_ms": 40.93, "lag_p95_ms": 73.73, "lag_max_ms": 82.82}
+{"elapsed": 3109.638, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.04, "latency_p95_ms": 19.29, "lag_p50_ms": 43.03, "lag_p95_ms": 74.75, "lag_max_ms": 90.7}
+{"elapsed": 3124.773, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.71, "latency_p95_ms": 21.7, "lag_p50_ms": 38.98, "lag_p95_ms": 74.95, "lag_max_ms": 85.76}
+{"elapsed": 3139.913, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.22, "latency_p95_ms": 21.8, "lag_p50_ms": 38.57, "lag_p95_ms": 74.63, "lag_max_ms": 91.08}
+{"elapsed": 3155.051, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.84, "latency_p95_ms": 20.0, "lag_p50_ms": 43.06, "lag_p95_ms": 79.44, "lag_max_ms": 86.85}
+{"elapsed": 3170.209, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 12.02, "latency_p95_ms": 39.34, "lag_p50_ms": 41.44, "lag_p95_ms": 76.9, "lag_max_ms": 89.29}
+{"elapsed": 3185.421, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.8, "latency_p95_ms": 20.28, "lag_p50_ms": 38.93, "lag_p95_ms": 79.54, "lag_max_ms": 90.25}
+{"elapsed": 3200.553, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 11.79, "latency_p95_ms": 26.04, "lag_p50_ms": 38.75, "lag_p95_ms": 75.73, "lag_max_ms": 89.18}
+{"elapsed": 3215.748, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.49, "latency_p95_ms": 20.3, "lag_p50_ms": 41.83, "lag_p95_ms": 69.58, "lag_max_ms": 88.1}
+{"elapsed": 3230.878, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.2, "latency_p95_ms": 20.48, "lag_p50_ms": 43.6, "lag_p95_ms": 78.68, "lag_max_ms": 90.08}
+{"elapsed": 3246.018, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.99, "latency_p95_ms": 20.83, "lag_p50_ms": 41.98, "lag_p95_ms": 75.59, "lag_max_ms": 90.27}
+{"elapsed": 3261.16, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 11.18, "latency_p95_ms": 23.0, "lag_p50_ms": 39.36, "lag_p95_ms": 74.13, "lag_max_ms": 90.73}
+{"elapsed": 3276.315, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.49, "latency_p95_ms": 25.32, "lag_p50_ms": 38.16, "lag_p95_ms": 77.36, "lag_max_ms": 89.61}
+{"elapsed": 3291.461, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.11, "latency_p95_ms": 22.41, "lag_p50_ms": 40.2, "lag_p95_ms": 74.65, "lag_max_ms": 84.11}
+{"elapsed": 3306.61, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 9.26, "latency_p95_ms": 19.66, "lag_p50_ms": 37.81, "lag_p95_ms": 72.68, "lag_max_ms": 86.61}
+{"elapsed": 3321.734, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 10.77, "latency_p95_ms": 24.35, "lag_p50_ms": 42.09, "lag_p95_ms": 73.46, "lag_max_ms": 85.19}
+{"elapsed": 3336.896, "games": 128, "stages": {"second": 128}, "latency_p50_ms": 8.93, "latency_p95_ms": 22.46, "lag_p50_ms": 40.02, "lag_p95_ms": 76.83, "lag_max_ms": 89.32}
+{"elapsed": 3352.041, "games": 128, "stages": {"finished": 4, "second": 124}, "latency_p50_ms": 9.55, "latency_p95_ms": 63.5, "lag_p50_ms": 44.68, "lag_p95_ms": 71.35, "lag_max_ms": 86.32}
+{"elapsed": 3367.231, "games": 128, "stages": {"finished": 17, "second": 111}, "latency_p50_ms": 10.08, "latency_p95_ms": 20.51, "lag_p50_ms": 38.76, "lag_p95_ms": 78.37, "lag_max_ms": 94.46}
+{"elapsed": 3382.374, "games": 128, "stages": {"finished": 51, "second": 77}, "latency_p50_ms": 10.08, "latency_p95_ms": 32.23, "lag_p50_ms": 41.25, "lag_p95_ms": 75.57, "lag_max_ms": 90.34}
+{"elapsed": 3397.54, "games": 128, "stages": {"finished": 78, "second": 50}, "latency_p50_ms": 9.24, "latency_p95_ms": 20.54, "lag_p50_ms": 39.27, "lag_p95_ms": 72.68, "lag_max_ms": 89.01}
+{"elapsed": 3412.679, "games": 128, "stages": {"finished": 111, "second": 17}, "latency_p50_ms": 8.75, "latency_p95_ms": 24.81, "lag_p50_ms": 35.04, "lag_p95_ms": 79.87, "lag_max_ms": 79.87}
+{"elapsed": 3427.818, "games": 128, "stages": {"finished": 127, "second": 1}, "latency_p50_ms": 7.95, "latency_p95_ms": 18.76, "lag_p50_ms": 49.28, "lag_p95_ms": 49.28, "lag_max_ms": 49.28}
+{"elapsed": 3442.934, "games": 128, "stages": {"finished": 127, "second": 1}, "latency_p50_ms": 8.38, "latency_p95_ms": 20.87, "lag_p50_ms": 74.96, "lag_p95_ms": 74.96, "lag_max_ms": 74.96}
+{"elapsed": 3458.075, "games": 128, "stages": {"finished": 128}, "latency_p50_ms": 16.84, "latency_p95_ms": 69.39, "lag_p50_ms": null, "lag_p95_ms": null, "lag_max_ms": null}

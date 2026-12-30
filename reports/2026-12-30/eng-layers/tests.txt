@@ -1,0 +1,73 @@
+vet passed
+ok  	match-engine/internal/pitch	201.844s
+ok  	match-engine/internal/broadcast	68.600s
+ok  	match-engine/internal/scorecard	17.609s
+ok  	match-engine/cmd/pitch-report	0.516s
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 337206 events, 111009/138104 completed, 1020 first time, 3780 loose
+--- PASS: TestFirstTouchRound (26.72s)
+PASS
+ok  	match-engine/internal/scorecard	27.220s
+=== RUN   TestLayerMovie
+    carry_fork_test.go:224: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestLayerMovie (0.00s)
+=== RUN   TestShotCredit
+--- PASS: TestShotCredit (0.03s)
+=== RUN   TestLayerAudit
+    layers_audit_test.go:118: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestLayerAudit (0.00s)
+=== RUN   TestLayerForks
+    layers_audit_test.go:382: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestLayerForks (0.00s)
+=== RUN   TestLayerChains
+    layers_audit_test.go:455: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestLayerChains (0.00s)
+=== RUN   TestLayerFollow
+--- PASS: TestLayerFollow (0.01s)
+=== RUN   TestLayerRebound
+--- PASS: TestLayerRebound (0.01s)
+=== RUN   TestLayerLedger
+--- PASS: TestLayerLedger (0.02s)
+=== RUN   TestLayerLine
+--- PASS: TestLayerLine (0.00s)
+=== RUN   TestLayerSweep
+--- PASS: TestLayerSweep (0.00s)
+=== RUN   TestLayerGuard
+--- PASS: TestLayerGuard (0.01s)
+=== RUN   TestLayerMiss
+--- PASS: TestLayerMiss (0.87s)
+=== RUN   TestLayerGather
+--- PASS: TestLayerGather (0.07s)
+=== RUN   TestLayerWoodwork
+--- PASS: TestLayerWoodwork (0.00s)
+=== RUN   TestLayerWhistle
+--- PASS: TestLayerWhistle (0.00s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:125: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.13s)
+=== RUN   TestSpaceRecovery
+=== RUN   TestSpaceRecovery/pitch/18
+=== RUN   TestSpaceRecovery/pitch/19
+=== RUN   TestSpaceRecovery/pitch/20
+=== RUN   TestSpaceRecovery/pitch/21
+--- PASS: TestSpaceRecovery (8.56s)
+    --- PASS: TestSpaceRecovery/pitch/18 (0.65s)
+    --- PASS: TestSpaceRecovery/pitch/19 (3.27s)
+    --- PASS: TestSpaceRecovery/pitch/20 (0.53s)
+    --- PASS: TestSpaceRecovery/pitch/21 (4.11s)
+PASS
+ok  	match-engine/internal/pitch	11.185s
+=== RUN   TestRestartDuringLayer
+    contest_test.go:68: 1x reconnected 1783, cursor 91
+    contest_test.go:68: 1x reconnected 1784, cursor 91
+    contest_test.go:68: 1x final 68722, 2889 events
+    contest_test.go:68: 30x reconnected 1783, cursor 91
+    contest_test.go:68: 30x reconnected 1784, cursor 91
+    contest_test.go:68: 30x final 68722, 2889 events
+--- PASS: TestRestartDuringLayer (11.31s)
+PASS
+ok  	match-engine/internal/broadcast	13.258s
+=== RUN   TestLayerCredit
+--- PASS: TestLayerCredit (0.09s)
+PASS
+ok  	match-engine/internal/scorecard	1.625s

@@ -1,0 +1,137 @@
+from app.services.season_service import SeasonService
+from app.services.training_service import TrainingService
+from app.models.training import TrainingCreatedBy,TrainingResult
+from sqlalchemy import select
+from types import SimpleNamespace
+@pytest.mark.asyncio
+async def test_training(db,transfer_setup):
+    d=transfer_setup
+    t=d['team_a'].id
+    s=d['season'].id
+    svc=TrainingService(db)
+    item=dict(season_day=10,slot='morning',mode='groups_2',training_item_id=None,groups=[dict(group_id='attack',name='A',training_item_id='rondo_4v2',player_ids=[p.id for p in d['players_a'][:6]]),dict(group_id='defense',name='B',training_item_id='mobility_session',player_ids=[p.id for p in d['players_a'][6:]])])
+    plan=(await svc.save_training_plan(t,s,[item],TrainingCreatedBy.PLAYER))[0]
+    print('PROBE before',plan.created_by,plan.mode,len(plan.groups))
+    await SeasonService(db)._handle_training_day(SimpleNamespace(payload={'season_id':s,'day':10}))
+    await db.refresh(plan)
+    print('PROBE after',plan.created_by,plan.mode,plan.groups,plan.training_item_id,plan.status)
+    r=(await db.execute(select(TrainingResult).where(TrainingResult.plan_id==plan.id))).scalars().all()
+    print('PROBE results',len(r),set(i.training_item_id for i in r))
+    await svc.save_training_plan(t,s,[item],TrainingCreatedBy.PLAYER)
+    print('PROBE resave',plan.status)
+    print('PROBE bulk', (await svc.bulk_complete_training_day(s,10,1,[t]))['sessions_completed'])
+@pytest.mark.asyncio
+async def test_repeat(db,transfer_setup):
+    d=transfer_setup
+    t=d['team_a'].id
+    p=d['players_a'][0].id
+    svc=TransferService(db)
+    price=await svc.calculate_market_value(p,t)
+    one=await svc.list_player(p,t,price)
+    two=await svc.list_player(p,t,price)
+    print('PROBE duplicate',one.id!=two.id,one.status,two.status)
+@pytest.mark.asyncio
+async def test_resp(db,transfer_setup):
+    from app.routers import transfers
+    d=transfer_setup
+    a,b=d['team_a'].id,d['team_b'].id
+    p=d['players_a'][0].id
+    svc=TransferService(db)
+    price=await svc.calculate_market_value(p,a)
+    one=await svc.create_offer(p,b,price)
+    res=await transfers.get_received_offers(team_id=a,status=None,page=1,page_size=10,db=db)
+    print('PROBE received',[(i['offer_kind'],i['status'],i['can_counter']) for i in res.data.items])
+from app.models.finance import BudgetPolicy
+from app.services.finance_service import FinanceService
+from app.models.team import TeamFinance
+from app.routers.free_market import sign_free_market_player,FreeMarketSignRequest
+from app.services.contract_service import ContractService
+@pytest.mark.asyncio
+async def test_budget(db,transfer_setup):
+    d=transfer_setup
+    a=d['team_a'].id
+    s=d['season'].id
+    f=FinanceService(db)
+    x=await f.initialize_season_finance(a,s)
+    plan=await f.confirm_budget_plan(a,s,BudgetPolicy.YOUTH_FOCUS,20,25,45,10)
+    await f.close_budget_window(s)
+    s2=Season(season_number=2,zone_id=d['season'].zone_id,start_date=datetime.utcnow(),status=SeasonStatus.ONGOING,current_day=1,total_days=25)
+    db.add(s2)
+    await db.flush()
+    y=await f.initialize_season_finance(a,s2.id)
+    print('PROBE budget',plan.youth_pct,100*x.youth_budget/x.locked_budget_total,100*y.youth_budget/y.locked_budget_total)
+@pytest.mark.asyncio
+async def test_free(db,transfer_setup):
+    d=transfer_setup
+    a=d['team_a'].id
+    p=d['players_b'][0]
+    p.team_id=None
+    f=(await db.execute(select(TeamFinance).where(TeamFinance.team_id==a))).scalar_one()
+    f.balance=Decimal(12000)
+    li=FreeAgentListing(player_id=p.id,season_id=d['season'].id,origin=FreeAgentOrigin.CONTRACT_EXPIRED,signing_fee=Decimal(3000),recommended_wage=Decimal(20000))
+    db.add(li)
+    await db.flush()
+    res=await sign_free_market_player(li.id,FreeMarketSignRequest(team_id=a,years=2,wage=20000,squad_role='rotation'),db=db)
+    await db.commit()
+    await db.refresh(f)
+    print('PROBE fee',res.success,res.message,f.balance,li.status,p.team_id)
+@pytest.mark.asyncio
+async def test_renew(db,transfer_setup):
+    d=transfer_setup
+    a=d['team_a'].id
+    p=d['players_a'][0]
+    c=ContractService(db)
+    ct=await c.renew_contract(p.id,a,years=4,wage=Decimal(250000),squad_role=SquadRole.ROTATION)
+    print('PROBE long',ct.end_season_number)
+    ct=await c.renew_contract(p.id,a,years=1,wage=Decimal(1000),squad_role=SquadRole.ROTATION)
+    print('PROBE short',ct.end_season_number,ct.wage_satisfaction,p.state_contract_score)
+
+@pytest.mark.asyncio
+async def test_init(db,transfer_setup):
+    from scripts.init_system import init_players
+    from app.models.player_contract import PlayerContract
+    from app.services.roster_lifecycle_service import RosterLifecycleService
+    import random
+    random.seed(1222)
+    d=transfer_setup
+    squad=await init_players(db,[d['team_a']])
+    print('PROBE starting',len(squad),len(list((await db.execute(select(PlayerContract))).scalars())),[p.contract_end_season for p in squad])
+    result=await RosterLifecycleService(db)._process_contract_expirations(4,d['season'].id)
+    print('PROBE S4',result,sum(p.team_id is not None for p in squad))
+@pytest.mark.asyncio
+async def test_recovery(db,transfer_setup):
+    d=transfer_setup
+    p=d['players_a'][0]
+    p.status=PlayerStatus.INJURED
+    p.current_injury={'remaining_days':5,'severity':2}
+    await db.flush()
+    s=d['season'].id
+    svc=SeasonService(db)
+    evt=SimpleNamespace(payload={'season_id':s,'day':10})
+    await svc._process_match_day(evt,s,10)
+    print('PROBE recovery1',p.current_injury)
+    await svc._handle_training_day(evt)
+    print('PROBE recovery2',p.current_injury)
+
+
+@pytest.mark.asyncio
+async def test_youth_age(db, transfer_setup):
+    from app.services.player_generator import PlayerGenerator
+    import random
+    random.seed(1222)
+    gen = PlayerGenerator()
+    p = gen.generate_youth_player(transfer_setup['team_a'], season_number=10)
+    print('PROBE youth S10', abs(p.birth_offset), 10 + abs(p.birth_offset))
+
+@pytest.mark.asyncio
+async def test_filter(db, transfer_setup):
+    from app.routers.transfers import get_transfer_market
+    d = transfer_setup
+    p = d['players_a'][0]
+    p.sho = p.dri = p.spd = p.sta = p.pas = 1
+    await db.flush()
+    svc = TransferService(db)
+    price = await svc.calculate_market_value(p.id, p.team_id)
+    await svc.list_player(p.id, p.team_id, price)
+    res = await get_transfer_market(None, None, None, None, None, True, 1, 10, db)
+    print('PROBE market one listing, page 1, reported total and rows', res.data.total, len(res.data.items))

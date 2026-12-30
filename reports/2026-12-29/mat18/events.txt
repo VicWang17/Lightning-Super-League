@@ -1,0 +1,168 @@
+[
+  [ '24:25', '凤凰涅槃获得界外球', undefined ],
+  [ '24:28', '西蒙 科佩伦斯把界外球掷向埃尔米尼奥 迪纳塔莱。', undefined ],
+  [
+    '24:29',
+    '界外球直接掷到门前，11号迪纳塔莱抢到落点，头球攻门！',
+    {
+      shot: 'header',
+      title: '头球攻门',
+      rank: 3,
+      subject: [Object],
+      take: 3481459955
+    }
+  ],
+  [
+    '24:30',
+    '球进了！11号迪纳塔莱头球破门，凤凰涅槃首开纪录！ 1∶0',
+    {
+      shot: 'goal',
+      title: '首开纪录',
+      rank: 5,
+      subject: [Object],
+      take: 3481459951
+    }
+  ]
+]
+{
+  format: 'live',
+  idx: 128,
+  plays: 308040,
+  retained: 308040,
+  count: 307880,
+  merged: 160,
+  goals: 324,
+  shots: {
+    stadium: 384,
+    long: 7756,
+    tackle: 9610,
+    cross: 1447,
+    header: 2722,
+    whistle: 1002,
+    yellow: 187,
+    dribble: 722,
+    crowd: 208,
+    goal: 323,
+    coach: 178,
+    strike: 2121,
+    save: 1499,
+    post: 125,
+    red: 4,
+    net: 1
+  },
+  missing: 0
+} []
+[
+  [ '29:03', '禁区里，陈立强和凯莱布 巴克斯特发生了接触。', undefined ],
+  [ '29:05', '裁判没有判点球，比赛继续。', undefined ],
+  [ '29:10', '基安 格拉斯起脚了！', undefined ],
+  [
+    '29:12',
+    '9号格拉斯，远射！',
+    {
+      shot: 'strike',
+      title: '远射',
+      rank: 2,
+      subject: [Object],
+      take: 3481459954
+    }
+  ],
+  [
+    '29:14',
+    '球进了！9号格拉斯破门，巨象踏天首开纪录！ 0∶1 这是格拉斯的职业生涯首球！',
+    {
+      shot: 'goal',
+      title: '首开纪录',
+      rank: 5,
+      subject: [Object],
+      take: 3481459951
+    }
+  ],
+  [
+    '29:16',
+    '庆祝的声浪从场边传到了看台最高处！',
+    {
+      shot: 'supporters',
+      title: '看台欢呼',
+      rank: 3,
+      subject: [Object],
+      take: 3481459951
+    }
+  ],
+  [
+    '29:31',
+    '凤凰涅槃从中圈开球，发动新一轮进攻。',
+    {
+      shot: 'stadium',
+      title: '中圈开球',
+      rank: 4,
+      subject: [Object],
+      take: 3481459954
+    }
+  ]
+]
+{
+  format: 'legacy',
+  idx: 128,
+  plays: 82415,
+  retained: 81444,
+  count: 82361,
+  merged: 0,
+  goals: 469,
+  shots: {
+    stadium: 981,
+    long: 3290,
+    tackle: 742,
+    strike: 1834,
+    wing: 140,
+    inside: 96,
+    whistle: 651,
+    crowd: 1202,
+    header: 981,
+    cross: 560,
+    save: 354,
+    duel: 1137,
+    coach: 291,
+    goal: 424,
+    supporters: 424,
+    post: 65,
+    yellow: 108,
+    net: 45,
+    red: 9
+  },
+  missing: 0
+} []
+[
+  [ '07:41', '埃尔米尼奥 迪纳塔莱把球送往西蒙 科佩伦斯那边。', undefined ],
+  [ '07:42', '西蒙 科佩伦斯把球停下。', undefined ],
+  [ '07:43', '西蒙 科佩伦斯传向陈立强。', undefined ],
+  [ '07:44', '马尔科姆 莱恩拦住了来球。', undefined ],
+  [ '07:44', '断球后，马尔科姆 莱恩把球送向基安 格拉斯。', undefined ],
+  [ '07:45', '基安 格拉斯拿住了。', undefined ],
+  [ '07:46', '基安 格拉斯又把球交还给马尔科姆 莱恩。', undefined ]
+]
+{
+  format: 'scorecard',
+  idx: 1,
+  plays: 2460,
+  retained: 2460,
+  count: 2459,
+  merged: 1,
+  goals: 1,
+  shots: {
+    stadium: 3,
+    long: 58,
+    tackle: 74,
+    cross: 16,
+    header: 36,
+    whistle: 8,
+    yellow: 1,
+    dribble: 7,
+    crowd: 1,
+    goal: 1,
+    coach: 1,
+    strike: 5,
+    save: 5
+  },
+  missing: 0
+} []

@@ -18,10 +18,10 @@ import { useYouthAcademy } from '../../hooks/useYouthAcademy'
 import { useAcademyGrowth } from '../../hooks/useAcademyGrowth'
 
 const positionColors: Record<string, string> = {
-  FW: 'bg-[#FF6F59] text-[#F8FFD2]',
-  MF: 'bg-[#1F5F43] text-[#173126]',
-  DF: 'bg-[#59C7EE] text-[#173126]',
-  GK: 'bg-[#FFC247] text-[#173126]',
+  FW: 'bg-alarm text-night',
+  MF: 'bg-action text-ink',
+  DF: 'bg-ice text-night',
+  GK: 'bg-gold text-night',
 }
 
 export default function YouthGrowth() {
@@ -47,7 +47,7 @@ export default function YouthGrowth() {
 
   if (loading) {
     return (
-      <div className="max-w-[1400px] p-8 text-center text-[#466353]">
+      <div className="max-w-[1400px] p-8 text-center text-dim">
         <Loader className="w-6 h-6 animate-spin mx-auto mb-2" />
         加载青训数据中...
       </div>
@@ -57,7 +57,7 @@ export default function YouthGrowth() {
   if (error) {
     return (
       <div className="max-w-[1400px] p-8">
-        <div className="p-4 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-sm">
+        <div className="p-4 bg-alarm/10 border border-alarm/40 text-alarm text-sm">
           {error}
         </div>
       </div>
@@ -68,7 +68,7 @@ export default function YouthGrowth() {
     <div className="space-y-6 max-w-[1400px]">
       <Link
         to="/youth/academy"
-        className="inline-flex items-center gap-1 text-sm text-[#466353] hover:text-[#173126] transition-colors"
+        className="inline-flex items-center gap-1 text-sm text-dim hover:text-ink transition-colors"
       >
         返回青训营
       </Link>
@@ -85,7 +85,7 @@ export default function YouthGrowth() {
           <CardHeader title="选择球员" />
           <CardContent className="p-4">
             {players.length === 0 ? (
-              <p className="text-sm text-[#466353] text-center py-8">暂无在营球员</p>
+              <p className="text-sm text-dim text-center py-8">暂无在营球员</p>
             ) : (
               <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
                 {players.map((p) => {
@@ -94,10 +94,10 @@ export default function YouthGrowth() {
                     <button
                       key={p.academy_player_id}
                       onClick={() => setSelectedId(p.academy_player_id)}
-                      className={`w-full flex items-center gap-3 p-2 text-left border-2 transition-all ${
+                      className={`w-full flex items-center gap-3 p-2 text-left border transition-all ${
                         isSelected
-                          ? 'border-[#1F5F43] bg-[#B9EF3F]/20'
-                          : 'border-[#1F5F43]/10 bg-white/50 hover:border-[#1F5F43]/30'
+                          ? 'border-line bg-mint/20'
+                          : 'border-line bg-panel hover:border-ice'
                       }`}
                     >
                       <Avatar
@@ -107,12 +107,12 @@ export default function YouthGrowth() {
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-[#173126] truncate">{p.name}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 font-bold ${positionColors[p.position] || 'bg-[#F8FFD2] text-[#173126]'}`}>
+                          <span className="text-sm font-bold text-ink truncate">{p.name}</span>
+                          <span className={`text-xs px-1.5 py-0.5 font-bold ${positionColors[p.position] || 'bg-panel text-ink'}`}>
                             {p.position}
                           </span>
                         </div>
-                        <div className="text-xs text-[#466353]">
+                        <div className="text-xs text-dim">
                           OVR {p.ovr} · 潜力 {p.potential_letter} · 入营第{p.joined_day}天
                         </div>
                       </div>
@@ -131,19 +131,19 @@ export default function YouthGrowth() {
           />
           <CardContent className="p-4">
             {!selectedPlayer ? (
-              <p className="text-sm text-[#466353] text-center py-16">请先选择左侧球员</p>
+              <p className="text-sm text-dim text-center py-16">请先选择左侧球员</p>
             ) : growthLoading ? (
-              <div className="text-center py-16 text-[#466353]">
+              <div className="text-center py-16 text-dim">
                 <Loader className="w-5 h-5 animate-spin mx-auto mb-2" />
                 加载成长曲线...
               </div>
             ) : chartData.length === 0 ? (
-              <p className="text-sm text-[#466353] text-center py-16">暂无成长记录</p>
+              <p className="text-sm text-dim text-center py-16">暂无成长记录</p>
             ) : (
               <>
                 <div className="flex items-center gap-2 mb-4">
-                  <TrendingUp className="w-4 h-4 text-[#1F5F43]" />
-                  <span className="text-xs text-[#466353]">
+                  <TrendingUp className="w-4 h-4 text-mint" />
+                  <span className="text-xs text-dim">
                     OVR {Math.min(...chartData.map((d) => d.ovr))} → {Math.max(...chartData.map((d) => d.ovr))}
                   </span>
                 </div>
@@ -153,34 +153,34 @@ export default function YouthGrowth() {
                       <CartesianGrid stroke="rgba(31,95,67,0.12)" />
                       <XAxis
                         dataKey="day"
-                        tick={{ fill: '#466353', fontSize: 12 }}
-                        stroke="#1F5F43"
-                        label={{ value: '赛季天数', position: 'insideBottom', offset: -2, fill: '#466353', fontSize: 12 }}
+                        tick={{ fill: '#a8bdd2', fontSize: 12 }}
+                        stroke="#70dfbc"
+                        label={{ value: '赛季天数', position: 'insideBottom', offset: -2, fill: '#a8bdd2', fontSize: 12 }}
                       />
                       <YAxis
                         domain={['dataMin - 1', 'dataMax + 1']}
-                        tick={{ fill: '#466353', fontSize: 12 }}
-                        stroke="#1F5F43"
+                        tick={{ fill: '#a8bdd2', fontSize: 12 }}
+                        stroke="#70dfbc"
                       />
                       <Tooltip
                         contentStyle={{
-                          background: '#FFF8DC',
-                          border: '2px solid #1F5F43',
+                          background: '#102035',
+                          border: '2px solid #70dfbc',
                           borderRadius: 0,
                           fontSize: 12,
                         }}
-                        labelStyle={{ color: '#466353' }}
-                        itemStyle={{ color: '#173126' }}
+                        labelStyle={{ color: '#a8bdd2' }}
+                        itemStyle={{ color: '#f1f6fb' }}
                         formatter={(value: number) => [`OVR ${value}`, '']}
                         labelFormatter={(day: number) => `第 ${day} 天`}
                       />
                       <Line
                         type="monotone"
                         dataKey="ovr"
-                        stroke="#1F5F43"
+                        stroke="#70dfbc"
                         strokeWidth={2}
-                        dot={{ r: 3, fill: '#B9EF3F', stroke: '#1F5F43', strokeWidth: 2 }}
-                        activeDot={{ r: 5, fill: '#FFC247' }}
+                        dot={{ r: 3, fill: '#70dfbc', stroke: '#70dfbc', strokeWidth: 2 }}
+                        activeDot={{ r: 5, fill: '#ffce58' }}
                       />
                     </LineChart>
                   </ResponsiveContainer>

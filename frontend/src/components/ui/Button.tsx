@@ -22,20 +22,13 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const baseStyles =
-      'inline-flex items-center justify-center font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#F8FFD2] disabled:opacity-50 disabled:cursor-not-allowed'
-
+    const baseStyles = 'ls-control'
     const variants = {
-      primary:
-        'btn-primary fresh-button-primary text-[#173126] focus:ring-[#B9EF3F]',
-      secondary:
-        'btn-secondary fresh-button-secondary focus:ring-[#59C7EE]',
-      outline:
-        'fresh-button-outline bg-white/70 hover:bg-white text-[#173126] border-2 border-[#1F5F43]/40 hover:border-[#1F5F43] focus:ring-[#B9EF3F] hover:-translate-y-0.5 transition-all duration-200',
-      ghost:
-        'fresh-button-ghost bg-transparent hover:bg-white/70 text-[#466353] hover:text-[#173126] focus:ring-[#59C7EE] border-2 border-transparent hover:-translate-y-0.5 transition-all duration-200',
-      danger:
-        'fresh-button-danger bg-[#FF6F59] hover:bg-[#FF6F59] text-[#173126] focus:ring-[#FF6F59] border-2 border-[#1F5F43] shadow-pixel hover:-translate-y-0.5 transition-all duration-200',
+      primary: 'btn-primary',
+      secondary: 'btn-secondary',
+      outline: 'btn-outline',
+      ghost: 'btn-ghost',
+      danger: 'btn-danger',
     }
 
     const sizes = {

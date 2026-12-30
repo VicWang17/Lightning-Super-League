@@ -1,0 +1,16 @@
+cover
+ok  	match-engine/internal/pitch	13.417s
+sweep
+ok  	match-engine/internal/pitch	14.800s
+stride
+ok  	match-engine/internal/pitch	16.731s
+face
+ok  	match-engine/internal/pitch	13.688s
+turn
+ok  	match-engine/internal/pitch	12.441s
+support
+ok  	match-engine/internal/pitch	13.741s
+line
+ok  	match-engine/internal/pitch	13.727s
+turn+face+stride+line+support+sweep+cover
+ok  	match-engine/internal/pitch	13.445s

@@ -1,0 +1,34 @@
+=== RUN   TestRelayLongest
+    relay_review_test.go:560: pilot 24606 to 22 lane -0.573 receive -0.621 block 0.00
+    relay_review_test.go:560: pilot 24611 to 22 lane 0.162 receive 0.474 block 0.00
+    relay_review_test.go:560: pilot 24618 to 22 lane -0.359 receive -0.629 block 0.00
+    relay_review_test.go:560: pilot 24623 to 22 lane -0.405 receive -0.595 block 0.00
+    relay_review_test.go:560: pilot 24628 to 22 lane -0.433 receive -0.584 block 0.00
+    relay_review_test.go:560: pilot 24634 to 22 lane -0.438 receive -0.583 block 0.00
+    relay_review_test.go:560: pilot 24640 to 22 lane -0.427 receive -0.466 block 0.00
+    relay_review_test.go:560: pilot 24646 to 22 lane -0.416 receive -0.385 block 0.00
+    relay_review_test.go:560: pilot 24652 to 22 lane -0.386 receive -0.519 block 0.11
+    relay_review_test.go:560: pilot 24659 to 22 lane -0.383 receive -0.465 block 0.24
+    relay_review_test.go:560: pilot 24666 to 19 lane -0.377 receive 0.187 block 1.34
+    relay_review_test.go:560: pilot 24675 to 19 lane -0.352 receive 0.309 block 1.31
+    relay_review_test.go:560: pilot 24684 to 19 lane -0.057 receive 0.723 block 2.79
+    relay_review_test.go:560: pilot 24694 to 18 lane -0.360 receive -0.360 block 0.75
+    relay_review_test.go:560: pilot 24700 to 18 lane -0.352 receive 0.170 block 0.00
+    relay_review_test.go:560: pilot 24705 to 18 lane -0.339 receive 0.194 block 0.00
+    relay_review_test.go:560: pilot 24710 to 18 lane -0.274 receive 0.193 block 0.00
+    relay_review_test.go:560: pilot 24715 to 18 lane -0.191 receive 0.163 block 0.00
+    relay_review_test.go:560: pilot 24720 to 19 lane -0.352 receive -0.352 block 0.00
+    relay_review_test.go:560: pilot 24729 to 18 lane -0.541 receive -0.323 block 0.00
+    relay_review_test.go:560: pilot 24735 to 20 lane -0.142 receive 0.723 block 3.50
+    relay_review_test.go:562: pilot turns 21 closed 20 end 24744 shot
+    relay_review_test.go:564: 24744 shot 21 -1
+--- PASS: TestRelayLongest (0.08s)
+PASS
+ok  	match-engine/internal/pitch	0.528s
+=== RUN   TestRelayLongest
+    relay_review_test.go:560: replay 24606 to 15 lane 0.183 receive 3.027 block 0.00
+    relay_review_test.go:562: replay turns 1 closed 0 end 24613 chip
+    relay_review_test.go:564: 24613 chip 21 15
+--- PASS: TestRelayLongest (0.01s)
+PASS
+ok  	match-engine/internal/pitch	0.251s

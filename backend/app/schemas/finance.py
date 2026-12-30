@@ -90,6 +90,8 @@ class FinanceTransactionListParams(BaseSchema):
 class IncomeBreakdown(BaseSchema):
     """收入明细"""
     broadcast: Decimal = Decimal("0")
+    season_ticket: Decimal = Decimal("0")
+    transfer: Decimal = Decimal("0")
     sponsor: Decimal = Decimal("0")
     match_bonus: Decimal = Decimal("0")
     cup_prize: Decimal = Decimal("0")
@@ -100,6 +102,7 @@ class IncomeBreakdown(BaseSchema):
 class ExpenseBreakdown(BaseSchema):
     """支出明细"""
     wage: Decimal = Decimal("0")
+    medical: Decimal = Decimal("0")
     youth: Decimal = Decimal("0")
     transfer: Decimal = Decimal("0")
     penalty: Decimal = Decimal("0")

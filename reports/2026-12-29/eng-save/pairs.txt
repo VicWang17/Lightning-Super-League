@@ -1,0 +1,6 @@
+=== RUN   TestPairedShots
+    keeper_pairs_test.go:128: starting at pitch/8 releases: 3985 paired, goals old 770 new 1132
+    keeper_pairs_test.go:128: starting at pitch/9 releases: 2049 paired, goals old 379 new 714
+--- PASS: TestPairedShots (14.10s)
+PASS
+ok  	match-engine/internal/pitch	14.549s

@@ -1,0 +1,27 @@
+{
+  file: 'round.jsonl',
+  matches: 128,
+  shots: 28289,
+  images: 101,
+  consecutiveRepeatsInSameGroup: 0,
+  comparisons: 0,
+  mismatched: 0
+}
+{
+  file: 'scorecard.json',
+  matches: 1,
+  shots: 216,
+  images: 68,
+  consecutiveRepeatsInSameGroup: 0,
+  comparisons: 2459,
+  mismatched: 0
+}
+{
+  file: 'legacy.jsonl',
+  matches: 128,
+  shots: 13334,
+  images: 112,
+  consecutiveRepeatsInSameGroup: 0,
+  comparisons: 0,
+  mismatched: 0
+}

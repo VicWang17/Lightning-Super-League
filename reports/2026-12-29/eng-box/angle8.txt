@@ -1,0 +1,6 @@
+=== RUN   TestBoxAudit
+--- PASS: TestBoxAudit (4.25s)
+=== RUN   TestBoxExamples
+--- PASS: TestBoxExamples (0.61s)
+PASS
+ok  	match-engine/internal/pitch	5.869s

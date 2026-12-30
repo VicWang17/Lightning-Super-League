@@ -1,0 +1,5 @@
+=== RUN   TestDuelBreaks
+    duel_review_test.go:728: open possessions 524
+--- PASS: TestDuelBreaks (13.96s)
+PASS
+ok  	match-engine/internal/pitch	14.575s

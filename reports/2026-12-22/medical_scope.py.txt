@@ -1,0 +1,42 @@
+from sqlalchemy import select
+from app.models.team import TeamFinance
+from app.models.injury_treatment import TreatmentPlan
+from app.services.injury_treatment_service import InjuryTreatmentService
+
+@pytest.mark.asyncio
+async def test_medical_accounting(db,transfer_setup):
+    d=transfer_setup
+    p=d['players_a'][1]
+    team,season=p.team_id,d['season'].id
+    p.current_injury=dict(created_at="2026-01-01T12:00:00",severity=2,remaining_days=6,
+        original_total_days=6,body_part="knee",season_id=season,treatment_applied=False)
+    p.status=PlayerStatus.INJURED
+    svc=InjuryTreatmentService(db)
+    tf=await db.scalar(select(TeamFinance).where(TeamFinance.team_id==team))
+    sf=await svc._get_or_create_team_season_finance(team,season)
+    tf.balance=Decimal("10000")
+    sf.current_balance=tf.balance
+    sf.reserve_budget=Decimal("500000")
+    await db.flush()
+    opts=await svc.list_treatment_options(team,p.id,p.current_injury["created_at"])
+    print("choices",[(o["plan"],o["days_after"],str(o["cost"])) for o in opts])
+    print("before",tf.balance,sf.reserve_budget,sf.reserve_spent)
+    await svc.apply_treatment(team,p.id,p.current_injury["created_at"],TreatmentPlan.ENHANCED)
+    await db.commit()
+    for obj in (p,tf,sf):
+        await db.refresh(obj)
+    print("after",tf.balance,sf.current_balance,sf.reserve_spent,p.current_injury["remaining_days"])
+
+@pytest.mark.asyncio
+async def test_near_recovery(db,transfer_setup):
+    p=transfer_setup["players_a"][1]
+    p.current_injury=dict(created_at="2026-01-01T12:00:00",severity=3,remaining_days=1,
+        original_total_days=12,body_part="knee",season_id=transfer_setup['season'].id,
+        treatment_applied=False)
+    p.status=PlayerStatus.INJURED
+    await db.flush()
+    try:
+        opts=await InjuryTreatmentService(db).list_treatment_options(p.team_id,p.id,p.current_injury["created_at"])
+        print("near-recovery options",opts)
+    except TypeError as err:
+        print("near-recovery",type(err).__name__,str(err))

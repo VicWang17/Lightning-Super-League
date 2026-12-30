@@ -1,0 +1,26 @@
+package pitch
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestLastPenalty(t *testing.T) {
+	specs := lockedStudy(t)
+	s := specs[18]
+	s.Seed ^= 894740113
+	m, err := New(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.Advance(68154)
+	if m.Restart == nil || m.Restart.Why != "penalty" {
+		t.Fatalf("incident changed %v", m.Restart)
+	}
+	fmt.Println(m.Tick, m.PeriodTick, m.Added, m.Restart)
+	n := len(m.Events) - 2
+	m.Advance(100000)
+	for _, e := range m.Events[n:] {
+		fmt.Println(e.Tick, e.Kind, e.Text)
+	}
+}

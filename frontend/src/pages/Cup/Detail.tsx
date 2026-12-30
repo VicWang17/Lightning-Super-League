@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import api from '../../api/client'
-import { 
+import {
   ChevronLeft
 } from '../../components/ui/pixel-icons'
-import { 
- useCupDetail, 
- useCupGroups, 
- useCupFixtures, 
+import {
+ useCupDetail,
+ useCupGroups,
+ useCupFixtures,
  useCupLeaderboard
 } from '../../hooks/useCups'
 import { useCupAwards } from '../../hooks/useAwards'
@@ -26,21 +26,21 @@ import { SegmentedTabs } from '../../components/ui/SegmentedTabs'
 type TabType = 'groups' | 'knockout' | 'fixtures' | 'stats' | 'records' | 'awards'
 
 // 赛季选择器组件
-function SeasonSelector({ 
- seasons, 
- selectedSeasonId, 
- onChange 
-}: { 
- seasons: Season[]; 
- selectedSeasonId: string | undefined; 
- onChange: (seasonId: string) => void 
+function SeasonSelector({
+ seasons,
+ selectedSeasonId,
+ onChange
+}: {
+ seasons: Season[];
+ selectedSeasonId: string | undefined;
+ onChange: (seasonId: string) => void
 }) {
  return (
  <div className="relative">
  <select
  value={selectedSeasonId || ''}
  onChange={(e) => onChange(e.target.value)}
- className="appearance-none bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 text-[#173126] text-sm px-4 py-2 pr-8 focus:outline-none focus:border-[#1F5F43] focus:ring-1 focus:ring-[#1F5F43] cursor-pointer"
+ className="appearance-none bg-field border border-line text-ink text-sm px-4 py-2 pr-8 focus:outline-none focus:border-ice focus:ring-1 focus:ring-ice cursor-pointer"
  >
  {seasons.map((season) => (
  <option key={season.id} value={season.id}>
@@ -48,7 +48,7 @@ function SeasonSelector({
  </option>
  ))}
  </select>
- <ChevronLeft className="w-4 h-4 text-[#466353] absolute right-2 top-1/2 -translate-y-1/2 rotate-[-90deg] pointer-events-none" />
+ <ChevronLeft className="w-4 h-4 text-dim absolute right-2 top-1/2 -translate-y-1/2 rotate-[-90deg] pointer-events-none" />
  </div>
  )
 }
@@ -76,7 +76,7 @@ function MatchScore({ match, className = '' }: { match: CupFixture; className?: 
  {match.home_score ?? '-'}:{match.away_score ?? '-'}
  </div>
  {hasPenaltyScore(match) && (
- <div className="mt-0.5 text-[10px] font-black text-[#C77A00]">
+ <div className="mt-0.5 text-xs font-bold text-gold">
  点球 {match.penalty_score!.home}:{match.penalty_score!.away}
  </div>
  )}
@@ -91,27 +91,27 @@ function MatchCard({ match }: { match: CupFixture }) {
  const stageConfig = match.cup_stage ? CUP_STAGE_CONFIG[match.cup_stage] : null
 
  return (
- <div className="p-4 bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 shadow-pixel-sm hover:border-[#1F5F43] hover:-translate-y-1 transition-all">
+ <div className="p-4 bg-field border border-line shadow-pixel-sm hover:border-ice transition-all">
  <div className="flex items-center justify-between mb-3">
  <div className="flex items-center gap-2">
  {match.cup_group_name && (
- <span className="text-xs px-2 py-0.5 rounded-none bg-[#FFF8DC]/80 text-[#466353]">
+ <span className="text-xs px-2 py-0.5 rounded-none bg-field text-dim">
  小组 {match.cup_group_name}
  </span>
  )}
  {stageConfig && (
- <span className={`text-xs px-2 py-0.5 rounded-none bg-[#F8FFD2] text-[#173126]`}>
+ <span className={`text-xs px-2 py-0.5 rounded-none bg-panel text-ink`}>
  {stageConfig.name}
  </span>
  )}
  </div>
  {isLive && (
- <span className="text-xs px-2 py-0.5 rounded-none bg-[#FF6F59] text-[#F8FFD2] animate-pulse">
+ <span className="text-xs px-2 py-0.5 rounded-none bg-alarm text-night animate-pulse">
  进行中
  </span>
  )}
  {isFinished && (
- <span className="text-xs px-2 py-0.5 rounded-none bg-[#FFF8DC]/80 text-[#466353]">
+ <span className="text-xs px-2 py-0.5 rounded-none bg-field text-dim">
  已结束
  </span>
  )}
@@ -121,20 +121,20 @@ function MatchCard({ match }: { match: CupFixture }) {
  <div className="flex-1 text-center">
  <Link
  to={`/teams/${match.home_team.id}`}
- className="font-medium text-[#173126] hover:text-[#1F5F43] transition-colors"
+ className="font-medium text-ink hover:text-mint transition-colors"
  >
  {match.home_team.name}
  </Link>
- <p className="text-xs text-[#466353]">主</p>
+ <p className="text-xs text-dim">主</p>
  </div>
 
  <div className="px-4">
  {isFinished || isLive ? (
- <MatchScore match={match} className={`text-2xl font-bold stat-number ${isLive ? 'text-[#FF6F59]' : 'text-[#173126]'}`} />
+ <MatchScore match={match} className={`text-2xl font-bold stat-number ${isLive ? 'text-alarm' : 'text-ink'}`} />
  ) : (
- <div className="text-lg font-bold pixel-number text-[#8B5A2B]/40">VS</div>
+ <div className="text-lg font-bold pixel-number text-dim">VS</div>
  )}
- <p className="text-xs text-[#466353] mt-1">
+ <p className="text-xs text-dim mt-1">
  第{match.season_day}天
  </p>
  </div>
@@ -142,11 +142,11 @@ function MatchCard({ match }: { match: CupFixture }) {
  <div className="flex-1 text-center">
  <Link
  to={`/teams/${match.away_team.id}`}
- className="font-medium text-[#173126] hover:text-[#1F5F43] transition-colors"
+ className="font-medium text-ink hover:text-mint transition-colors"
  >
  {match.away_team.name}
  </Link>
- <p className="text-xs text-[#466353]">客</p>
+ <p className="text-xs text-dim">客</p>
  </div>
  </div>
  </div>
@@ -182,24 +182,24 @@ function GroupStandingRow({
  const goalDiff = goalsFor - goalsAgainst
 
  return (
- <tr className="border-b border-[#1F5F43]/20 hover:bg-[#FFF8DC]/80 transition-colors">
+ <tr className="border-b border-line hover:bg-raised transition-colors">
  <td className="py-2 px-3">
  <div className={`w-6 h-6 flex items-center justify-center text-xs font-bold pixel-number ${
- position <= 2 ? 'bg-[#1F5F43] text-[#173126]' : 'bg-[#FFF8DC]/80 text-[#466353]'
+ position <= 2 ? 'bg-action text-ink' : 'bg-field text-dim'
  }`}>
  {position}
  </div>
  </td>
  <td className="py-2 px-3">
- <Link to={`/teams/${teamId}`} className="text-sm text-[#173126] hover:text-[#1F5F43] transition-colors">
+ <Link to={`/teams/${teamId}`} className="text-sm text-ink hover:text-mint transition-colors">
  {teamName}
  </Link>
- {isQualified && <span className="ml-2 text-xs text-[#1F5F43]">✓</span>}
+ {isQualified && <span className="ml-2 text-xs text-mint">✓</span>}
  </td>
  <td className="py-2 px-3 text-center text-sm stat-number">{played}</td>
- <td className="py-2 px-3 text-center text-sm stat-number text-[#1F5F43]">{won}</td>
+ <td className="py-2 px-3 text-center text-sm stat-number text-mint">{won}</td>
  <td className="py-2 px-3 text-center text-sm stat-number">{drawn}</td>
- <td className="py-2 px-3 text-center text-sm stat-number text-[#FF6F59]">{lost}</td>
+ <td className="py-2 px-3 text-center text-sm stat-number text-alarm">{lost}</td>
  <td className="py-2 px-3 text-center text-sm stat-number">{goalsFor}:{goalsAgainst}</td>
  <td className="py-2 px-3 text-center text-sm stat-number">{goalDiff > 0 ? '+' : ''}{goalDiff}</td>
  <td className="py-2 px-3 text-center">
@@ -213,7 +213,7 @@ function GroupStandingRow({
 function GroupSection({ group }: { group: CupGroup }) {
  const standings = group.standings || {}
  const teamIds = group.team_ids || []
- 
+
  // 按积分排序
  const sortedTeams = teamIds.map((teamId, index) => {
  const standing = standings[teamId] || { played: 0, won: 0, drawn: 0, lost: 0, goals_for: 0, goals_against: 0, points: 0 }
@@ -226,21 +226,21 @@ function GroupSection({ group }: { group: CupGroup }) {
  isQualified: group.qualified_team_ids?.includes(teamId) || false
  }
  }).sort((a, b) => b.points - a.points || (b.goals_for - b.goals_against) - (a.goals_for - a.goals_against))
- 
+
  // 重新分配位置
  sortedTeams.forEach((team, idx) => {
  team.position = idx + 1
  })
 
  return (
- <div className="bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 shadow-pixel-sm overflow-hidden hover:-translate-y-1 transition-all">
- <div className="px-4 py-3 bg-[#B9EF3F]/25 border-b border-[#1F5F43]/20">
- <h4 className="font-bold text-[#173126]">小组 {group.name}</h4>
+ <div className="bg-field border border-line shadow-pixel-sm overflow-hidden transition-all">
+ <div className="px-4 py-3 bg-mint/25 border-b border-line">
+ <h4 className="font-bold text-ink">小组 {group.name}</h4>
  </div>
  <div className="overflow-x-auto">
  <table className="w-full text-sm">
  <thead>
- <tr className="text-left text-xs text-[#466353] border-b border-[#1F5F43]/20">
+ <tr className="text-left text-xs text-dim border-b border-line">
  <th className="py-2 px-3 font-medium">排名</th>
  <th className="py-2 px-3 font-medium">球队</th>
  <th className="py-2 px-3 font-medium text-center">赛</th>
@@ -283,12 +283,12 @@ function KnockoutMatchRow({ match }: { match: CupFixture }) {
  const winner = getWinnerSide(match)
 
  return (
- <div className="bg-[#FFF8DC]/80 border-2 border-[#1F5F43]/20 shadow-pixel-sm hover:border-[#1F5F43] transition-colors">
+ <div className="bg-field border border-line shadow-pixel-sm hover:border-ice transition-colors">
  <div className="grid grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)] items-center gap-3 px-4 py-3">
- <div className={`min-w-0 ${winner === 'home' ? 'text-[#1F5F43]' : 'text-[#173126]'}`}>
+ <div className={`min-w-0 ${winner === 'home' ? 'text-mint' : 'text-ink'}`}>
  <Link
  to={`/teams/${match.home_team.id}`}
- className="block truncate font-bold hover:text-[#1F5F43] transition-colors"
+ className="block truncate font-bold hover:text-mint transition-colors"
  onClick={(e) => e.stopPropagation()}
  >
  {match.home_team.name}
@@ -297,17 +297,17 @@ function KnockoutMatchRow({ match }: { match: CupFixture }) {
 
  <div className="text-center">
  {isFinished || isLive ? (
- <MatchScore match={match} className={`text-lg font-black stat-number ${isLive ? 'text-[#FF6F59]' : 'text-[#173126]'}`} />
+ <MatchScore match={match} className={`text-lg font-bold stat-number ${isLive ? 'text-alarm' : 'text-ink'}`} />
  ) : (
- <div className="text-xs font-black pixel-number text-[#8B5A2B]/40">VS</div>
+ <div className="text-xs font-bold pixel-number text-dim">VS</div>
  )}
- <div className="mt-1 text-[10px] font-bold text-[#8B5A2B]/40">第{match.season_day}天</div>
+ <div className="mt-1 text-xs font-bold text-dim">第{match.season_day}天</div>
  </div>
 
- <div className={`min-w-0 text-right ${winner === 'away' ? 'text-[#1F5F43]' : 'text-[#173126]'}`}>
+ <div className={`min-w-0 text-right ${winner === 'away' ? 'text-mint' : 'text-ink'}`}>
  <Link
  to={`/teams/${match.away_team.id}`}
- className="block truncate font-bold hover:text-[#1F5F43] transition-colors"
+ className="block truncate font-bold hover:text-mint transition-colors"
  onClick={(e) => e.stopPropagation()}
  >
  {match.away_team.name}
@@ -315,7 +315,7 @@ function KnockoutMatchRow({ match }: { match: CupFixture }) {
  </div>
  </div>
  {isLive && (
- <div className="border-t border-[#1F5F43]/20 px-4 py-1 text-xs font-bold text-[#FF6F59]">进行中</div>
+ <div className="border-t border-line px-4 py-1 text-xs font-bold text-alarm">进行中</div>
  )}
  </div>
  )
@@ -332,7 +332,7 @@ function CupScheduleList({ fixtures }: { fixtures: CupFixture[] }) {
  SEMI: [],
  FINAL: [],
  }
- 
+
  fixtures.forEach(f => {
  if (f.cup_stage && fixturesByStage[f.cup_stage]) {
  fixturesByStage[f.cup_stage].push(f)
@@ -341,12 +341,12 @@ function CupScheduleList({ fixtures }: { fixtures: CupFixture[] }) {
 
  const stageOrder = ['GROUP', 'ROUND_48', 'ROUND_32', 'ROUND_16', 'QUARTER', 'SEMI', 'FINAL']
  const visibleStages = stageOrder.filter(stage => fixturesByStage[stage].length > 0)
- 
+
  if (visibleStages.length === 0) {
  return (
  <div className="text-center py-12">
 
- <p className="text-[#466353]">暂无赛程数据</p>
+ <p className="text-dim">暂无赛程数据</p>
  </div>
  )
  }
@@ -358,21 +358,21 @@ function CupScheduleList({ fixtures }: { fixtures: CupFixture[] }) {
  const matches = fixturesByStage[stage]
 
  return (
- <section key={stage} className="border-2 border-[#1F5F43]/20 bg-white/70 shadow-pixel-sm overflow-hidden">
- <div className="flex items-center justify-between border-b-2 border-[#1F5F43]/20 bg-[#FFF8DC]/80 px-4 py-3">
+ <section key={stage} className="border border-line bg-panel shadow-pixel-sm overflow-hidden">
+ <div className="flex items-center justify-between border-b border-line bg-field px-4 py-3">
  <div className="flex items-center gap-3">
  <div className={`h-6 w-2 ${config.color}`} />
- <h4 className="text-lg font-black text-[#173126]">{config.name}</h4>
+ <h4 className="text-lg font-bold text-ink">{config.name}</h4>
  </div>
- <span className="text-xs font-bold text-[#466353]">{matches.length} 场</span>
+ <span className="text-xs font-bold text-dim">{matches.length} 场</span>
  </div>
- <div className="divide-y divide-[#1F5F43]/20">
+ <div className="divide-y divide-line">
  {matches.map(match => (
  <KnockoutMatchRow key={match.id} match={match} />
  ))}
  </div>
  {stageIndex < visibleStages.length - 1 && (
- <div className="border-t border-[#1F5F43]/20 px-4 py-2 text-xs text-[#8B5A2B]/40">
+ <div className="border-t border-line px-4 py-2 text-xs text-dim">
  下一阶段：{CUP_STAGE_CONFIG[visibleStages[stageIndex + 1]].name}
  </div>
  )}
@@ -390,10 +390,10 @@ function TeamMark({ name, muted = false }: { name: string; muted?: boolean }) {
  .toUpperCase()
 
  return (
- <div className={`w-9 h-9 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] font-black ${
+ <div className={`w-9 h-9 shrink-0 rounded-full border flex items-center justify-center text-xs font-bold ${
  muted
- ? 'bg-[#FFFFFF] border-[#1F5F43] text-[#466353]'
- : 'bg-[#1F5F43] border-[#1F5F43] text-[#F8FFD2]'
+ ? 'bg-panel border-line text-dim'
+ : 'bg-action border-line text-ink'
  }`}>
  {letters}
  </div>
@@ -425,18 +425,18 @@ function BracketMatchPill({ match, final = false }: { match: BracketSlot; final?
  final ? 'w-full max-w-[420px] px-3 py-2' : 'w-full max-w-[320px] px-2 py-1.5'
  }`}>
  <div className={`grid items-center gap-3 border-y-2 border-dashed ${
- final ? 'grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border-[#C77A00]/60 py-2' : 'grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)] border-[#1F5F43] py-1.5'
+ final ? 'grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border-gold/40 py-2' : 'grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)] border-line py-1.5'
  }`}>
- <div className="flex min-w-0 items-center gap-2 text-[#466353]">
+ <div className="flex min-w-0 items-center gap-2 text-dim">
  <TeamMark name="待定" muted />
- <span className={`truncate font-black ${final ? 'text-base' : 'text-sm'}`}>待定</span>
+ <span className={`truncate font-bold ${final ? 'text-base' : 'text-sm'}`}>待定</span>
  </div>
  <div className="text-center">
- <div className={`${final ? 'text-sm' : 'text-xs'} font-black pixel-number text-[#8B5A2B]/40`}>VS</div>
- <div className="mt-1 text-[10px] font-bold text-[#8B5A2B]/40">未定</div>
+ <div className={`${final ? 'text-sm' : 'text-xs'} font-bold pixel-number text-dim`}>VS</div>
+ <div className="mt-1 text-xs font-bold text-dim">未定</div>
  </div>
- <div className="flex min-w-0 items-center justify-end gap-2 text-right text-[#466353]">
- <span className={`truncate font-black ${final ? 'text-base' : 'text-sm'}`}>待定</span>
+ <div className="flex min-w-0 items-center justify-end gap-2 text-right text-dim">
+ <span className={`truncate font-bold ${final ? 'text-base' : 'text-sm'}`}>待定</span>
  <TeamMark name="待定" muted />
  </div>
  </div>
@@ -449,34 +449,34 @@ function BracketMatchPill({ match, final = false }: { match: BracketSlot; final?
  final ? 'w-full max-w-[420px] px-3 py-2' : 'w-full max-w-[320px] px-2 py-1.5'
  }`}>
  <div className={`grid items-center gap-3 border-y-2 ${
- final ? 'grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border-[#C77A00] py-2' : 'grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)] border-[#1F5F43] py-1.5'
+ final ? 'grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] border-gold py-2' : 'grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)] border-line py-1.5'
  }`}>
  <Link
  to={`/teams/${match.home_team.id}`}
- className={`flex min-w-0 items-center gap-2 hover:text-[#1F5F43] transition-colors ${
- winner === 'home' ? 'text-[#173126]' : winner === 'away' ? 'text-[#466353]' : 'text-[#173126]'
+ className={`flex min-w-0 items-center gap-2 hover:text-mint transition-colors ${
+ winner === 'home' ? 'text-ink' : winner === 'away' ? 'text-dim' : 'text-ink'
  }`}
  >
  <TeamMark name={match.home_team.name} muted={winner === 'away'} />
- <span className={`truncate font-black ${final ? 'text-base' : 'text-sm'}`}>{match.home_team.name}</span>
+ <span className={`truncate font-bold ${final ? 'text-base' : 'text-sm'}`}>{match.home_team.name}</span>
  </Link>
 
  <div className="text-center">
  {isFinished || match.status === 'ongoing' ? (
- <MatchScore match={match} className={`${final ? 'text-xl' : 'text-base'} font-black stat-number text-[#173126]`} />
+ <MatchScore match={match} className={`${final ? 'text-xl' : 'text-base'} font-bold stat-number text-ink`} />
  ) : (
- <div className={`${final ? 'text-sm' : 'text-xs'} font-black pixel-number text-[#8B5A2B]/40`}>VS</div>
+ <div className={`${final ? 'text-sm' : 'text-xs'} font-bold pixel-number text-dim`}>VS</div>
  )}
- <div className="mt-1 text-[10px] font-bold text-[#8B5A2B]/40">第{match.season_day}天</div>
+ <div className="mt-1 text-xs font-bold text-dim">第{match.season_day}天</div>
  </div>
 
  <Link
  to={`/teams/${match.away_team.id}`}
- className={`flex min-w-0 items-center justify-end gap-2 text-right hover:text-[#1F5F43] transition-colors ${
- winner === 'away' ? 'text-[#173126]' : winner === 'home' ? 'text-[#466353]' : 'text-[#173126]'
+ className={`flex min-w-0 items-center justify-end gap-2 text-right hover:text-mint transition-colors ${
+ winner === 'away' ? 'text-ink' : winner === 'home' ? 'text-dim' : 'text-ink'
  }`}
  >
- <span className={`truncate font-black ${final ? 'text-base' : 'text-sm'}`}>{match.away_team.name}</span>
+ <span className={`truncate font-bold ${final ? 'text-base' : 'text-sm'}`}>{match.away_team.name}</span>
  <TeamMark name={match.away_team.name} muted={winner === 'home'} />
  </Link>
  </div>
@@ -636,7 +636,7 @@ function BracketHalf({
  key={path.key}
  d={path.d}
  fill="none"
- stroke="#1F5F43"
+ stroke="#70dfbc"
  strokeWidth="3"
  opacity="0.72"
  />
@@ -646,7 +646,7 @@ function BracketHalf({
  key={`${path.key}-glow`}
  d={path.d}
  fill="none"
- stroke="#B9EF3F"
+ stroke="#70dfbc"
  strokeWidth="1"
  opacity="0.42"
  />
@@ -703,9 +703,9 @@ function KnockoutBracketTree({ fixtures }: { fixtures: CupFixture[] }) {
  const { upperRows, lowerRows } = buildBracketRows(fixturesByStage, bracketStages)
 
  return (
- <div className="relative overflow-hidden border-2 border-[#1F5F43]/20 bg-[#ECFFD8] px-4 py-6 shadow-pixel-sm">
+ <div className="relative overflow-hidden border border-line bg-field px-4 py-6 shadow-pixel-sm">
  <div className="absolute inset-0 opacity-25 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:16px_16px]" />
- <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[120px] font-black text-[#173126]/[0.025] md:text-[180px]">
+ <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[120px] font-bold text-[#f1f6fb]/[0.025] md:text-[180px]">
  CUP
  </div>
  <div className="relative space-y-4">
@@ -713,24 +713,24 @@ function KnockoutBracketTree({ fixtures }: { fixtures: CupFixture[] }) {
 
  <div className="flex justify-center">
  <svg width="120" height="42" viewBox="0 0 120 42" shapeRendering="crispEdges" className="pointer-events-none">
- <path d="M60 0 V42" fill="none" stroke="#1F5F43" strokeWidth="3" opacity="0.75" />
- <path d="M60 0 V42" fill="none" stroke="#B9EF3F" strokeWidth="1" opacity="0.45" />
+ <path d="M60 0 V42" fill="none" stroke="#70dfbc" strokeWidth="3" opacity="0.75" />
+ <path d="M60 0 V42" fill="none" stroke="#70dfbc" strokeWidth="1" opacity="0.45" />
  </svg>
  </div>
 
- <div className="mx-auto max-w-[520px] border-2 border-[#C77A00] bg-[#FFF8DC]/95 px-4 py-3 shadow-pixel-sm">
- <div className="mb-2 flex items-center justify-center gap-3 text-sm font-black text-[#C77A00]">
- <span className="h-1 w-12 bg-[#C77A00]" />
+ <div className="mx-auto max-w-[520px] border border-gold bg-field px-4 py-3 shadow-pixel-sm">
+ <div className="mb-2 flex items-center justify-center gap-3 text-sm font-bold text-gold">
+ <span className="h-1 w-12 bg-gold" />
  决赛
- <span className="h-1 w-12 bg-[#C77A00]" />
+ <span className="h-1 w-12 bg-gold" />
  </div>
  <BracketMatchPill match={fixturesByStage.FINAL[0] || null} final />
  </div>
 
  <div className="flex justify-center">
  <svg width="120" height="42" viewBox="0 0 120 42" shapeRendering="crispEdges" className="pointer-events-none">
- <path d="M60 0 V42" fill="none" stroke="#1F5F43" strokeWidth="3" opacity="0.75" />
- <path d="M60 0 V42" fill="none" stroke="#B9EF3F" strokeWidth="1" opacity="0.45" />
+ <path d="M60 0 V42" fill="none" stroke="#70dfbc" strokeWidth="3" opacity="0.75" />
+ <path d="M60 0 V42" fill="none" stroke="#70dfbc" strokeWidth="1" opacity="0.45" />
  </svg>
  </div>
 
@@ -771,19 +771,19 @@ function CupDetail() {
  const { id } = useParams<{ id: string }>()
  const navigate = useNavigate()
  const { cup, loading: cupLoading, error: cupError } = useCupDetail(id)
- 
+
  // 根据杯赛类型设置默认 Tab：有小组赛的默认显示小组赛，否则显示淘汰赛
  const defaultTab: TabType = cup?.has_group_stage ? 'groups' : 'knockout'
  const [activeTab, setActiveTab] = useState<TabType>(defaultTab)
  const [selectedSeasonId, setSelectedSeasonId] = useState<string | undefined>(undefined)
  const [leaderboardType, setLeaderboardType] = useState<LeaderboardType>('goals')
  const { awards: cupAwards, loading: awardsLoading } = useCupAwards(id, cup?.season_id)
- 
+
  const { seasons, loading: seasonsLoading } = useSeasons()
  const { groups, loading: groupsLoading } = useCupGroups(id)
  const { fixtures, loading: fixturesLoading } = useCupFixtures(id)
  const { items: leaderboardItems, loading: leaderboardLoading } = useCupLeaderboard(id, leaderboardType, 20)
- 
+
  // 当杯赛数据加载后，如果没有小组赛，切换到淘汰赛；同时设置选中赛季
  useEffect(() => {
  if (cup) {
@@ -795,12 +795,12 @@ function CupDetail() {
  }
  }
  }, [cup, activeTab, selectedSeasonId])
- 
+
  // 赛季切换：查找对应赛季同类型杯赛并跳转
  const handleSeasonChange = async (seasonId: string) => {
  if (!cup || seasonId === cup.season_id) return
  setSelectedSeasonId(seasonId)
- 
+
  // 查找该赛季对应类型的杯赛
  try {
  const response = await api.get<{ id: string }>(`/cups/by-code/${cup.code}?season_id=${seasonId}`)
@@ -811,23 +811,23 @@ function CupDetail() {
  console.error('切换赛季失败:', err)
  }
  }
- 
+
  if (cupLoading) {
  return (
  <div className="max-w-[1200px]">
- <div className="h-8 w-32 bg-[#FFF8DC]/80 animate-pulse mb-4" />
- <div className="h-48 bg-[#FFF8DC]/80 animate-pulse" />
+ <div className="h-8 w-32 bg-field animate-pulse mb-4" />
+ <div className="h-48 bg-field animate-pulse" />
  </div>
  )
  }
- 
+
  if (!cup) {
  return (
  <div className="max-w-[1200px] text-center py-20">
- <h2 className="text-xl font-bold text-[#173126] mb-2">杯赛未找到</h2>
- <p className="text-[#466353] mb-2">该杯赛不存在或已被删除</p>
+ <h2 className="text-xl font-bold text-ink mb-2">杯赛未找到</h2>
+ <p className="text-dim mb-2">该杯赛不存在或已被删除</p>
  {cupError && (
- <p className="text-[#FF6F59] text-sm mb-6">错误: {cupError}</p>
+ <p className="text-alarm text-sm mb-6">错误: {cupError}</p>
  )}
  <Link to="/cups" className="btn-primary inline-flex items-center gap-2">
  返回杯赛列表
@@ -837,12 +837,12 @@ function CupDetail() {
  }
 
  // 筛选淘汰赛比赛（包括闪电杯淘汰赛和杰尼杯比赛，不包括预选赛）
- const knockoutFixtures = fixtures.filter(f => 
- f.cup_stage && 
- f.cup_stage !== 'GROUP' && 
+ const knockoutFixtures = fixtures.filter(f =>
+ f.cup_stage &&
+ f.cup_stage !== 'GROUP' &&
  f.cup_stage !== 'ROUND_48'
  )
- 
+
  // 预选赛比赛（单独显示）
  const preliminaryFixtures = fixtures.filter(f => f.cup_stage === 'ROUND_48')
 
@@ -850,15 +850,15 @@ function CupDetail() {
  <div className="max-w-[1200px]">
  {/* 返回按钮和所有杯赛链接 */}
  <div className="flex items-center justify-between mb-4">
- <button 
+ <button
  onClick={() => navigate(-1)}
- className="text-sm text-[#466353] hover:text-[#173126] transition-colors"
+ className="text-sm text-dim hover:text-ink transition-colors"
  >
  返回上一页
  </button>
- <Link 
+ <Link
  to="/cups/all"
- className="text-sm text-[#1F5F43] hover:text-[#173126] transition-colors"
+ className="text-sm text-mint hover:text-ink transition-colors"
  >
  所有杯赛
  </Link>
@@ -884,12 +884,12 @@ function CupDetail() {
  value={activeTab}
  onChange={(v) => setActiveTab(v as TabType)}
  />
- 
+
  {!seasonsLoading && seasons.length > 0 && (
- <SeasonSelector 
- seasons={seasons} 
- selectedSeasonId={selectedSeasonId} 
- onChange={handleSeasonChange} 
+ <SeasonSelector
+ seasons={seasons}
+ selectedSeasonId={selectedSeasonId}
+ onChange={handleSeasonChange}
  />
  )}
  </div>
@@ -902,22 +902,22 @@ function CupDetail() {
  <div className="flex justify-end mb-4">
  <div className="flex items-center gap-4 text-xs">
  <div className="flex items-center gap-1.5">
- <div className="w-3 h-3 bg-[#1F5F43]" />
- <span className="text-[#466353]">晋级区（前2名）</span>
+ <div className="w-3 h-3 bg-action" />
+ <span className="text-dim">晋级区（前2名）</span>
  </div>
  </div>
  </div>
- 
+
  {groupsLoading ? (
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  {[1, 2, 3, 4].map(i => (
- <div key={i} className="h-48 bg-[#FFF8DC]/80 animate-pulse" />
+ <div key={i} className="h-48 bg-field animate-pulse" />
  ))}
  </div>
  ) : groups.length === 0 ? (
  <div className="text-center py-12">
 
- <p className="text-[#466353]">暂无小组赛分组数据</p>
+ <p className="text-dim">暂无小组赛分组数据</p>
  </div>
  ) : (
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -938,7 +938,7 @@ function CupDetail() {
  {fixturesLoading ? (
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
  {[1, 2].map(i => (
- <div key={i} className="h-32 bg-[#FFF8DC]/80 animate-pulse" />
+ <div key={i} className="h-32 bg-field animate-pulse" />
  ))}
  </div>
  ) : (
@@ -954,7 +954,7 @@ function CupDetail() {
  {/* 淘汰赛正赛 */}
  <div >
  {fixturesLoading ? (
- <div className="h-64 bg-[#FFF8DC]/80 animate-pulse" />
+ <div className="h-64 bg-field animate-pulse" />
  ) : (
  <KnockoutBracketTree fixtures={knockoutFixtures} />
  )}
@@ -968,13 +968,13 @@ function CupDetail() {
  {fixturesLoading ? (
  <div className="space-y-4">
  {[1, 2, 3, 4].map(i => (
- <div key={i} className="h-28 bg-[#FFF8DC]/80 animate-pulse" />
+ <div key={i} className="h-28 bg-field animate-pulse" />
  ))}
  </div>
  ) : fixtures.length === 0 ? (
  <div className="text-center py-12">
 
- <p className="text-[#466353]">暂无赛程数据</p>
+ <p className="text-dim">暂无赛程数据</p>
  </div>
  ) : (
  <CupScheduleList fixtures={fixtures} />
@@ -1015,7 +1015,7 @@ function CupDetail() {
  <div className="space-y-6">
    {awardsLoading ? (
      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-       {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-[#FFF8DC]/80 animate-pulse" />)}
+       {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-field animate-pulse" />)}
      </div>
    ) : (
      <>

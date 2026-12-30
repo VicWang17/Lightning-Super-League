@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"runtime/debug"
@@ -28,7 +29,8 @@ func main() {
 
 	port := getenv("MATCH_ENGINE_PORT", "8080")
 	fmt.Printf("Match engine server running at http://localhost:%s\n", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	address := net.JoinHostPort(os.Getenv("MATCH_ENGINE_HOST"), port)
+	log.Fatal(http.ListenAndServe(address, mux))
 }
 
 func handleHealth(w http.ResponseWriter, r *http.Request) {

@@ -1,0 +1,5 @@
+=== RUN   TestPressValidation
+    study_test.go:255: validation 896 observations
+--- PASS: TestPressValidation (36.72s)
+PASS
+ok  	match-engine/internal/pitch	37.316s

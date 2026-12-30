@@ -171,3 +171,14 @@ async def test_update_tactics_saves_situational_rules(db: AsyncSession, valid_ta
     assert len(rules) == 1
     assert rules[0]["id"] == "chase"
     assert rules[0]["override"]["tempo"] == 4
+
+@pytest.mark.parametrize("lineup,bench", [
+    (["1"] * 8, []),
+    (list("12345678"), ["2"]),
+    (list("12345678"), ["9", "9"]),
+])
+def test_disallow_duplicate_squad_places(lineup, bench, valid_tactics):
+    """A player cannot take multiple places in a submitted squad."""
+    with pytest.raises(ValueError, match="重复"):
+        TeamTacticsUpdate(formation_id="F01", lineup_player_ids=lineup,
+                          bench_player_ids=bench, team_instructions=valid_tactics)

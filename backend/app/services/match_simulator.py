@@ -46,6 +46,17 @@ def _accuracy_ratio(value) -> float:
     return max(0.0, min(1.0, accuracy))
 
 
+def _successes(line, field, attempts, percentage):
+    # New engines emit integer counts. Only legacy reports need the ambiguous
+    # 0..1 vs 0..100 conversion.
+    if field not in line:
+        return round(attempts * _accuracy_ratio(line.get(percentage, 0)))
+    value = line[field]
+    if type(value) is not int or not 0 <= value <= attempts:
+        raise ValueError(f"无效的比赛统计 {field}")
+    return value
+
+
 @dataclass
 class MatchEvent:
     """比赛事件"""
@@ -83,7 +94,13 @@ class MatchSimulator:
     @staticmethod
     def from_engine_result(fixture: Fixture, engine_result: dict[str, Any]) -> MatchResult:
         """Convert Go engine SimulateResult into the backend result shape."""
+        if engine_result.get("match_id") != fixture.id:
+            raise ValueError("引擎结果与赛程不符")
+        if engine_result.get("resolution") == "abandoned":
+            raise ValueError("中止比赛须先裁定计分")
         score = engine_result.get("score") or {}
+        if any(type(score.get(side)) is not int or score[side] < 0 for side in ("home", "away")):
+            raise ValueError("赛果缺少有效比分")
         stats = engine_result.get("stats") or {}
         return MatchResult(
             fixture_id=fixture.id,
@@ -132,6 +149,14 @@ class MatchSimulator:
         db: AsyncSession = None
     ) -> None:
         """将比赛结果应用到Fixture并更新积分榜、球员统计"""
+        if fixture.id != result.fixture_id or fixture.status == FixtureStatus.FINISHED:
+            raise ValueError("赛程不符或已结算")
+        if db is not None:
+            # Both internal and day-wide settlement take this lock before
+            # invoking the engine. A stale ORM object must never replay effects.
+            state = await db.scalar(select(Fixture.status).where(Fixture.id == fixture.id).with_for_update())
+            if state not in (FixtureStatus.SCHEDULED, FixtureStatus.ONGOING):
+                raise ValueError("比赛尚不可结算或已结算")
         fixture.home_score = result.home_score
         fixture.away_score = result.away_score
         fixture.status = FixtureStatus.FINISHED
@@ -168,7 +193,9 @@ class MatchSimulator:
         # 评选单场 MVP
         if db and result.player_stats:
             from app.services.award_service import AwardService
-            await AwardService.award_match_mvp(fixture.id, result, db)
+            award = await AwardService.award_match_mvp(fixture.id, result, db)
+            if award:
+                result.mvp_player_id = award.player_id
     
     @staticmethod
     async def _update_player_stats(fixture: Fixture, db: AsyncSession, result: Optional[MatchResult] = None) -> None:
@@ -530,6 +557,12 @@ class MatchSimulator:
             select(MatchResultModel).where(MatchResultModel.fixture_id == fixture.id)
         )
         obj = existing.scalar_one_or_none()
+        if obj is not None:
+            raise ValueError("已存在终场记录，拒绝覆盖")
+        raw = result.engine_raw or {}
+        if raw.get("simulation") in ("pitch/2", "pitch/3", "pitch/4", "pitch/5", "pitch/6", "pitch/7", "pitch/8", "pitch/9", "pitch/10", "pitch/11", "pitch/12", "pitch/13", "pitch/14", "pitch/15", "pitch/16", "pitch/17", "pitch/18", "pitch/19", "pitch/20", "pitch/21"):
+            # Large event arrays already have their own columns.
+            raw = {k: v for k, v in raw.items() if k not in {"events", "player_stats", "narratives", "stats"}}
         payload = {
             "fixture_id": fixture.id,
             "engine_match_id": result.engine_raw.get("match_id", fixture.id),
@@ -542,13 +575,9 @@ class MatchSimulator:
             "player_stats": result.player_stats or [],
             "events": result.events or [],
             "narratives": result.narratives or [],
-            "raw_result": result.engine_raw or {},
+            "raw_result": raw,
         }
-        if obj:
-            for key, value in payload.items():
-                setattr(obj, key, value)
-        else:
-            db.add(MatchResultModel(**payload))
+        db.add(MatchResultModel(**payload))
         await db.flush()
 
     @staticmethod
@@ -591,34 +620,38 @@ class MatchSimulator:
             stats.red_cards += int(ps.get("red_cards", 0))
             if ps.get("position") == "GK":
                 conceded = result.away_score if ps.get("team") == "home" else result.home_score
+                conceded = ps.get("conceded_on_pitch", conceded)
                 if conceded == 0:
                     stats.clean_sheets += 1
             stats.matches_played += 1
-            stats.minutes_played += minutes
+            played = ps.get("minutes_played", minutes)
+            if type(played) is not int or not 0 <= played <= minutes:
+                raise ValueError("无效的出场时间")
+            stats.minutes_played += played
 
             # 进攻数据
             stats.shots += int(ps.get("shots", 0))
             stats.shots_on_target += int(ps.get("shots_on_target", 0))
             dribbles = int(ps.get("dribbles", 0))
             stats.dribbles += dribbles
-            stats.dribbles_succ += round(dribbles * _accuracy_ratio(ps.get("dribble_accuracy", 0)))
+            stats.dribbles_succ += _successes(ps, "dribbles_succ", dribbles, "dribble_accuracy")
             headers = int(ps.get("headers", 0))
             stats.headers += headers
-            stats.headers_succ += round(headers * _accuracy_ratio(ps.get("header_accuracy", 0)))
+            stats.headers_succ += _successes(ps, "headers_succ", headers, "header_accuracy")
 
             # 传球数据
             passes = int(ps.get("passes", 0))
             stats.passes += passes
-            stats.passes_succ += round(passes * _accuracy_ratio(ps.get("pass_accuracy", 0)))
+            stats.passes_succ += _successes(ps, "passes_succ", passes, "pass_accuracy")
             stats.key_passes += int(ps.get("key_passes", 0))
             crosses = int(ps.get("crosses", 0))
             stats.crosses += crosses
-            stats.crosses_succ += round(crosses * _accuracy_ratio(ps.get("cross_accuracy", 0)))
+            stats.crosses_succ += _successes(ps, "crosses_succ", crosses, "cross_accuracy")
 
             # 防守数据
             tackles = int(ps.get("tackles", 0))
             stats.tackles += tackles
-            stats.tackles_succ += round(tackles * _accuracy_ratio(ps.get("tackle_accuracy", 0)))
+            stats.tackles_succ += _successes(ps, "tackles_succ", tackles, "tackle_accuracy")
             stats.interceptions += int(ps.get("interceptions", 0))
             stats.clearances += int(ps.get("clearances", 0))
             stats.blocks += int(ps.get("blocks", 0))
@@ -779,7 +812,7 @@ class MatchSimulator:
 
             # === 比赛经验成长：上赛球员获得小幅能力提升 ===
             if match_exp_item:
-                age = season_number + abs(player.birth_offset) if season_number is not None else 25
+                age = player.age_at(season_number) if season_number is not None else 25
                 gains = {}
                 for attr, weight in match_exp_item.attribute_weights.items():
                     gain = growth_service.calculate_single_attribute_gain(
@@ -836,21 +869,7 @@ class MatchSimulator:
                 continue
             
             # 伤病恢复倒计时（比赛日也算一天）
-            if player.current_injury is not None:
-                body_part = player.current_injury.get("body_part", "")
-                recovered = InjuryService.tick_injury_recovery(player)
-                if recovered:
-                    from app.services.notification_service import NotificationService
-                    notify = NotificationService(db)
-                    await notify.send_injury_recovery(
-                        team_id=player.team_id,
-                        season_id=fixture.season_id,
-                        player_name=player.name,
-                        player_id=player.id,
-                        body_part=body_part,
-                    )
-
-            # 停赛倒计时
+            # Injury recovery belongs to the once-per-day training settlement.
             if player.status == PlayerStatus.SUSPENDED and player.current_suspension is not None:
                 from app.services.suspension_service import SuspensionService
                 recovered = SuspensionService.tick_suspension(player)

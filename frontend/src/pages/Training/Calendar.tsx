@@ -1,243 +1,99 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
+import { ClubScreen, type Briefing, matchLink, opponent } from '../../hooks/useBriefing'
 import type { TrainingPlanSlot, TrainingResultItem } from '../../types/training'
-import { TRAINING_CATEGORY_BG } from '../../types/training'
 import { TrainingPageShell } from './components/TrainingPageShell'
 
-const SLOT_LABELS: Record<string, string> = {
-  morning: '上午',
-  afternoon: '下午',
-  evening: '晚上',
-}
-
-const DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+const periods = { morning: '上午', afternoon: '下午', evening: '晚上' } as const
+const keys = Object.keys(periods) as (keyof typeof periods)[]
+type Week = { plans: TrainingPlanSlot[], results: TrainingResultItem[], courses: Map<string, string> }
 
 export default function TrainingCalendar() {
-  const [plans, setPlans] = useState<TrainingPlanSlot[]>([])
-  const [results, setResults] = useState<TrainingResultItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [selectedWeek, setSelectedWeek] = useState(0)
-  const [season, setSeason] = useState<{ current_day: number; total_days: number } | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    async function fetch() {
-      try {
-        const [teamRes, seasonRes] = await Promise.all([
-          api.get<{ id: string }>('/teams/my-team'),
-          api.getCurrentSeason(),
-        ])
-        if (!teamRes.success || !teamRes.data?.id) return
-        if (!seasonRes.success || !seasonRes.data?.id) return
-        const currentDay = seasonRes.data.current_day || 1
-        const totalDays = seasonRes.data.total_days || currentDay
-
-        const [planRes, resultRes] = await Promise.all([
-          api.getTeamTrainingPlan(teamRes.data.id, seasonRes.data.id, 1, totalDays),
-          api.getTrainingResults(teamRes.data.id, seasonRes.data.id, { start_day: 1, days: totalDays, limit: 2000 }),
-        ])
-        if (!cancelled) {
-          setSeason({ current_day: currentDay, total_days: totalDays })
-          setSelectedWeek(Math.max(0, Math.floor((currentDay - 1) / 7)))
-          if (planRes.success && Array.isArray(planRes.data)) setPlans(planRes.data)
-          if (resultRes.success && Array.isArray(resultRes.data)) setResults(resultRes.data)
-        }
-      } catch {
-        // ignore
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-    fetch()
-    return () => { cancelled = true }
-  }, [])
-
-  const weeks = useMemo(() => {
-    const totalDays = season?.total_days
-    if (!totalDays) {
-      return [{ label: '本周', startDay: 1 }]
-    }
-    const list: Array<{ label: string; startDay: number }> = []
-    for (let s = 1; s <= totalDays; s += 7) {
-      const e = Math.min(s + 6, totalDays)
-      list.push({ label: `第 ${s}~${e} 天`, startDay: s })
-    }
-    return list
-  }, [season])
-
-  const currentWeekStart = weeks[selectedWeek]?.startDay ?? 1
-
-  const weekPlans = useMemo(() => {
-    const map: Record<string, { am?: TrainingPlanSlot; pm?: TrainingPlanSlot; eve?: TrainingPlanSlot }> = {}
-    for (let i = 0; i < 7; i++) {
-      const day = currentWeekStart + i
-      map[String(day)] = { am: undefined, pm: undefined, eve: undefined }
-    }
-    for (const p of plans) {
-      if (p.season_day >= currentWeekStart && p.season_day < currentWeekStart + 7) {
-        const dayKey = String(p.season_day)
-        if (!map[dayKey]) map[dayKey] = {}
-        if (p.slot === 'morning') map[dayKey].am = p
-        else if (p.slot === 'afternoon') map[dayKey].pm = p
-        else if (p.slot === 'evening') map[dayKey].eve = p
-      }
-    }
-    return map
-  }, [plans, currentWeekStart])
-
-  const weekResults = useMemo(() => {
-    return results.filter(r => r.season_day >= currentWeekStart && r.season_day < currentWeekStart + 7)
-  }, [results, currentWeekStart])
-
-  const avgIntensity = useMemo(() => {
-    const completed = weekResults.length
-    if (completed === 0) return 0
-    const totalFatigue = weekResults.reduce((s, r) => s + Math.max(0, r.fatigue_after - r.fatigue_before), 0)
-    return Math.min(100, Math.round(totalFatigue / completed * 3))
-  }, [weekResults])
-
-  if (loading) {
-    return (
-      <TrainingPageShell title="训练日历" subtitle="查看训练计划与执行记录">
-        <div className="training-panel" style={{ padding: 36, textAlign: 'center', color: 'var(--tr-muted)', fontWeight: 900 }}>
-          加载中…
-        </div>
-      </TrainingPageShell>
-    )
-  }
-
-  return (
-    <TrainingPageShell title="训练日历" subtitle="查看训练计划与执行记录">
-      <div className="training-category-tabs" style={{ marginBottom: 14 }}>
-        {weeks.map((w, idx) => (
-          <button
-            key={w.startDay}
-            onClick={() => setSelectedWeek(idx)}
-            className={selectedWeek === idx ? 'is-active' : ''}
-          >
-            {w.label}
-          </button>
-        ))}
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10, marginBottom: 16 }}>
-        <div className="training-stat-tile is-amber">
-          <span>该周训练人次</span>
-          <strong>{weekResults.length} 次</strong>
-        </div>
-        <div className="training-stat-tile is-blue">
-          <span>计划项</span>
-          <strong>
-            {Object.values(weekPlans).reduce((s, d) => s + (d.am ? 1 : 0) + (d.pm ? 1 : 0) + (d.eve ? 1 : 0), 0)} 项
-          </strong>
-        </div>
-        <div className="training-stat-tile is-green">
-          <span>平均强度</span>
-          <strong>{avgIntensity}%</strong>
-        </div>
-        <div className="training-stat-tile is-red">
-          <span>属性突破</span>
-          <strong>{weekResults.reduce((s, r) => s + (r.breakthroughs?.length ?? 0), 0)} 次</strong>
-        </div>
-      </div>
-
-      <div className="training-panel" style={{ padding: 16, marginBottom: 16 }}>
-        <h3 style={{ color: 'var(--tr-text)', fontSize: 18, fontWeight: 1000, marginBottom: 14 }}>
-          训练明细
-        </h3>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ borderBottom: '2px solid var(--tr-border)' }}>
-                <th style={{ textAlign: 'left', color: 'var(--tr-muted)', fontSize: 12, fontWeight: 900, padding: '8px 12px 8px 0' }}>日期</th>
-                <th style={{ textAlign: 'left', color: 'var(--tr-muted)', fontSize: 12, fontWeight: 900, padding: '8px 12px' }}>上午</th>
-                <th style={{ textAlign: 'left', color: 'var(--tr-muted)', fontSize: 12, fontWeight: 900, padding: '8px 12px' }}>下午</th>
-                <th style={{ textAlign: 'left', color: 'var(--tr-muted)', fontSize: 12, fontWeight: 900, padding: '8px 12px' }}>晚上</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: 7 }).map((_, i) => {
-                const dayNum = currentWeekStart + i
-                const dayData = weekPlans[String(dayNum)] || {}
-                const dayResults = results.filter(r => r.season_day === dayNum)
-                return (
-                  <tr key={dayNum} style={{ borderBottom: '1px solid var(--tr-border)' }}>
-                    <td style={{ padding: '10px 12px 10px 0', color: 'var(--tr-text)', fontSize: 13, fontWeight: 800 }}>
-                      第 {dayNum} 天
-                      <span style={{ color: 'var(--tr-muted)', marginLeft: 6 }}>({DAYS[i]})</span>
-                      {dayResults.length > 0 && (
-                        <span style={{ marginLeft: 8, color: '#B9EF3F', fontSize: 11, fontWeight: 1000 }}>✓ 已执行</span>
-                      )}
-                    </td>
-                    <td style={{ padding: '10px 12px' }}><SlotCell slot={dayData.am} /></td>
-                    <td style={{ padding: '10px 12px' }}><SlotCell slot={dayData.pm} /></td>
-                    <td style={{ padding: '10px 12px' }}><SlotCell slot={dayData.eve} /></td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {weekResults.length > 0 && (
-        <div className="training-panel" style={{ padding: 16 }}>
-          <h3 style={{ color: 'var(--tr-text)', fontSize: 18, fontWeight: 1000, marginBottom: 14 }}>
-            该周训练成果
-          </h3>
-          <div style={{ display: 'grid', gap: 8 }}>
-            {weekResults.slice(0, 20).map(r => (
-              <div
-                key={r.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: 10,
-                  background: 'rgba(255,255,255,0.86)',
-                  border: '2px solid var(--tr-border)',
-                  fontSize: 13,
-                }}
-              >
-                <span style={{ color: 'var(--tr-text)', width: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 800 }}>
-                  {r.player_name || r.player_id}
-                </span>
-                <span style={{ color: 'var(--tr-muted)', width: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {r.training_item_name || r.training_item_id}
-                </span>
-                <span style={{ color: 'var(--tr-muted)', fontSize: 12 }}>
-                  第{r.season_day}天 · {SLOT_LABELS[r.slot] || r.slot}
-                </span>
-                <span style={{ color: '#FFC247', marginLeft: 'auto', fontWeight: 1000 }}>效率 {r.efficiency}%</span>
-                {r.breakthroughs && r.breakthroughs.length > 0 && (
-                  <span style={{ color: '#B9EF3F', fontSize: 11, fontWeight: 1000 }}>突破 {r.breakthroughs.length} 项</span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </TrainingPageShell>
-  )
+  return <ClubScreen>{data => <Calendar key={data.club.id+data.season.id} data={data} />}</ClubScreen>
 }
 
-function SlotCell({ slot }: { slot?: TrainingPlanSlot }) {
-  if (!slot?.training_item) return <span style={{ color: 'var(--tr-muted)', fontSize: 13 }}>-</span>
-  const style = TRAINING_CATEGORY_BG[slot.training_item.category]
-  return (
-    <span
-      style={{
-        display: 'inline-block',
-        fontSize: 12,
-        padding: '4px 8px',
-        border: `2px solid ${style?.border || 'var(--tr-border)'}`,
-        background: style?.bg || 'rgba(255,255,255,0.86)',
-        color: style?.text ? undefined : 'var(--tr-text)',
-        fontWeight: 900,
-      }}
-      className={style?.text || ''}
-    >
-      {slot.training_item.name}
-    </span>
-  )
+function Calendar({data}: {data: Briefing}) {
+  const {club,season,fixtures} = data
+  const [week,setWeek] = useState(Math.max(0,Math.floor((season.day-1)/7)))
+  const [loaded, setLoaded] = useState<Week | null>(null)
+  const [error,setError] = useState('')
+  const [retry,setRetry] = useState(0)
+  const [dayFilter,setDayFilter] = useState(0)
+  const start = 1+week*7
+  const days = Math.min(season.total-start+1,7)
+  useEffect(() => {
+    let active = true
+    setLoaded(null)
+    setError('')
+    setDayFilter(0)
+    Promise.all([
+      api.getTeamTrainingPlan(club.id,season.id,start,days),
+      api.getTrainingResults(club.id,season.id,{start_day:start,days,limit:500}),
+      api.getTrainingItems(),
+    ]).then(([p,r,c])=>{
+      if (!p.success || !r.success || !c.success) throw new Error('训练日程读取失败')
+      if (active) setLoaded({plans:p.data,results:r.data,courses:new Map(c.data.map(x=>[x.id,x.name]))})
+    }).catch(e=>{ if(active) setError(e.message || '无法读取日程') })
+    return ()=>{active=false}
+  },[club.id,season.id,season.day,start,days,retry])
+
+  const results = loaded?.results.filter(r=>!dayFilter || r.season_day===dayFilter) || []
+  return <TrainingPageShell>
+    <div className="plan-controls">
+      <div className="training-mode-panel">
+        {Array.from({length:Math.ceil(season.total/7)},(_,i)=>
+          <button className={'training-mode-card'+(week===i ? ' is-active':'')} key={i} aria-pressed={week===i} onClick={()=>setWeek(i)}>第 {i+1} 周</button>)}
+      </div>
+      <Link className="training-ghost-btn" to="/training/weekly">编辑周计划</Link>
+    </div>
+    {error ? <div role="alert" className="ls-panel ls-state">{error}<button className="ls-button" onClick={()=>setRetry(n=>n+1)}>重试</button></div>
+    : !loaded ? <div className="training-loading">读取第 {week+1} 周…</div> : <>
+      <div className="training-board mb-5">
+        <div className="training-week-head"><span>赛季日</span>{keys.map(k=><span key={k}>{periods[k]}</span>)}</div>
+        {Array.from({length:days},(_,i)=>{
+          const day=start+i
+          const fixture=fixtures.find(f=>f.day===day)
+          const done=loaded.results.some(r=>r.season_day===day)
+          return <div className="training-day-row" key={day}>
+            <div className="training-day-header" data-today={day===season.day}>
+              <strong>第{day}天</strong>
+              <span>{day===season.day?'今天':done?'已训练':day<season.day?'已过':'待执行'}</span>
+            </div>
+            {keys.map(k=>{
+              const p=loaded.plans.find(p=>p.season_day===day && p.slot===k)
+              const attended=loaded.results.filter(r=>r.season_day===day && r.slot===k)
+              if(k==='evening' && fixture) return <Link key={k} className="training-slot-block text-gold bg-raised text-center text-sm" to={matchLink(fixture)}>
+                <strong>{fixture.home.id===club.id?'主场':'客场'}</strong>{opponent(fixture,club.id).name}</Link>
+              return <div className="training-slot-block text-sm" key={k}>
+                {p?.groups?.length ? p.groups.map(g=><span className="break-words" key={g.group_id}>
+                  <strong className="text-mint">{g.name}</strong> {loaded.courses.get(g.training_item_id)||'未选课'}
+                </span>) : <span className={p?.training_item?'text-ink text-center':'text-dim text-center'}>
+                  {p?.training_item?.name || (attended.length ? Array.from(new Set(attended.map(x=>x.training_item_name))).join('、') : p?.status==='cancelled'?'已取消':'—')}
+                </span>}
+              </div>
+            })}
+          </div>
+        })}
+      </div>
+      <div className="training-panel p-4">
+        <div className="plan-controls">
+          <h2 className="text-base font-bold">训练记录 <span className="text-dim text-sm">{results.length} 人次</span></h2>
+          <select aria-label="训练日期" value={dayFilter} onChange={e=>setDayFilter(Number(e.target.value))}>
+            <option value={0}>整周</option>
+            {Array.from({length:days},(_,i)=><option key={i} value={i+start}>第 {i+start} 天</option>)}
+          </select>
+        </div>
+        {!results.length ? <p className="text-dim text-sm">尚无训练记录，赛季每天 22:00 结算。</p> :
+        <div className="max-h-96 overflow-y-auto">
+          {results.map(r=><div className="grid grid-cols-[1fr_2fr_auto] items-center gap-2 text-sm py-3 border-t border-line" key={r.id}>
+            <strong>{r.player_name || '未记录姓名'}</strong>
+            <div>{r.training_item_name || r.training_item_id}<div className="text-xs text-dim">第 {r.season_day} 天 · {periods[r.slot]}</div></div>
+            <div className="text-right">体能 {r.fitness_before} → {r.fitness_after}<div className="text-xs text-dim">疲劳 {r.fatigue_before} → {r.fatigue_after}</div>
+            {!!r.breakthroughs?.length && <strong className="text-mint">{r.breakthroughs.length} 项突破</strong>}</div>
+          </div>)}
+        </div>}
+      </div>
+    </>}
+  </TrainingPageShell>
 }

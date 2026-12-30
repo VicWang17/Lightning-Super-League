@@ -75,6 +75,7 @@ class TeamResponse(TeamBase):
     
     # 关联数据
     financials: Optional[TeamFinancials] = None
+    financial_health: Optional[str] = None
     stats: Optional[TeamStats] = None
 
 

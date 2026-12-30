@@ -19,6 +19,7 @@ from app.models.player import (
     PotentialLetter, PlayerPersonality, ContractType, MatchForm, SquadRole,
     OriginType,
 )
+from app.models.player_contract import PlayerContract
 from app.services.player_description_service import PlayerDescriptionService
 from app.services.player_number_service import generate_preferred_number
 from app.services.training_growth_service import TrainingGrowthService
@@ -989,7 +990,7 @@ class PlayerGenerator:
         age_item = random.choices(AGE_DISTRIBUTION, weights=[w for _, _, w in AGE_DISTRIBUTION], k=1)[0]
         age_min, age_max, _ = age_item
         actual_age = random.randint(age_min, age_max)
-        birth_offset = -actual_age  # 负数
+        birth_offset = 1 - actual_age
         
         # 潜力
         pot_item = random.choices(POTENTIAL_DISTRIBUTION, weights=[w for _, _, _, w in POTENTIAL_DISTRIBUTION], k=1)[0]
@@ -1097,6 +1098,7 @@ class PlayerGenerator:
             preferred_number=preferred_number,
             height=height,
             birth_offset=birth_offset,
+            _world_season=1,
             # 23 attrs
             sho=attr_result["sho"], pas=attr_result["pas"], dri=attr_result["dri"],
             spd=attr_result["spd"], str_=attr_result["str_"], sta=attr_result["sta"],
@@ -1134,7 +1136,9 @@ class PlayerGenerator:
         player.short_description = description_service.generate(player)
         return player
     
-    def generate_auto_fill_player(self, team, season_number: int = 1) -> Player:
+    def generate_auto_fill_player(
+        self, team, season_number: int = 1, *, position: PlayerPosition | None = None,
+    ) -> Player:
         """生成自动补员兜底球员（设计文档 7.2）
         
         - 年龄 20-28
@@ -1147,14 +1151,14 @@ class PlayerGenerator:
         race = PlayerRace.ASIAN if race_str == "asian" else PlayerRace.WESTERN
         name, region = self.name_gen.generate(race_str)
         
-        position = random.choice(list(PlayerPosition))
+        position = position or random.choice(list(PlayerPosition))
         avatar_url = self.avatar_pool.pick(race_str, position)
         archetype = _weighted_choice(ARCHETYPE_CONFIG[position])
         style = _weighted_choice(STYLE_DISTRIBUTION)
         
         # 年龄 20-28
         actual_age = random.randint(20, 28)
-        birth_offset = -actual_age
+        birth_offset = season_number - actual_age
         
         # 潜力 C/D
         potential_max = random.randint(50, 74)
@@ -1194,6 +1198,7 @@ class PlayerGenerator:
             preferred_number=preferred_number,
             height=height,
             birth_offset=birth_offset,
+            _world_season=season_number,
             sho=attr_result["sho"], pas=attr_result["pas"], dri=attr_result["dri"],
             spd=attr_result["spd"], str_=attr_result["str_"], sta=attr_result["sta"],
             acc=attr_result["acc"], hea=attr_result["hea"], bal=attr_result["bal"],
@@ -1271,7 +1276,7 @@ class PlayerGenerator:
         # 年龄
         age_weights = config["age_weights"]
         actual_age = _weighted_choice([(a, w) for a, w in age_weights])
-        birth_offset = -actual_age
+        birth_offset = season_number - actual_age
         
         # 年龄修正（仅 17-18 岁 Rookie）
         age_ovr_modifier = {17: (-3, -1), 18: (1, 2)}.get(actual_age, (0, 0))
@@ -1351,6 +1356,7 @@ class PlayerGenerator:
             preferred_number=preferred_number,
             height=height,
             birth_offset=birth_offset,
+            _world_season=season_number,
             sho=attr_result["sho"], pas=attr_result["pas"], dri=attr_result["dri"],
             spd=attr_result["spd"], str_=attr_result["str_"], sta=attr_result["sta"],
             acc=attr_result["acc"], hea=attr_result["hea"], bal=attr_result["bal"],
@@ -1418,6 +1424,25 @@ class PlayerGenerator:
                     team_level=team_level,
                     target_ovr=target_ovr,
                 )
+                # The opening wage is already estimated by generate_player.
+                # Persist both sides together through the ORM relationship, also
+                # for zone initialization which precedes creation of season 1.
+                p.recommended_wage = p.wage
+                p.wage_ratio = Decimal("1.00")
+                p.wage_satisfaction = 0
+                p.contracts.append(PlayerContract(
+                    team_id=team.id,
+                    season_id=getattr(team, "current_season_id", None),
+                    contract_type=p.contract_type,
+                    start_season_number=1,
+                    end_season_number=p.contract_end_season,
+                    wage=p.wage,
+                    recommended_wage=p.recommended_wage,
+                    wage_ratio=p.wage_ratio,
+                    wage_satisfaction=p.wage_satisfaction,
+                    release_clause=p.release_clause,
+                    squad_role=p.squad_role,
+                ))
                 players.append(p)
         
         return players

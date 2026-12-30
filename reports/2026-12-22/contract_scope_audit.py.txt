@@ -1,0 +1,49 @@
+from sqlalchemy import select
+from app.models.team import TeamFinance
+from app.services.contract_service import ContractService
+from app.services.ai_team_management_service import AITeamManagementService
+from app.routers.free_market import sign_free_market_player,FreeMarketSignRequest
+from app.routers.players import get_player_contract
+from app.services.finance_service import quantize_money
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ai",[True,False])
+async def test_fee(db,transfer_setup,ai):
+    d=transfer_setup
+    a=d['team_a']
+    s=d['season']
+    s.total_days=28
+    p=d['players_b'][0]
+    p.team_id=None
+    p.contract_type=ContractType.FREE
+    p.contract_end_season=None
+    p.wage=Decimal(0)
+    f=(await db.execute(select(TeamFinance).where(TeamFinance.team_id==a.id))).scalar_one()
+    li=FreeAgentListing(player_id=p.id,season_id=s.id,origin=FreeAgentOrigin.CONTRACT_EXPIRED,signing_fee=Decimal(3000),recommended_wage=Decimal(20000))
+    db.add(li)
+    await db.flush()
+    recommended=await ContractService(db).calculate_recommended_wage(p.id,a.id,ContractType.NORMAL,SquadRole.BACKUP)
+    before=f.balance
+    if ai:
+        ok=await AITeamManagementService(db)._ai_sign_free_market(a,s)
+    else:
+        r=await sign_free_market_player(li.id,FreeMarketSignRequest(team_id=a.id,years=1,wage=recommended,squad_role='backup'),db=db)
+        ok=r.success
+    await db.commit()
+    await db.refresh(f)
+    await db.refresh(p)
+    record=(await db.execute(select(TransferRecord).where(TransferRecord.player_id==p.id))).scalar_one_or_none()
+    print("FEE",ai,ok,recommended,p.wage,p.team_id==a.id,before,f.balance,record.amount if record else None)
+
+@pytest.mark.asyncio
+async def test_renewal(db,transfer_setup):
+    d=transfer_setup
+    p=d['players_a'][0]
+    c=ContractService(db)
+    a=d['team_a']
+    ct=await c.sign_contract(p.id,a.id,ContractType.NORMAL,1,Decimal(100000),SquadRole.ROTATION,release_clause=Decimal(123456))
+    resp=await get_player_contract(p.id,db)
+    print("CLAUSE",resp.data.release_clause,resp.data.wage)
+    ct=await c.renew_contract(p.id,a.id,years=1,wage=Decimal(150000),squad_role=SquadRole.ROTATION)
+    print("RENEW",ct.start_season_number,ct.end_season_number,p.contract_end_season,p.wage)
+    print("ROUNDING",quantize_money(Decimal(100000)/28)*28)

@@ -1,0 +1,38 @@
+[
+  {
+    "clock": "2027-02-03 22:00:00",
+    "source": "003685_training_day",
+    "games": 3135,
+    "team": "矿工沙尔",
+    "squad": 13,
+    "keepers": 2,
+    "league_minimum": 12,
+    "league_maximum": 17,
+    "league_minimum_keepers": 1,
+    "覃浩豪": "矿工沙尔"
+  },
+  {
+    "clock": "2027-02-04 22:00:00",
+    "source": "003692_training_day",
+    "games": 3263,
+    "team": "矿工沙尔",
+    "squad": 13,
+    "keepers": 2,
+    "league_minimum": 12,
+    "league_maximum": 17,
+    "league_minimum_keepers": 1,
+    "覃浩豪": "矿工沙尔"
+  },
+  {
+    "clock": "2027-02-05 22:00:00",
+    "source": "003700_training_day",
+    "games": 3275,
+    "team": "矿工沙尔",
+    "squad": 13,
+    "keepers": 2,
+    "league_minimum": 12,
+    "league_maximum": 17,
+    "league_minimum_keepers": 1,
+    "覃浩豪": "矿工沙尔"
+  }
+]

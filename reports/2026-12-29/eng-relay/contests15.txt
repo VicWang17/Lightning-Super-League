@@ -1,0 +1,3 @@
+=== RUN   TestRelayContests
+--- PASS: TestRelayContests (68.19s)
+PASS

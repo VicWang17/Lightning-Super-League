@@ -1,0 +1,22 @@
+loop13 frames and events identical to final rerun
+loop14 frames and events identical to final rerun
+long13 frames and events identical to final rerun
+long14 frames and events identical to final rerun
+wall13 frames and events identical to final rerun
+wall14 frames and events identical to final rerun
+sweep13 frames and events identical to final rerun
+sweep14 frames and events identical to final rerun
+early13 frames and events identical to final rerun
+early14 frames and events identical to final rerun
+loop
+frame=  201 fps=0.0 q=-0.0 Lsize=N/A time=00:00:10.05 bitrate=N/A speed= 133x elapsed=0:00:00.07
+long
+frame=  181 fps=0.0 q=-0.0 Lsize=N/A time=00:00:09.05 bitrate=N/A speed= 137x elapsed=0:00:00.06
+wall
+frame=  151 fps=0.0 q=-0.0 Lsize=N/A time=00:00:07.55 bitrate=N/A speed= 120x elapsed=0:00:00.06
+sweep
+frame=  191 fps=0.0 q=-0.0 Lsize=N/A time=00:00:09.55 bitrate=N/A speed= 106x elapsed=0:00:00.08
+early
+frame=  101 fps=0.0 q=-0.0 Lsize=N/A time=00:00:05.05 bitrate=N/A speed=90.7x elapsed=0:00:00.05
+feet
+frame=  146 fps=0.0 q=-0.0 Lsize=N/A time=00:00:07.30 bitrate=N/A speed= 110x elapsed=0:00:00.06

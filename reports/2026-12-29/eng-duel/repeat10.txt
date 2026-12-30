@@ -1,0 +1,14 @@
+=== RUN   TestFlankPanel
+    study_test.go:255: flank 512 observations
+--- PASS: TestFlankPanel (16.34s)
+=== RUN   TestFinishPanel
+    study_test.go:255: finish 1280 observations
+--- PASS: TestFinishPanel (47.77s)
+=== RUN   TestSpacePanel
+    study_test.go:255: panel 2688 observations
+--- PASS: TestSpacePanel (69.18s)
+=== RUN   TestSpaceCompactness
+    study_test.go:255: compactness 768 observations
+--- PASS: TestSpaceCompactness (19.80s)
+PASS
+ok  	match-engine/internal/pitch	153.309s

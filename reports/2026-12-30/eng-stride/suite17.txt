@@ -1,0 +1,11 @@
+=== RUN   TestStrideLossCover
+--- PASS: TestStrideLossCover (0.00s)
+=== RUN   TestStrideCoverHandoff
+--- PASS: TestStrideCoverHandoff (0.00s)
+PASS
+ok  	match-engine/internal/pitch	0.505s
+vet
+ok  	match-engine/internal/pitch	96.049s
+ok  	match-engine/internal/broadcast	71.691s
+ok  	match-engine/internal/scorecard	15.852s
+ok  	match-engine/cmd/pitch-report	3.781s

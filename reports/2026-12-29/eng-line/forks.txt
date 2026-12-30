@@ -1,0 +1,8 @@
+=== RUN   TestLineForks
+    line_fork_test.go:168: {1 18321 1 counter counter {true false false false false false 1.299} {false false true false true false 13.322}}
+    line_fork_test.go:168: {3 2791 1 throw throw {false false true false false false 7.777} {true false false false false false 0}}
+    line_fork_test.go:168: {3 4990 0 break cover {false false true true true false 16.579} {true false true false false false 1.95}}
+    line_fork_test.go:168: {24 13509 0 pair pair {false true true true true true 12.266} {false true true false true true 10.291}}
+--- PASS: TestLineForks (7.25s)
+PASS
+ok  	match-engine/internal/pitch	8.050s

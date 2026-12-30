@@ -434,7 +434,8 @@ class SeasonScheduler:
         start_date: datetime,
         leagues: List[League],
         teams_by_league: Dict[str, List[Team]],
-        format_config: Optional[FormatConfig] = None
+        format_config: Optional[FormatConfig] = None,
+        zone_id: int = 1,
     ) -> Season:
         """创建新赛季并生成完整赛程"""
         from sqlalchemy import select
@@ -445,7 +446,7 @@ class SeasonScheduler:
         # 重新查询leagues以eager load system关系
         league_ids = [l.id for l in leagues]
         result = await self.db.execute(
-            select(League).options(selectinload(League.system)).where(League.id.in_(league_ids))
+            select(League).options(selectinload(League.system)).where(League.id.in_(league_ids)).order_by(League.id)
         )
         leagues = result.scalars().all()
         
@@ -457,6 +458,7 @@ class SeasonScheduler:
         # 1. 创建赛季
         season = Season(
             season_number=season_number,
+            zone_id=zone_id,
             start_date=start_date,
             status=SeasonStatus.PENDING,
             current_day=1,
@@ -466,7 +468,7 @@ class SeasonScheduler:
             league_days=len(season_template.league_days),
             cup_start_day=season_template.lightning_cup_days[0] if season_template.lightning_cup_days else 4,
             cup_interval=2,
-            offseason_start=season_template.playoff_days[0] if season_template.playoff_days else 24
+            offseason_start=season_template.offseason_days[0] if season_template.offseason_days else season_template.total_days
         )
         self.db.add(season)
         await self.db.flush()  # 获取season.id
@@ -520,7 +522,11 @@ class SeasonScheduler:
         for league in leagues:
             teams = teams_by_league.get(league.id, [])
             if len(teams) != league_config.teams_per_league:
-                continue
+                raise ValueError(f"联赛 {league.name} 的参赛队数不正确，实际 {len(teams)}")
+            from app.models.league import LeagueStanding
+            for position, team in enumerate(teams, 1):
+                self.db.add(LeagueStanding(league_id=league.id, season_id=season.id,
+                                           team_id=team.id, position=position))
             team_ids = [t.id for t in teams]
             schedule = LeagueScheduleGenerator.generate(team_ids, league.id, league_config)
             league_schedules.append(schedule)
@@ -613,13 +619,17 @@ class SeasonScheduler:
         for player in result.scalars().all():
             SuspensionService.clear_suspension_for_new_season(player)
 
-        await self.db.commit()
+        await self.db.flush()
         return season
     
     async def start_season(self, season: Season) -> None:
         """启动赛季"""
+        from sqlalchemy import select, update
+        from app.models.league import LeagueStanding
         season.status = SeasonStatus.ONGOING
-        await self.db.commit()
+        teams = select(LeagueStanding.team_id).where(LeagueStanding.season_id == season.id)
+        await self.db.execute(update(Team).where(Team.id.in_(teams)).values(current_season_id=season.id))
+        await self.db.flush()
     
     async def process_matchday(self, season: Season) -> List[Fixture]:
         """处理比赛日 - 获取当天所有比赛（配置驱动）"""
@@ -683,5 +693,5 @@ class SeasonScheduler:
             season.status = SeasonStatus.FINISHED
             season.end_date = clock.now()
         
-        await self.db.commit()
+        await self.db.flush()
         return fixtures

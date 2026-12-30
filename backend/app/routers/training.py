@@ -3,11 +3,11 @@ Training system API routes
 按设计文档 TRAINING-SYSTEM-DESIGN.md 第 17 章实现。
 """
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 
-from app.dependencies import get_db
+from app.dependencies import get_db, get_current_user, require_team_manager
 from app.schemas import ResponseSchema, PaginatedResponse
 from app.schemas.training import (
     TrainingItemSchema,
@@ -36,6 +36,13 @@ from app.core.logging import get_logger
 
 logger = get_logger("app.training_router")
 router = APIRouter(prefix="/training", tags=["训练"])
+
+
+async def require_player_manager(
+    player_id: str, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)
+):
+    team_id = await db.scalar(select(Player.team_id).where(Player.id == player_id))
+    await require_team_manager(team_id, db, user)
 
 
 # =====================================================================
@@ -97,6 +104,7 @@ async def get_training_templates():
 
 @router.get(
     "/teams/{team_id}/plan",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[List[TrainingPlanSlotSchema]],
     summary="获取球队训练计划",
 )
@@ -146,6 +154,7 @@ async def get_team_training_plan(
 
 @router.put(
     "/teams/{team_id}/plan",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[List[TrainingPlanSlotSchema]],
     summary="保存训练计划",
 )
@@ -156,7 +165,10 @@ async def save_team_training_plan(
 ):
     """保存或更新训练计划"""
     service = TrainingService(db)
-    plans = await service.save_training_plan(team_id, req.season_id, req.items)
+    try:
+        plans = await service.save_training_plan(team_id, req.season_id, req.items)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     
     return ResponseSchema(
         success=True,
@@ -180,6 +192,7 @@ async def save_team_training_plan(
 
 @router.post(
     "/teams/{team_id}/templates/{template_id}/apply",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[List[TrainingPlanSlotSchema]],
     summary="套用训练套餐",
 )
@@ -215,6 +228,7 @@ async def apply_template(
 
 @router.post(
     "/teams/{team_id}/auto-group",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[AutoGroupResponse],
     summary="一键按位置分组",
 )
@@ -251,51 +265,17 @@ async def auto_group_players(
 
 @router.post(
     "/teams/{team_id}/plan/complete",
-    response_model=ResponseSchema[TrainingDailySummarySchema],
-    summary="结算训练时段",
+    dependencies=[Depends(require_team_manager)],
+    summary="训练由赛季服务定时结算",
+    deprecated=True,
 )
-async def complete_training_slot(
-    team_id: str,
-    season_id: str = Query(..., description="赛季ID"),
-    season_day: int = Query(..., description="赛季第几天"),
-    slot: TrainingSlot = Query(..., description="时段"),
-    db: AsyncSession = Depends(get_db),
-):
-    """结算指定训练时段"""
-    from app.models.training import TrainingSlot as TrainingSlotEnum
-    
-    service = TrainingService(db)
-    
-    # 获取当前赛季号
-    season = await db.get(Season, season_id)
-    current_season_number = season.season_number if season else 0
-    
-    slot_enum = TrainingSlotEnum(slot.value)
-    summary = await service.complete_training_slot(
-        team_id, season_id, season_day, slot_enum, current_season_number
-    )
-    
-    if not summary.get("completed"):
-        return ResponseSchema(
-            success=False,
-            message=f"结算失败: {summary.get('reason', 'unknown')}",
-            data=None,
-        )
-    
-    return ResponseSchema(
-        success=True,
-        data=TrainingDailySummarySchema(
-            season_day=season_day,
-            slot=slot,
-            total_players=summary.get("total_players", 0),
-            total_breakthroughs=summary.get("total_breakthroughs", 0),
-            breakthrough_players=summary.get("breakthrough_players", []),
-        ),
-    )
+async def complete_training_slot(team_id: str):
+    raise HTTPException(status_code=403, detail="每天 22:00 由赛季服务统一结算，经理不能手动结算")
 
 
 @router.get(
     "/teams/{team_id}/results",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[List[TrainingResultSchema]],
     summary="获取训练结果",
 )
@@ -352,6 +332,7 @@ async def get_training_results(
 
 @router.get(
     "/players/{player_id}/fatigue",
+    dependencies=[Depends(require_player_manager)],
     response_model=ResponseSchema[PlayerFatigueSchema],
     summary="获取球员疲劳状态",
 )
@@ -384,6 +365,7 @@ async def get_player_fatigue(
 
 @router.get(
     "/teams/{team_id}/fatigue",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[PlayerFatigueBatchResponse],
     summary="获取全队疲劳状态",
 )
@@ -439,6 +421,7 @@ async def get_team_fatigue(
 
 @router.get(
     "/players/{player_id}/training/progress",
+    dependencies=[Depends(require_player_manager)],
     response_model=ResponseSchema[PlayerTrainingProgressSchema],
     summary="获取球员训练成长进度",
 )
@@ -471,6 +454,7 @@ _PROGRESS_METRIC_LABELS = {
 
 @router.get(
     "/teams/{team_id}/progress",
+    dependencies=[Depends(require_team_manager)],
     response_model=ResponseSchema[TrainingProgressResponse],
     summary="获取球队训练成长曲线",
 )

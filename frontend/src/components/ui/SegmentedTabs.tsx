@@ -30,15 +30,12 @@ export type SegmentedTabsProps = RouteModeProps | StateModeProps
 export function SegmentedTabs(props: SegmentedTabsProps) {
   const { tabs, mode } = props
 
-  const base =
-    'px-4 py-2 font-black text-sm transition-all duration-200 flex items-center gap-2 border-2'
-  const inactive =
-    'text-[#466353] hover:text-[#173126] hover:bg-white border-[#1F5F43]/20 bg-white/45'
-  const active =
-    'bg-[#FFC247] text-[#173126] border-[#1F5F43] shadow-[3px_3px_0_rgba(31,95,67,0.18)]'
+  const base = 'ls-tab'
+  const inactive = ''
+  const active = 'is-current'
 
   return (
-    <nav className="flex flex-wrap gap-2 mb-6">
+    <nav className="ls-tabs" aria-label="页面导航">
       {tabs.map((tab) => {
         if (mode === 'route') {
           const routeTab = tab as RouteTab

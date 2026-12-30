@@ -1,0 +1,50 @@
+# Synthetic observations only. Load instead of observations.py.txt in replay.py.
+from types import SimpleNamespace
+from app.services.award_service import AwardService
+from app.models.player_award import AwardType
+from app.models.player_season_stats import PlayerSeasonStats
+from app.models.season import Fixture, FixtureType, FixtureStatus, CupCompetition
+
+@pytest.mark.asyncio
+async def test_match_mvp(db,transfer_setup):
+    d = transfer_setup
+    a,b = d['players_a'][0],d['players_b'][0]
+    game = Fixture(season_id=d['season'].id,league_id=d['league'].id,
+        home_team_id=a.team_id,away_team_id=b.team_id,fixture_type=FixtureType.LEAGUE,
+        season_day=1,round_number=1,scheduled_at=d['season'].start_date,
+        home_score=0,away_score=1,status=FixtureStatus.FINISHED)
+    db.add(game)
+    await db.flush()
+    # Home loses, away scores the only goal. Synthetic score inputs.
+    result = SimpleNamespace(home_score=0,away_score=1,player_stats=[
+        dict(player_id=a.id,team='home',rating=8.1),
+        dict(player_id=b.id,team='away',rating=8.0,goals=1)])
+    award=await AwardService.award_match_mvp(game.id,result,db)
+    print("MVP is losing side player",award.player_id==a.id)
+
+@pytest.mark.asyncio
+async def test_golden_boot(db,transfer_setup):
+    d=transfer_setup
+    s,l=d['season'],d['league']
+    a,b=d['players_a'][0],d['players_b'][0]
+    def league_row(player,minutes,rating):
+        return PlayerSeasonStats(season_id=s.id,league_id=l.id,player_id=player.id,
+            team_id=player.team_id,matches_played=12,minutes_played=minutes,
+            average_rating=Decimal(rating),goals=8,assists=2)
+    x,y=league_row(a,440,'7.1'),league_row(b,540,'7.5')
+    db.add_all([x,y])
+    await db.flush()
+    awards=await AwardService.award_league_end_of_season(l.id,s.id,db)
+    boot=next(q for q in awards if q.award_type==AwardType.LEAGUE_GOLDEN_BOOT)
+    print("same goals/assists: minutes chosen",440 if boot.player_id==a.id else 540)
+    y.goals=10
+    cup=CupCompetition(season_id=s.id,name="闪电杯",code="LIGHTNING_CUP",
+        eligible_league_levels=[1],total_teams=32)
+    db.add(cup)
+    await db.flush()
+    db.add(PlayerSeasonStats(season_id=s.id,cup_competition_id=cup.id,player_id=a.id,
+        team_id=a.team_id,matches_played=4,minutes_played=180,goals=5))
+    await db.flush()
+    awards=await AwardService.award_season_end(s.id,db)
+    boot=next(q for q in awards if q.award_type==AwardType.SEASON_GOLDEN_BOOT)
+    print("world golden boot, league+cup goals chosen", "8+5" if boot.player_id==a.id else "10+0")

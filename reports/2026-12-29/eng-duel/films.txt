@@ -1,0 +1,6 @@
+squareBefore 3 1575 81
+squareAfter 3 1575 81
+stopBefore 4 43432 81
+stopAfter 4 43432 81
+screenBefore 10 13550 81
+screenAfter 10 13550 81

@@ -1,0 +1,25 @@
+--- FAIL: TestAttributeImpact (89.27s)
+    attribute_skill_test.go:169: SHO +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: PAS +3: win rate 40.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: DRI +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: SPD +3: win rate 37.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: STR +3: win rate 40.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: DEF +3: win rate 41.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: HEA +3: win rate 42.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: FIN +3: win rate 38.8% below minimum 55.0% — attribute may be ineffective
+    attribute_skill_test.go:169: BAL +3: win rate 30.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: ACC +3: win rate 38.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: CRO +3: win rate 41.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: CON +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: VIS +3: win rate 45.0% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: TKL +3: win rate 37.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: COM +3: win rate 33.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: POS +3: win rate 43.8% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: SET +3: win rate 42.5% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: DEC +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:169: DEC +3: win rate 36.2% below minimum 52.0% — attribute may be ineffective
+    attribute_skill_test.go:182: GK SAV +5: win rate 53.8% below 55%
+    attribute_skill_test.go:182: GK REF +5: win rate 51.2% below 55%
+    attribute_skill_test.go:182: GK POS +5: win rate 43.8% below 55%
+panic: test timed out after 14m0s
+		TestTacticsImpact (6m12s)

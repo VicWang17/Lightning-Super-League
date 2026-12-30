@@ -1,0 +1,11 @@
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.00s)
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 311787 events, 100758/140789 completed, 931 first time, 5606 loose
+--- PASS: TestFirstTouchRound (15.29s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.00s)
+=== RUN   TestShotLedger
+--- PASS: TestShotLedger (0.00s)
+PASS
+ok  	match-engine/internal/scorecard	15.742s

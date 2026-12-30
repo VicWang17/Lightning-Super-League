@@ -566,7 +566,7 @@ class AITacticsAdvisor:
             select(Player).where(
                 Player.team_id == team_id,
                 Player.status == PlayerStatus.ACTIVE,
-            )
+            ).order_by(Player.id)
         )
         players = list(result.scalars().all())
 
@@ -631,7 +631,7 @@ class AITacticsAdvisor:
         from app.models.user import User
 
         result = await self.db.execute(
-            select(Team).join(User, Team.user_id == User.id).where(User.is_ai == True)
+            select(Team).join(User, Team.user_id == User.id).where(User.is_ai.is_(True)).order_by(Team.id)
         )
         ai_teams = list(result.scalars().all())
 
@@ -649,6 +649,6 @@ class AITacticsAdvisor:
                 else:
                     created += 1
             except Exception as exc:
-                logger.exception(f"AI tactics generation failed for team {team.id}: {exc}")
+                raise RuntimeError(f"AI tactics generation failed for team {team.id}") from exc
 
         return {"created": created, "updated": updated, "total": len(ai_teams)}

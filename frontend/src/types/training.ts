@@ -157,21 +157,21 @@ export interface AutoGroupResponse {
 
 // Category display helpers
 export const TRAINING_CATEGORY_COLORS: Record<string, string> = {
-  '战术': 'bg-[#59C7EE]/15 text-[#1F5F43] border-[#59C7EE]/40',
-  '技术': 'bg-[#FF6F59]/12 text-[#173126] border-[#FF6F59]/40',
-  '恢复': 'bg-[#B9EF3F]/20 text-[#173126] border-[#B9EF3F]/60',
-  'tactic': 'bg-[#59C7EE]/15 text-[#1F5F43] border-[#59C7EE]/40',
-  'technical': 'bg-[#FF6F59]/12 text-[#173126] border-[#FF6F59]/40',
-  'recovery': 'bg-[#B9EF3F]/20 text-[#173126] border-[#B9EF3F]/60',
+  '战术': 'bg-ice/15 text-mint border-ice/40',
+  '技术': 'bg-alarm/12 text-ink border-alarm/40',
+  '恢复': 'bg-mint/20 text-ink border-mint/60',
+  'tactic': 'bg-ice/15 text-mint border-ice/40',
+  'technical': 'bg-alarm/12 text-ink border-alarm/40',
+  'recovery': 'bg-mint/20 text-ink border-mint/60',
 }
 
 export const TRAINING_CATEGORY_BG: Record<string, { bg: string; border: string; text: string }> = {
-  '战术': { bg: 'rgba(89,199,238,0.12)', border: 'rgba(89,199,238,0.35)', text: 'text-[#1F5F43]' },
-  '技术': { bg: 'rgba(255,111,89,0.10)', border: 'rgba(255,111,89,0.30)', text: 'text-[#173126]' },
-  '恢复': { bg: 'rgba(185,239,63,0.15)', border: 'rgba(185,239,63,0.40)', text: 'text-[#173126]' },
-  'tactic': { bg: 'rgba(89,199,238,0.12)', border: 'rgba(89,199,238,0.35)', text: 'text-[#1F5F43]' },
-  'technical': { bg: 'rgba(255,111,89,0.10)', border: 'rgba(255,111,89,0.30)', text: 'text-[#173126]' },
-  'recovery': { bg: 'rgba(185,239,63,0.15)', border: 'rgba(185,239,63,0.40)', text: 'text-[#173126]' },
+  '战术': { bg: 'rgba(89,199,238,0.12)', border: 'rgba(89,199,238,0.35)', text: 'text-mint' },
+  '技术': { bg: 'rgba(255,111,89,0.10)', border: 'rgba(255,111,89,0.30)', text: 'text-ink' },
+  '恢复': { bg: 'rgba(185,239,63,0.15)', border: 'rgba(185,239,63,0.40)', text: 'text-ink' },
+  'tactic': { bg: 'rgba(89,199,238,0.12)', border: 'rgba(89,199,238,0.35)', text: 'text-mint' },
+  'technical': { bg: 'rgba(255,111,89,0.10)', border: 'rgba(255,111,89,0.30)', text: 'text-ink' },
+  'recovery': { bg: 'rgba(185,239,63,0.15)', border: 'rgba(185,239,63,0.40)', text: 'text-ink' },
 }
 
 // ==================== 训练套餐模板（与后端 training_config.py 保持一致）====================

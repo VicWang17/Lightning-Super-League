@@ -1,0 +1,3 @@
+--- FAIL: TestTacticsStaminaAndRelevantSkills (0.00s)
+    physics_test.go:123: same off-ball lane for narrow/wide
+FAIL

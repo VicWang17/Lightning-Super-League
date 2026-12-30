@@ -1,0 +1,10 @@
+=== RUN   TestCarryForks
+    carry_fork_test.go:214: 27799 matched states
+--- PASS: TestCarryForks (23.74s)
+PASS
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (29.75s)
+=== RUN   TestCarryAudit
+--- PASS: TestCarryAudit (38.23s)
+PASS
+identical18

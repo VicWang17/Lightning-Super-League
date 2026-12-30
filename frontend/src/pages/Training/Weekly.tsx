@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { ClubScreen, type Briefing, opponent } from '../../hooks/useBriefing'
+import { useGameClock } from '../../hooks/useGameClock'
 import { MoreHorizontal } from '../../components/ui/pixel-icons'
 import { FatigueStatus } from '../../components/ui/FatigueStatus'
 import { api } from '../../api/client'
@@ -25,18 +26,8 @@ const PERIOD_KEY_INDEX: Record<string, number> = {
   evening: 2,
 }
 
-function getCurrentTimeSlotIndex() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 0
-  if (hour < 18) return 1
-  return 2
-}
-
-function isSlotLocked(seasonDay: number, periodIndex: number, currentDay: number) {
-  const currentSlotIndex = getCurrentTimeSlotIndex()
-  if (seasonDay < currentDay) return true
-  if (seasonDay === currentDay && periodIndex <= currentSlotIndex) return true
-  return false
+function isSlotLocked(day: number, period: number, currentDay: number, hour: number) {
+  return day < currentDay || (day === currentDay && period <= (hour < 12 ? 0 : hour < 18 ? 1 : 2))
 }
 
 const DEFAULT_TEMPLATE = TRAINING_TEMPLATES[0]
@@ -75,7 +66,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const INTENSITY_LABELS: Record<string, string> = {
   light: '低',
-  medium: '中',
+  medium: '中', normal: '中', high: '高', low:'低', heavy: '高',
   hard: '高',
 }
 
@@ -130,7 +121,22 @@ function getTrainingEffectDesc(item: TrainingItem) {
 }
 
 export default function WeeklyTraining() {
-  const navigate = useNavigate()
+  return <ClubScreen>{data=><TrainingWeek key={data.season.id} data={data}/>}</ClubScreen>
+}
+
+function TrainingWeek({data}: {data: Briefing}) {
+  const {virtualNow, loading: syncing, error: timeError} = useGameClock()
+  const [error, setError] = useState('')
+  const [retries, setRetries] = useState(0)
+  const [switching, setSwitching] = useState(false)
+  const [currentDay] = useState(data.season.day)
+  const weekLength = Math.min(7, data.season.total + 1 - currentDay)
+  const startWeekday = (new Date(data.season.starts).getDay()+6)%7
+  const teamId = data.club.id
+  const seasonId = data.season.id
+  const hour = virtualNow.getHours()
+  const stale = currentDay !== data.season.day
+
   const [items, setItems] = useState<TrainingItem[]>([])
   const [fatigue, setFatigue] = useState<PlayerFatigueItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -138,9 +144,6 @@ export default function WeeklyTraining() {
   const [saveMsg, setSaveMsg] = useState('')
   const [selectedCell, setSelectedCell] = useState<{ dayOffset: number; periodIndex: number } | null>(null)
   const [localPlan, setLocalPlan] = useState<Map<string, PlanSlotData>>(new Map())
-  const [currentDay, setCurrentDay] = useState(1)
-  const [teamId, setTeamId] = useState('')
-  const [seasonId, setSeasonId] = useState('')
   const [matchDays, setMatchDays] = useState<Map<number, MatchDayInfo>>(new Map())
   const [activeTemplate, setActiveTemplate] = useState<TrainingTemplateDetail>(DEFAULT_TEMPLATE)
   const [hasUserChanges, setHasUserChanges] = useState(false)
@@ -155,8 +158,8 @@ export default function WeeklyTraining() {
   const startDay = currentDay
 
   const getSlotLocked = useCallback((dayOffset: number, periodIndex: number) => {
-    return isSlotLocked(startDay + dayOffset, periodIndex, currentDay)
-  }, [currentDay, startDay])
+    return stale || isSlotLocked(startDay + dayOffset, periodIndex, currentDay, hour)
+  }, [currentDay, startDay, hour, stale])
 
   const getCellKey = useCallback((dayOffset: number, slot: string) => `${startDay + dayOffset}-${slot}`, [startDay])
   const getCell = useCallback((dayOffset: number, slot: string) => localPlan.get(getCellKey(dayOffset, slot)), [getCellKey, localPlan])
@@ -171,54 +174,27 @@ export default function WeeklyTraining() {
     let cancelled = false
 
     async function fetchData() {
+      setLoading(true)
+      setError('')
       try {
-        const [teamRes, seasonRes, itemsRes] = await Promise.all([
-          api.get<{ id: string }>('/teams/my-team'),
-          api.getCurrentSeason(),
-          api.getTrainingItems(),
-        ])
-        if (!teamRes.success || !teamRes.data?.id) return
-        if (!seasonRes.success || !seasonRes.data?.id) return
-
-        const tid = teamRes.data.id
-        const sid = seasonRes.data.id
-        const seasonNumber = seasonRes.data.season_number || 1
-        const cDay = seasonRes.data.current_day || 1
-
-        setTeamId(tid)
-        setSeasonId(sid)
-        setCurrentDay(cDay)
-        if (itemsRes.success && Array.isArray(itemsRes.data)) setItems(itemsRes.data)
-
-        const [planRes, fixtureRes, fatigueRes] = await Promise.all([
-          api.getTeamTrainingPlan(tid, sid, cDay, 7),
-          api.getTeamFixtures(seasonNumber, tid),
-          api.getTeamFatigue(tid),
+        const tid = teamId
+        const cDay = currentDay
+        const [planRes, fatigueRes, itemsRes, clock] = await Promise.all([
+          api.getTeamTrainingPlan(tid, seasonId, cDay, weekLength),
+          api.getTeamFatigue(tid), api.getTrainingItems(), api.getClock(),
         ])
         if (cancelled) return
-
+        if (!planRes.success || !itemsRes.success || !fatigueRes.success || !itemsRes.data?.length)
+          throw new Error('无法载入完整的训练计划')
+        setItems(itemsRes.data)
+        const serverHour = new Date(clock.data.virtual_now).getHours()
         const matchMap = new Map<number, MatchDayInfo>()
-        if (fixtureRes.success && fixtureRes.data?.fixtures) {
-          const fixtures = fixtureRes.data.fixtures as Array<{
-            day: number
-            home_team_id: string
-            away_team_id: string
-            home_team_name?: string
-            away_team_name?: string
-          }>
-          for (const fixture of fixtures) {
-            if (fixture.day < cDay || fixture.day >= cDay + 7) continue
-            const isHome = fixture.home_team_id === tid
-            matchMap.set(fixture.day, {
-              season_day: fixture.day,
-              hasMatch: true,
-              isHome,
-              opponentName: isHome ? fixture.away_team_name || '客队' : fixture.home_team_name || '主队',
-            })
-          }
+        for (const fixture of data.fixtures) {
+          if (fixture.day < cDay || fixture.day >= cDay+weekLength) continue
+          matchMap.set(fixture.day, { season_day: fixture.day, hasMatch:true, isHome:fixture.home.id===tid,
+            opponentName:opponent(fixture,tid).name })
         }
         setMatchDays(matchMap)
-
         if (fatigueRes.success) setFatigue(fatigueRes.data?.players || [])
 
         const fetchedPlans = planRes.success && Array.isArray(planRes.data) ? planRes.data : []
@@ -252,7 +228,7 @@ export default function WeeklyTraining() {
           })
         }
 
-        for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+        for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
           const seasonDay = cDay + dayOffset
           for (const period of PERIODS) {
             const key = `${seasonDay}-${period.key}`
@@ -285,11 +261,11 @@ export default function WeeklyTraining() {
 
         // 默认选中第一个仍可编辑的时段（跳过早于当前时间的已锁定时段）
         let firstEditable: { dayOffset: number; periodIndex: number } | null = null
-        for (let d = 0; d < 7; d++) {
+        for (let d = 0; d < weekLength; d++) {
           for (let p = 0; p < PERIODS.length; p++) {
             const key = `${cDay + d}-${PERIODS[p].key}`
             const cell = planMap.get(key)
-            if (!cell?.isMatchDay && !isSlotLocked(cDay + d, p, cDay)) {
+            if (!cell?.isMatchDay && !isSlotLocked(cDay + d, p, cDay, serverHour)) {
               firstEditable = { dayOffset: d, periodIndex: p }
               break
             }
@@ -299,7 +275,8 @@ export default function WeeklyTraining() {
         setSelectedCell(firstEditable)
 
         if (inferredMode !== 'team') {
-          const autoGroupRes = await api.autoGroupPlayers(tid, inferredMode)
+          const prior = fetchedPlans.find(p=>p.mode === inferredMode && p.groups?.length)?.groups
+          const autoGroupRes = prior?.length ? {success:true,data:{groups:prior}} : await api.autoGroupPlayers(tid, inferredMode)
           if (cancelled) return
           if (autoGroupRes.success && autoGroupRes.data) {
             const backendGroups = autoGroupRes.data.groups.map(group => ({
@@ -311,12 +288,12 @@ export default function WeeklyTraining() {
             setGroupConfig(backendGroups)
             setLocalPlan(prev => {
               const next = new Map(prev)
-              for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+              for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
                 const seasonDay = cDay + dayOffset
                 for (const period of PERIODS) {
                   const key = `${seasonDay}-${period.key}`
                   const cell = next.get(key)
-                  if (!cell || cell.isMatchDay || cell.groups) continue
+                  if (!cell || cell.mode === "team" || cell.isMatchDay || cell.groups) continue
                   const templateItemId = getTemplateItemId(DEFAULT_TEMPLATE, dayOffset, period.index)
                   next.set(key, {
                     ...cell,
@@ -328,6 +305,8 @@ export default function WeeklyTraining() {
             })
           }
         }
+      } catch (cause) {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : '读取训练计划失败')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -337,7 +316,7 @@ export default function WeeklyTraining() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [teamId,seasonId,currentDay,weekLength,retries])
 
   const selectedSlot = selectedCell ? PERIODS[selectedCell.periodIndex] : null
   const selectedCellData = selectedCell && selectedSlot ? getCell(selectedCell.dayOffset, selectedSlot.key) : undefined
@@ -367,7 +346,7 @@ export default function WeeklyTraining() {
     let planned = 0
     let modified = 0
     let matchSlots = 0
-    for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+    for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
       for (const period of PERIODS) {
         const cell = getCell(dayOffset, period.key)
         if (!cell) continue
@@ -384,7 +363,7 @@ export default function WeeklyTraining() {
 
   const conflictsMap = useMemo(() => {
     const map = new Map<string, TrainingConflict[]>()
-    for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+    for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
       for (let periodIndex = 0; periodIndex < PERIODS.length; periodIndex++) {
         const slot = PERIODS[periodIndex]
         const cell = getCell(dayOffset, slot.key)
@@ -401,15 +380,20 @@ export default function WeeklyTraining() {
     if (newMode === globalMode || !teamId) return
     if (hasUserChanges && !confirm('切换分组方式会重新整理当前训练计划，未保存的手动微调可能失效。确定继续吗？')) return
 
-    setGlobalMode(newMode)
-    setSlotGroupSelection(new Map())
-    setHasUserChanges(true)
+    if (switching || saving || stale) return
+    const selectMode = () => {
+      setGlobalMode(newMode)
+      setSlotGroupSelection(new Map())
+      setHasUserChanges(true)
+      setSaveMsg('')
+    }
 
     if (newMode === 'team') {
+      selectMode()
       setGroupConfig(null)
       setLocalPlan(prev => {
         const next = new Map(prev)
-        for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+        for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
           for (const period of PERIODS) {
             if (getSlotLocked(dayOffset, period.index)) continue
             const key = getCellKey(dayOffset, period.key)
@@ -429,8 +413,14 @@ export default function WeeklyTraining() {
       return
     }
 
-    const autoGroupRes = await api.autoGroupPlayers(teamId, newMode)
-    if (!autoGroupRes.success || !autoGroupRes.data) return
+    setSwitching(true)
+    const autoGroupRes = await api.autoGroupPlayers(teamId, newMode).catch(()=>null)
+    setSwitching(false)
+    if (!autoGroupRes?.success || !autoGroupRes.data?.groups?.length) {
+      setSaveMsg('无法生成分组，原计划已保留')
+      return
+    }
+    selectMode()
     const backendGroups = autoGroupRes.data.groups.map(group => ({
       group_id: group.group_id,
       name: group.name,
@@ -440,7 +430,7 @@ export default function WeeklyTraining() {
     setGroupConfig(backendGroups)
     setLocalPlan(prev => {
       const next = new Map(prev)
-      for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+      for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
         for (const period of PERIODS) {
           if (getSlotLocked(dayOffset, period.index)) continue
           const key = getCellKey(dayOffset, period.key)
@@ -458,7 +448,7 @@ export default function WeeklyTraining() {
       }
       return next
     })
-  }, [activeTemplate, getCellKey, getSlotLocked, globalMode, hasUserChanges, teamId])
+  }, [activeTemplate, getCellKey, getSlotLocked, globalMode, hasUserChanges, teamId, weekLength, saving, switching, stale])
 
   const applyTrainingItemToSlot = useCallback((trainingId: string, dayOffset: number, periodKey: string, groupId?: string | null) => {
     const periodIndex = PERIOD_KEY_INDEX[periodKey]
@@ -497,6 +487,12 @@ export default function WeeklyTraining() {
       if (didApply) return
     }
     setSelectedCell({ dayOffset, periodIndex })
+    if (window.matchMedia('(max-width:850px)').matches) {
+      if (selectedCell?.dayOffset === dayOffset && selectedCell.periodIndex === periodIndex) {
+        setPickerMode('replace')
+        setIsPickerOpen(true)
+      } else document.querySelector('.training-library')?.scrollIntoView({block:'center'})
+    }
     const cell = getCell(dayOffset, PERIODS[periodIndex].key)
     const firstGroup = cell?.groups?.[0]?.group_id || null
     if (firstGroup) {
@@ -506,7 +502,7 @@ export default function WeeklyTraining() {
         return next
       })
     }
-  }, [brushItemId, applyTrainingItemToSlot, getCell])
+  }, [brushItemId, applyTrainingItemToSlot, getCell, selectedCell])
 
   const clearSelectedCell = useCallback(() => {
     if (!selectedCell || !selectedSlot) return
@@ -526,7 +522,7 @@ export default function WeeklyTraining() {
     setActiveTemplate(template)
     setLocalPlan(prev => {
       const next = new Map(prev)
-      for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+      for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
         for (const period of PERIODS) {
           if (getSlotLocked(dayOffset, period.index)) continue
           const key = getCellKey(dayOffset, period.key)
@@ -544,7 +540,7 @@ export default function WeeklyTraining() {
   }, [getCellKey, getSlotLocked, groupConfig])
 
   const savePlan = async () => {
-    if (!teamId || !seasonId) return
+    if (!teamId || !seasonId || saving || switching || stale) return
     setSaving(true)
     setSaveMsg('')
     try {
@@ -556,7 +552,7 @@ export default function WeeklyTraining() {
         groups?: Array<{ group_id: string; name: string; player_ids: string[]; training_item_id: string }>
       }> = []
 
-      for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
+      for (let dayOffset = 0; dayOffset < weekLength; dayOffset++) {
         for (const period of PERIODS) {
           if (getSlotLocked(dayOffset, period.index)) continue
           const cell = getCell(dayOffset, period.key)
@@ -578,7 +574,10 @@ export default function WeeklyTraining() {
         }
       }
 
+      if (!saveItems.length) { setSaveMsg('没有可保存的时段'); return }
       const res = await api.saveTeamTrainingPlan(teamId, seasonId, saveItems)
+      if (res.success && (!Array.isArray(res.data) || res.data.length !== saveItems.length))
+        throw new Error('赛程或训练安排发生变化，请刷新核对后再保存')
       if (res.success) {
         setSaveMsg('保存成功')
         setHasUserChanges(false)
@@ -590,48 +589,40 @@ export default function WeeklyTraining() {
       } else {
         setSaveMsg(res.message || '保存失败')
       }
-    } catch {
-      setSaveMsg('保存失败')
+    } catch (cause) {
+      setSaveMsg(cause instanceof Error ? cause.message : '保存失败')
     } finally {
       setSaving(false)
-      window.setTimeout(() => setSaveMsg(''), 2200)
+      window.setTimeout(() => setSaveMsg(msg=>msg === '保存成功' ? '' : msg), 2500)
     }
   }
 
-  if (loading) {
-    return (
-      <div className="training-console-page">
-        <div className="training-loading">训练场数据接入中...</div>
-      </div>
-    )
-  }
-
+  if (loading || syncing) return <div className="ls-state" role="status">正在读取训练计划…</div>
+  if (error || timeError || stale) return <div className="ls-panel ls-state" role="alert">
+    {stale ? '游戏日期已改变，请重新载入今天的训练计划。' : error || timeError}
+    <button className="ls-button" onClick={()=>stale ? window.location.reload() : setRetries(v=>v+1)}>重新载入</button>
+  </div>
   return (
     <div className="training-console-page">
-      <button
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1 text-sm text-[#466353] hover:text-[#173126] transition-colors mb-4"
-      >
-        返回上一页
-      </button>
+      <h1 className="sr-only">训练场</h1>
       <SegmentedTabs />
-      <section className="training-mode-panel">
+      <div className="plan-controls"><section className="training-mode-panel" aria-label="训练方式">
         {(['team', 'groups_2', 'groups_3'] as TrainingMode[]).map(mode => {
           const config = MODE_LABELS[mode]
           return (
             <button
               key={mode}
-              onClick={() => switchMode(mode)}
+              aria-pressed={globalMode===mode} disabled={switching || saving} title={config.detail} onClick={() => switchMode(mode)}
               className={`training-mode-card ${globalMode === mode ? 'is-active' : ''}`}
             >
               <strong>{config.label}</strong>
-              <span>{config.detail}</span>
+
             </button>
           )
         })}
       </section>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+      <div className="plan-actions">
         {globalMode !== 'team' && (
           <button onClick={() => setIsGroupEditorOpen(true)} className="training-ghost-btn">
             调整分组
@@ -640,39 +631,26 @@ export default function WeeklyTraining() {
         <button onClick={() => applyTemplate(activeTemplate, true)} className="training-ghost-btn">
           重置模板
         </button>
-        <button onClick={savePlan} disabled={saving} className="training-save-btn">
-          {hasUserChanges ? '保存修改' : '保存计划'}
+        <button onClick={savePlan} disabled={saving || switching} className="training-save-btn">
+          {saving ? '保存中…' : hasUserChanges ? '保存修改' : '保存计划'}
         </button>
-        {saveMsg && (
-          <span className={`training-save-msg ${saveMsg.includes('成功') ? 'is-ok' : 'is-bad'}`}>
-            {saveMsg}
-          </span>
-        )}
       </div>
-
-      <main className="training-workbench">
+      </div>
+      {saveMsg && <div className={saveMsg.includes('成功') ? 'text-mint' : 'text-alarm'} role="status">{saveMsg}</div>}
+      <div className="training-workbench">
         <section className="training-board">
-          <div className="training-week-grid" style={{ gridTemplateColumns: '40px repeat(7, minmax(0, 1fr))', gap: 6 }}>
-            {/* 左上角空白 */}
-            <div />
-            {/* 7 个日期 header */}
-            {Array.from({ length: 7 }).map((_, dayOffset) => {
-              const seasonDay = startDay + dayOffset
-              return (
-                <div key={`header-${seasonDay}`} className={`training-day-header ${isToday(dayOffset) ? 'is-today' : ''}`}>
-                  <strong>{DAYS[(seasonDay - 1) % 7]}</strong>
+          <div className="training-week-grid">
+            <div className="training-week-head">
+              <div>日期</div>{PERIODS.map(p=><div key={p.key}>{p.label}</div>)}
+            </div>
+            {Array.from({ length: weekLength }, (_,dayOffset)=>{
+              const seasonDay=startDay+dayOffset
+              return <div key={seasonDay} className="training-day-row">
+                <div className="training-day-header" data-today={isToday(dayOffset)}>
+                  <strong>{isToday(dayOffset) ? '今天' : DAYS[(startWeekday+seasonDay-1)%7]}</strong>
                   <span>第 {seasonDay} 天</span>
                 </div>
-              )
-            })}
-            {/* 3 个时段 × 8 列 */}
-            {PERIODS.map((period, periodIndex) => (
-              <>
-                <div key={`label-${period.key}`} className="training-period-label">
-                  {period.label}
-                </div>
-                {Array.from({ length: 7 }).map((_, dayOffset) => {
-                  const seasonDay = startDay + dayOffset
+                {PERIODS.map((period,periodIndex)=>{
                   const matchInfo = matchDays.get(seasonDay)
                   const cell = getCell(dayOffset, period.key)
                   const selected = selectedCell?.dayOffset === dayOffset && selectedCell.periodIndex === periodIndex
@@ -683,7 +661,8 @@ export default function WeeklyTraining() {
                   return (
                     <button
                       key={`${seasonDay}-${period.key}`}
-                      disabled={cell?.isMatchDay || locked}
+                      disabled={cell?.isMatchDay || locked || saving || switching}
+                      aria-pressed={selected} aria-label={'第'+seasonDay+'天'+period.label+' '+(cell?.isMatchDay ? '比赛 '+matchInfo?.opponentName : getItemById(cell?.training_item_id||null)?.name || '训练分组')}
                       onClick={() => handleSlotClick(dayOffset, periodIndex)}
                       title={locked ? '该时段已开始或进行中，不能修改' : topConflict?.message || undefined}
                       className={`training-slot-block ${selected ? 'is-selected' : ''} ${cell?.isMatchDay ? 'is-match' : ''} ${cell?.isUserModified ? 'is-edited' : ''} ${isBrushTarget ? 'is-brush-preview' : ''} ${locked ? 'is-locked' : ''}`}
@@ -705,13 +684,15 @@ export default function WeeklyTraining() {
                     </button>
                   )
                 })}
-              </>
-            ))}
+              </div>
+            })}
           </div>
+          <p className="training-note">带省略号的是模板建议。保存后按表执行，比赛占用晚间时段。</p>
         </section>
 
         <aside className="training-library">
           <section className="training-editor-panel">
+            {selectedCell && <h2>第 {currentDay+selectedCell.dayOffset} 天 · {selectedSlot?.label}</h2>}
             {selectedCellData?.isMatchDay ? (
               <div className="training-match-lock">
                 <strong>比赛日程已锁定</strong>
@@ -776,7 +757,7 @@ export default function WeeklyTraining() {
                           </div>
                         ))}
                       </div>
-                      <div style={{ marginTop: 8, color: 'var(--tr-accent)', fontSize: 12, fontWeight: 1000 }}>↳ 点击更换训练</div>
+                      <div style={{ marginTop: 8, color: 'var(--tr-accent)', fontSize: 12, fontWeight: 700 }}>更换课程</div>
                     </>
                   ) : (
                     <div className="training-empty-focus">
@@ -813,15 +794,15 @@ export default function WeeklyTraining() {
             )}
           </div>
         </aside>
-      </main>
+      </div>
 
       {/* 球员负荷横向条 */}
       <section className="training-fatigue-strip">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, color: 'var(--tr-accent)' }}>
-          <h3 style={{ fontSize: 14, fontWeight: 1000, margin: 0 }}>球员负荷</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 700, margin: 0 }}>球员负荷</h3>
         </div>
         {fatigue.length === 0 ? (
-          <p style={{ color: 'var(--tr-muted)', fontSize: 12, fontWeight: 800 }}>暂无疲劳数据。</p>
+          <p style={{ color: 'var(--tr-muted)', fontSize: 12, fontWeight: 600 }}>暂无疲劳数据。</p>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 8 }}>
             {fatigue.map(player => (
@@ -836,7 +817,7 @@ export default function WeeklyTraining() {
                   border: '1px solid var(--tr-border)',
                 }}
               >
-                <span style={{ color: 'var(--tr-text)', fontSize: 12, fontWeight: 800, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ color: 'var(--tr-text)', fontSize: 12, fontWeight: 600, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {player.player_name}
                 </span>
                 <FatigueStatus fatigue={player.fatigue} size={18} />
@@ -881,7 +862,7 @@ export default function WeeklyTraining() {
               const [dayStr, slotKey] = key.split('-')
               const seasonDay = parseInt(dayStr, 10)
               const pIndex = PERIOD_KEY_INDEX[slotKey]
-              if (isSlotLocked(seasonDay, pIndex, currentDay)) continue
+              if (getSlotLocked(seasonDay - currentDay, pIndex)) continue
               const templateItemId = cell.groups?.find(g => g.training_item_id)?.training_item_id || cell.training_item_id
               next.set(key, {
                 ...cell,
@@ -899,7 +880,7 @@ export default function WeeklyTraining() {
 
       {hasUserChanges && (
         <div className="training-unsaved-bar">
-          <span>⚠ 你有未保存的修改（调整了 {stats.modified} 个时段）</span>
+          <span>已修改 {stats.modified} 个时段，尚未保存</span>
           <button className="btn-primary" onClick={savePlan} disabled={saving}>
             {saving ? '保存中…' : '保存修改'}
           </button>
@@ -922,7 +903,7 @@ export default function WeeklyTraining() {
 function MatchBlock({ match }: { match?: MatchDayInfo }) {
   return (
     <div className="training-match-block">
-      <strong>比赛</strong>
+      <strong>{match?.isHome ? "主场" : "客场"}</strong>
       <span>{match?.opponentName || '赛程已确定'}</span>
     </div>
   )
@@ -936,13 +917,15 @@ function TeamBlock({ cell, getItemById }: { cell: PlanSlotData; getItemById: (id
 
 function GroupBlock({ cell, getItemById }: { cell: PlanSlotData; getItemById: (id: string | null) => TrainingItem | null }) {
   if (!cell.groups?.length) return <span className="slot-empty">未分组</span>
+  if (cell.groups.every(g=>g.training_item_id === cell.groups?.[0]?.training_item_id))
+    return <TeamBlock cell={{...cell,training_item_id:cell.groups[0].training_item_id}} getItemById={getItemById}/>
   return (
     <div className="training-group-block">
       {cell.groups.map(group => {
         const item = getItemById(group.training_item_id)
         return (
           <div key={group.group_id}>
-            <strong>{item?.name || '未安排'}</strong>
+            <strong>{group.name} · {item?.name || '未安排'}</strong>
           </div>
         )
       })}

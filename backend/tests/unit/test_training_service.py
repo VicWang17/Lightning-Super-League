@@ -32,9 +32,13 @@ class TestTrainingGrowthService:
     
     def test_potential_factor(self):
         service = TrainingGrowthService()
-        assert service.calculate_potential_factor(10.0, 15.0) == 1.0
-        assert service.calculate_potential_factor(14.0, 15.0) == 0.25
-        assert service.calculate_potential_factor(14.9, 15.0) == 0.04
+        # 剩余空间的平方衰减，未触顶时下限 0.015，触顶后为零。
+        assert service.calculate_potential_factor(10.0, 15.0) == 0.6944
+        assert service.calculate_potential_factor(14.0, 15.0) == 0.0278
+        assert service.calculate_potential_factor(14.9, 15.0) == 0.015
+        assert service.calculate_potential_factor(15.0, 15.0) == 0
+        assert service.calculate_potential_factor(16.0, 15.0) == 0
+        assert service.calculate_potential_factor(9.0, 15.0) == 1.0
 
     def test_development_stage_factor_targets_young_players(self):
         service = TrainingGrowthService()
@@ -74,8 +78,8 @@ class TestTrainingGrowthService:
     def test_group_fit(self):
         service = TrainingGrowthService()
         assert service.calculate_group_fit("team") == 1.00
-        assert service.calculate_group_fit("groups_2") == 1.05
-        assert service.calculate_group_fit("groups_3") == 1.10
+        assert service.calculate_group_fit("groups_2") == 1.00
+        assert service.calculate_group_fit("groups_3") == 1.00
     
     def test_generate_player_growth_profile(self):
         service = TrainingGrowthService()
@@ -115,6 +119,7 @@ class TestTrainingGrowthService:
             status=PlayerStatus.ACTIVE,
             match_form=MatchForm.NEUTRAL,
         )
+        player.attribute_caps = {"sho": 14.0}
         player.attribute_progress = {"sho": 0.6}
         
         breakthroughs = service.apply_attribute_progress(player, {"sho": 0.5})
@@ -132,7 +137,12 @@ class TestTrainingGrowthService:
             status=PlayerStatus.ACTIVE,
             match_form=MatchForm.NEUTRAL,
         )
-        player.attribute_progress = {"sho": 0.9}
+        player.attribute_caps = {"sho": 20.0}
+        # 19 -> 20 的门槛为 1.35^5 × 1.6 × 2.4，经三位小数舍入。
+        assert service.attribute_breakthrough_cost(19, 20) == 17.219
+        player.attribute_progress = {"sho": 16.718}
+        assert service.apply_attribute_progress(player, {"sho": 0.5}) == []
+        assert player.sho == 19
         
         breakthroughs = service.apply_attribute_progress(player, {"sho": 0.5})
         assert len(breakthroughs) == 1
@@ -368,7 +378,13 @@ class TestSingleAttributeGain:
             player, item, "sho", 1.0, age=35, recent_count=0, mode="team"
         )
 
-        assert gain <= -0.18
+        # 35 岁的原始衰退为 -0.22，叠加全局系数 0.78。36 岁使用 -0.25。
+        assert gain == -0.1716
+        older_gain = service.calculate_single_attribute_gain(
+            player, item, "sho", 1.0, age=36, recent_count=0, mode="team"
+        )
+        assert older_gain == -0.195
+        assert older_gain <= -0.18
 
     def test_young_high_potential_player_outgrows_regular_old_player(self):
         service = TrainingGrowthService()

@@ -1,0 +1,39 @@
+vet passed
+ok  	match-engine/internal/pitch	137.475s
+ok  	match-engine/internal/broadcast	12.748s
+ok  	match-engine/internal/scorecard	36.639s
+ok  	match-engine/cmd/pitch-report	0.720s
+=== RUN   TestFinalKeeperRace
+--- PASS: TestFinalKeeperRace (0.00s)
+=== RUN   TestFinalTurnAndRelease
+--- PASS: TestFinalTurnAndRelease (0.01s)
+=== RUN   TestFinalSupportAndScreen
+--- PASS: TestFinalSupportAndScreen (0.00s)
+=== RUN   TestFinalRestoreTurn
+--- PASS: TestFinalRestoreTurn (0.04s)
+=== RUN   TestFinalPassingSeparation
+--- PASS: TestFinalPassingSeparation (0.00s)
+=== RUN   TestFinalCoverReadsFlight
+--- PASS: TestFinalCoverReadsFlight (0.00s)
+PASS
+ok  	match-engine/internal/pitch	2.271s
+=== RUN   TestRestartDuringFinalTurn
+    celebration_test.go:244: 1x reconnected 166, cursor 7
+    celebration_test.go:244: 1x reconnected 168, cursor 7
+    celebration_test.go:244: 1x final 67720, 2659 events
+    celebration_test.go:244: 30x reconnected 166, cursor 7
+    celebration_test.go:244: 30x reconnected 168, cursor 7
+    celebration_test.go:244: 30x final 67720, 2659 events
+--- PASS: TestRestartDuringFinalTurn (5.70s)
+=== RUN   TestDurableReplayWithUnobservedTime
+    host_test.go:118: first restart corner at tick 954
+2026/12/29 18:27:29 trial "trial" unavailable during recovery: 存档校验失败
+--- PASS: TestDurableReplayWithUnobservedTime (2.80s)
+PASS
+ok  	match-engine/internal/broadcast	10.293s
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.01s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.02s)
+PASS
+ok  	match-engine/internal/scorecard	1.486s

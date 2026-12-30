@@ -75,11 +75,11 @@ _FATIGUE_BANDS = [
     (91, 100, 0.40),
 ]
 
-# 分组效率倍率 (设计文档 7.4)
+# GAME-SCOPE §09 相同课程的效果不受分组数量影响。
 _GROUP_FIT_MULTIPLIER = {
     "team": 1.00,
-    "groups_2": 1.05,
-    "groups_3": 1.10,
+    "groups_2": 1.00,
+    "groups_3": 1.00,
 }
 
 # 全局成长缩放系数。

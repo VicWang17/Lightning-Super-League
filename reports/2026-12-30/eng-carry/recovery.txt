@@ -1,0 +1,10 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (33.51s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (13.03s)
+PASS
+identical18
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (28.92s)
+PASS
+identical17

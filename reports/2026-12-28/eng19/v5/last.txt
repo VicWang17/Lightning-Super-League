@@ -1,0 +1,8 @@
+go vet passed
+ok  	match-engine/internal/pitch	30.627s
+ok  	match-engine/internal/broadcast	3.188s
+ok  	match-engine/internal/scorecard	5.495s
+ok  	match-engine/cmd/pitch-report	1.131s
+ok  	match-engine/internal/pitch	10.676s
+ok  	match-engine/internal/broadcast	7.123s
+ok  	match-engine/internal/scorecard	7.289s

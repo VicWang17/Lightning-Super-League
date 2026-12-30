@@ -1,0 +1,58 @@
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/13-4         	      24	 115425750 ns/op	 1990482 B/op	    5503 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.156s
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/12-4         	      24	 115204891 ns/op	 1982771 B/op	    5466 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.221s
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/12-4         	      24	 115330148 ns/op	 1971760 B/op	    5462 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.311s
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/13-4         	      24	 116933097 ns/op	 1979879 B/op	    5499 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.268s
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/12-4         	      24	 120201080 ns/op	 1978946 B/op	    5465 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.270s
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/13-4         	      24	 116464679 ns/op	 1979663 B/op	    5499 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.261s
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/13-4         	      24	 116018479 ns/op	 1987030 B/op	    5501 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.230s
+goos: darwin
+goarch: arm64
+pkg: match-engine/internal/pitch
+cpu: Apple M3 Pro
+BenchmarkOutletVersions/pitch/12-4         	      24	 115913729 ns/op	 1982524 B/op	    5466 allocs/op
+PASS
+ok  	match-engine/internal/pitch	3.167s
+ok  	match-engine/internal/pitch	17.107s
+128 pitch/13 digests identical

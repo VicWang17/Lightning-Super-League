@@ -1,0 +1,19 @@
+.post-filter { display: flex; gap: 6px; padding: 2px 1px 14px; overflow: auto; white-space: nowrap }
+.post-filter button { padding: 8px 13px; font-size: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--dim); border-radius: 3px }
+.post-filter button:is(:hover,[aria-pressed=true]) { color: var(--gold); background: var(--raised) }
+.post-columns { display: grid; grid-template-columns: minmax(285px,35%) minmax(0,1fr); gap: var(--gap); align-items: start }
+.post-list { overflow-y: auto; max-height: calc(100dvh - 240px); min-height: 220px }
+.post-item { position: relative; border-bottom: 1px solid var(--line); overflow-wrap: anywhere }
+.post-item[data-current=true] { background: var(--raised); box-shadow: inset 3px 0 var(--gold) }
+.post-item:hover { background: #1a334e }
+.post-open { width: 100%; padding: 15px 16px 15px 32px; text-align: left }
+.post-open strong { display: block; margin-top: 7px; font-size: 14px; line-height: 1.65 }
+.post-mark { position: absolute; top: 0; left: 0; width: 32px; height: 46px; display: grid; place-items: center }
+.post-mark span { width: 7px; aspect-ratio: 1; background: var(--gold); box-shadow: 0 0 0 3px #ffc14615 }
+.post-mark:hover span { background: var(--mint) }
+.post-detail { padding: clamp(15px,3vw,32px); overflow-wrap: anywhere; min-height: 350px }
+@media(max-width:860px) {
+  .post-columns { grid-template-columns: 100% }
+  .postbox[data-open=true] :is(.post-list,.post-filter),.postbox[data-open=false] .post-detail { display:none }
+  .post-list { max-height: none }
+}

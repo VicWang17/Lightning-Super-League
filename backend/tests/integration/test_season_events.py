@@ -207,6 +207,9 @@ class TestProcessNextEventLifecycle:
             scheduled_at=datetime.utcnow() - timedelta(seconds=1),
         )
         
+        # Queue insertion is committed before a worker consumes it. Otherwise
+        # rolling back the failed handler would also undo the test event.
+        await db.commit()
         with pytest.raises(ValueError):
             await service.process_next_event()
         

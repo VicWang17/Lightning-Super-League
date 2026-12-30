@@ -88,13 +88,13 @@ export interface KnockoutMatchNode {
 
 // 杯赛阶段配置
 export const CUP_STAGE_CONFIG: Record<string, { name: string; color: string }> = {
-  GROUP: { name: '小组赛', color: 'bg-[#59C7EE]' },
-  ROUND_48: { name: '预选赛', color: 'bg-[#8B5A2B]/40' },
-  ROUND_32: { name: '32强', color: 'bg-[#1F5F43]' },
-  ROUND_16: { name: '16强', color: 'bg-[#FF6F59]' },
-  QUARTER: { name: '1/4决赛', color: 'bg-[#FFC247]' },
-  SEMI: { name: '半决赛', color: 'bg-[#FF6F59]' },
-  FINAL: { name: '决赛', color: 'bg-[#B9EF3F]' },
+  GROUP: { name: '小组赛', color: 'bg-ice' },
+  ROUND_48: { name: '预选赛', color: 'bg-gold/40' },
+  ROUND_32: { name: '32强', color: 'bg-mint' },
+  ROUND_16: { name: '16强', color: 'bg-alarm' },
+  QUARTER: { name: '1/4决赛', color: 'bg-gold' },
+  SEMI: { name: '半决赛', color: 'bg-alarm' },
+  FINAL: { name: '决赛', color: 'bg-mint' },
 }
 
 // 杯赛配置

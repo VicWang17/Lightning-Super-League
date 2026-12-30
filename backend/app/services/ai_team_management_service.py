@@ -5,7 +5,6 @@ AI Team Management Service - AI 球队自主运营服务
 目标：保证全 AI 联赛可以持续运转，无需玩家干预。
 """
 import random
-from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
 
@@ -23,6 +22,7 @@ from app.models import (
     AcademyPlayerStatus,
     GrowthSpeed,
     FreeAgentListing,
+    FreeAgentOrigin,
     ListingStatus,
     Season,
     SeasonStatus,
@@ -30,7 +30,6 @@ from app.models import (
     User,
 )
 from app.models.player_contract import PlayerContract, ContractStatus
-from app.models.transfer import TransferRecord, TransferType
 from app.models.league import League, LeagueStanding
 from app.models.wage_config import WageConfig, WageConfigType
 from app.services.contract_service import ContractService
@@ -61,7 +60,7 @@ class AITeamManagementService:
         result = await self.db.execute(
             select(Team)
             .join(User, Team.user_id == User.id)
-            .where(User.is_ai == True)
+            .where(User.is_ai.is_(True)).order_by(Team.id)
         )
         return list(result.scalars().all())
 
@@ -75,7 +74,7 @@ class AITeamManagementService:
                     Player.status == PlayerStatus.ACTIVE,
                 )
             )
-            .order_by(desc(Player.ovr))
+            .order_by(desc(Player.ovr), Player.id)
         )
         return list(result.scalars().all())
 
@@ -89,7 +88,7 @@ class AITeamManagementService:
                     Player.status == PlayerStatus.INJURED,
                 )
             )
-            .order_by(desc(Player.ovr))
+            .order_by(desc(Player.ovr), Player.id)
         )
         return list(result.scalars().all())
 
@@ -120,7 +119,7 @@ class AITeamManagementService:
                     YouthAcademyPlayer.status == AcademyPlayerStatus.IN_ACADEMY,
                 )
             )
-            .order_by(desc(Player.ovr))
+            .order_by(desc(Player.ovr), Player.id)
         )
         return list(result.all())
 
@@ -153,8 +152,9 @@ class AITeamManagementService:
                         treated_count += 1
             except Exception as e:
                 logger.exception(f"AI injury treatment decision failed for team {team.id}")
+                raise
 
-        await self.db.commit()
+        await self.db.flush()
         logger.info(f"AI 伤病治疗决策完成: treated={treated_count}, teams={len(ai_teams)}")
         return {"processed": len(ai_teams), "treated": treated_count}
 
@@ -177,8 +177,9 @@ class AITeamManagementService:
                 processed += 1
             except Exception as e:
                 logger.exception(f"AI season start failed for team {team.id}")
+                raise
 
-        await self.db.commit()
+        await self.db.flush()
         return {"processed": processed}
 
     async def _season_start_for_team(self, team: Team, season: Season) -> None:
@@ -219,8 +220,9 @@ class AITeamManagementService:
                 candidates += result["candidates"]
             except Exception as e:
                 logger.exception(f"AI academy decision failed for team {team.id}")
+                raise
 
-        await self.db.commit()
+        await self.db.flush()
         return {
             "signed": signed_count,
             "declined": declined_count,
@@ -263,8 +265,9 @@ class AITeamManagementService:
                 renewed_count += r
             except Exception as e:
                 logger.exception(f"AI season end failed for team {team.id}")
+                raise
 
-        await self.db.commit()
+        await self.db.flush()
         return {
             "renewed": renewed_count,
             "academy_signed": 0,
@@ -297,10 +300,10 @@ class AITeamManagementService:
                 f = await self._ai_sign_free_market(team, season)
                 free_market_signed_count += f
             except Exception:
-                await self.db.rollback()
                 logger.exception(f"AI post-expiration roster decision failed for team {team.id}")
+                raise
 
-        await self.db.commit()
+        await self.db.flush()
         return {
             "academy_signed": academy_signed_count,
             "free_market_signed": free_market_signed_count,
@@ -340,10 +343,10 @@ class AITeamManagementService:
                 continue
             if player.contract_end_season < season.season_number:
                 continue  # 已过期，不续约
-            if player.contract_end_season > season.season_number + 1:
+            if player.contract_end_season > season.season_number:
                 continue  # 还有时间
 
-            age = season.season_number + abs(player.birth_offset)
+            age = player.age_at(season.season_number)
             if age >= 34 and score < 50:
                 continue  # 34+ 且不是核心，不续约
 
@@ -388,7 +391,7 @@ class AITeamManagementService:
                     squad_role=role,
                 )
                 renewed += 1
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"AI renew failed for player {player.id}: {e}")
 
         return renewed
@@ -407,7 +410,7 @@ class AITeamManagementService:
         score += potential_bonus.get(player.potential_letter.value if hasattr(player.potential_letter, "value") else str(player.potential_letter), 0)
 
         # 年龄分
-        age = season.season_number + abs(player.birth_offset)
+        age = player.age_at(season.season_number)
         if 18 <= age <= 23:
             score += 10
         elif 24 <= age <= 28:
@@ -519,7 +522,7 @@ class AITeamManagementService:
                 player.joined_first_team_season = season.season_number
                 signed += 1
                 result["signed"] += 1
-            except Exception as e:
+            except ValueError as e:
                 result["sign_failed"] += 1
                 logger.warning(f"AI academy sign failed for player {player.id}: {e}")
 
@@ -573,7 +576,7 @@ class AITeamManagementService:
                     FreeAgentListing.season_id == season.id,
                 )
             )
-            .order_by(desc(Player.ovr))
+            .order_by(desc(Player.ovr), Player.id)
             .limit(10)
         )
         listings = listings_result.all()
@@ -588,45 +591,23 @@ class AITeamManagementService:
         for listing, player in listings[:max_needed]:
             if roster_count + signed >= self.AI_TARGET_ROSTER:
                 break
+            player_id = player.id
             try:
                 recommended = await self.contract_service.calculate_recommended_wage(
                     player_id=player.id,
                     team_id=team.id,
-                    contract_type=ContractType.NORMAL,
+                    contract_type=(ContractType.ROOKIE if listing.origin == FreeAgentOrigin.ACADEMY_RELEASED
+                                   else ContractType.NORMAL),
                     squad_role=SquadRole.BACKUP,
                 )
 
-                contract = await self.contract_service.sign_contract(
-                    player_id=player.id,
-                    team_id=team.id,
-                    contract_type=ContractType.NORMAL,
-                    years=1,
-                    wage=recommended,
-                    squad_role=SquadRole.BACKUP,
-                    source="free_market",
+                await self.contract_service.sign_free_agent(
+                    listing_id=listing.id, team_id=team.id, years=1,
+                    wage=recommended, squad_role=SquadRole.BACKUP,
                 )
-
-                listing.status = ListingStatus.SIGNED
-                listing.signed_team_id = team.id
-
-                # 写入转会记录
-                record = TransferRecord(
-                    player_id=player.id,
-                    from_team_id=None,
-                    to_team_id=team.id,
-                    season_id=season.id,
-                    transfer_type=TransferType.FREE_MARKET_SIGNING,
-                    amount=listing.signing_fee,
-                    market_value_snapshot=player.market_value or Decimal("0"),
-                    source_listing_id=None,
-                    completed_at=datetime.utcnow(),
-                    is_public=True,
-                )
-                self.db.add(record)
-
                 signed += 1
-            except Exception as e:
-                logger.warning(f"AI free market sign failed for player {player.id}: {e}")
+            except ValueError as e:
+                logger.warning(f"AI free market sign failed for player {player_id}: {e}")
 
         if signed or roster_count < self.AI_TARGET_ROSTER:
             logger.info(
@@ -805,33 +786,10 @@ class AITeamManagementService:
                         squad_role=SquadRole.YOUNGSTER,
                     )
 
-                    await self.contract_service.sign_contract(
-                        player_id=player.id,
-                        team_id=team.id,
-                        contract_type=ContractType.ROOKIE,
-                        years=2,
-                        wage=recommended.quantize(Decimal("1")),
-                        squad_role=SquadRole.YOUNGSTER,
-                        source="rookie_market",
+                    await self.contract_service.sign_free_agent(
+                        listing_id=listing.id, team_id=team.id, years=2,
+                        wage=recommended.quantize(Decimal("1")), squad_role=SquadRole.YOUNGSTER,
                     )
-
-                    listing.status = ListingStatus.SIGNED
-                    listing.signed_team_id = team.id
-
-                    # 写入转会记录（青训签约也视为自由市场签约）
-                    record = TransferRecord(
-                        player_id=player.id,
-                        from_team_id=None,
-                        to_team_id=team.id,
-                        season_id=season.id,
-                        transfer_type=TransferType.FREE_MARKET_SIGNING,
-                        amount=listing.signing_fee,
-                        market_value_snapshot=player.market_value or Decimal("0"),
-                        source_listing_id=None,
-                        completed_at=datetime.utcnow(),
-                        is_public=True,
-                    )
-                    self.db.add(record)
 
                     extra = dict(listing.extra_data or {})
                     extra["protection_processed"] = True
@@ -842,7 +800,7 @@ class AITeamManagementService:
                     league_listings.remove(best)
 
                     total_signed += 1
-                except Exception as e:
+                except ValueError as e:
                     logger.warning(f"AI rookie sign failed: {e}")
                     skipped_finance += 1
 
@@ -884,7 +842,7 @@ class AITeamManagementService:
         score += speed_bonus.get(academy_player.growth_speed, 0)
 
         # 年龄分（Rookie 仅 17-18 岁，17 岁成长空间略大）
-        age = abs(player.birth_offset)
+        age = player.age
         if age == 17:
             score += 3
         elif age == 18:
@@ -987,7 +945,7 @@ async def _ai_academy_decisions_for_team(db: AsyncSession, team: Team, season: S
                 player.joined_first_team_season = season.season_number
                 signed += 1
                 result["signed"] += 1
-            except Exception as e:
+            except ValueError as e:
                 result["sign_failed"] += 1
                 logger.warning(f"AI midseason academy sign failed: {e}")
         else:

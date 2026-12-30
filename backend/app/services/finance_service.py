@@ -58,6 +58,8 @@ BUDGET_PRESETS: Dict[BudgetPolicy, Dict[str, int]] = {
 
 class FinanceService:
     """财务服务"""
+
+    MIN_SIGNING_BALANCE = Decimal("10000")
     
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -85,18 +87,24 @@ class FinanceService:
         if idempotency_key:
             txn_extra["idempotency_key"] = idempotency_key
         
+        # Lock the account *before* looking up a retry key. A locking
+        # read observes the last committed entry even under REPEATABLE READ.
+        await self.db.flush()
+        team_finance = await self.db.scalar(
+            select(TeamFinance).where(TeamFinance.team_id == team_id)
+            .with_for_update().execution_options(populate_existing=True)
+        )
+        if not team_finance:
+            raise ValueError(f"Team finance not found for team {team_id}")
         if txn_extra.get("idempotency_key"):
             existing = await self._find_transaction_by_idempotency(
                 team_id, season_id, source_type, txn_extra["idempotency_key"]
             )
             if existing:
-                logger.info(f"幂等返回已存在交易: {existing.id}")
+                if existing.amount != amount or existing.direction != direction:
+                    raise ValueError("相同交易编号对应的金额或方向不一致")
                 return existing
-        
-        team_finance = await self._get_team_finance(team_id)
-        if not team_finance:
-            raise ValueError(f"Team finance not found for team {team_id}")
-        
+
         if direction == TransactionDirection.INCOME:
             new_balance = team_finance.balance + amount
         else:
@@ -113,10 +121,10 @@ class FinanceService:
             description=description,
             extra_data=txn_extra,
         )
+        # A transfer may precede the new season's scheduled budget opening.
+        season_finance = await self._get_or_create_team_season_finance(team_id, season_id, lock=True)
         self.db.add(transaction)
         team_finance.balance = new_balance
-        
-        season_finance = await self._get_or_create_team_season_finance(team_id, season_id)
         season_finance.current_balance = new_balance
         
         await self.db.flush()
@@ -222,7 +230,7 @@ class FinanceService:
         page_size: int = 20,
     ) -> Dict:
         """获取交易列表（分页）"""
-        query = select(FinanceTransaction).where(FinanceTransaction.team_id == team_id)
+        query = select(FinanceTransaction).where(FinanceTransaction.team_id == team_id, FinanceTransaction.deleted_at.is_(None))
         
         if season_id:
             query = query.where(FinanceTransaction.season_id == season_id)
@@ -235,7 +243,7 @@ class FinanceService:
         total_result = await self.db.execute(count_query)
         total = total_result.scalar() or 0
         
-        query = query.order_by(desc(FinanceTransaction.created_at))
+        query = query.order_by(desc(FinanceTransaction.created_at), desc(FinanceTransaction.id))
         query = query.offset((page - 1) * page_size).limit(page_size)
         result = await self.db.execute(query)
         transactions = result.scalars().all()
@@ -260,18 +268,23 @@ class FinanceService:
         """初始化赛季财务快照（Phase 5 增强版：扣除青训预算、应用赞助修正）"""
         season_finance = await self._get_or_create_team_season_finance(team_id, season_id)
         
-        if season_finance.opening_balance > 0:
-            existing_txns = await self.db.execute(
-                select(FinanceTransaction)
-                .where(FinanceTransaction.team_id == team_id)
-                .where(FinanceTransaction.season_id == season_id)
-                .where(FinanceTransaction.source_type == TransactionSourceType.BROADCAST)
-            )
-            if existing_txns.scalar_one_or_none():
-                return season_finance
-        
+        # A zero or negative opening balance is valid. The broadcast entry
+        # is the durable marker for a completed opening, including retries.
+        if await self.db.scalar(select(FinanceTransaction.id).where(
+            FinanceTransaction.team_id == team_id,
+            FinanceTransaction.season_id == season_id,
+            FinanceTransaction.source_type == TransactionSourceType.BROADCAST,
+        ).limit(1)):
+            return season_finance
+
         team_finance = await self._get_team_finance(team_id)
-        opening_balance = team_finance.balance if team_finance else Decimal("10000000")
+        if team_finance is None:
+            raise ValueError(f"Team finance not found for team {team_id}")
+        # The season already owns D28 late transfers. Keep the budget based
+        # on spendable cash at 09:00, but count those transfers only once.
+        available_cash = team_finance.balance
+        early = await self._aggregate_season_transactions(team_id, season_id)
+        opening_balance = available_cash - early["total_income"] + early["total_expense"]
         
         league_level = await self._get_team_league_level(team_id)
 
@@ -296,8 +309,17 @@ class FinanceService:
         
         # Phase 3: 预算总额使用赛季经营收入 + 少量现金储备。
         # 青训预算会真实扣款，如果直接按全部现金余额分配，会导致球队越有钱每季烧钱越多。
-        locked_total = projected_income + opening_balance * SEASON_BUDGET_CASH_RESERVE_ACCESS_RATE
-        budget_plan = await self._get_budget_plan(team_id, season_id)
+        locked_total = projected_income + available_cash * SEASON_BUDGET_CASH_RESERVE_ACCESS_RATE
+        # The window at the end of S plans S+1. Never lock S+1's next
+        # window merely because the previous decision has taken effect.
+        season = await self.db.get(Season, season_id)
+        previous = await self.db.scalar(select(Season.id).where(
+            Season.zone_id == season.zone_id,
+            Season.season_number == season.season_number - 1,
+        )) if season and season.season_number > 1 else None
+        budget_plan = await self._get_budget_plan(team_id, previous or season_id)
+        if previous and (not budget_plan or not budget_plan.locked_at):
+            budget_plan = await self._get_budget_plan(team_id, season_id)
         if budget_plan and budget_plan.locked_at:
             transfer_pct = budget_plan.transfer_pct
             youth_pct = budget_plan.youth_pct
@@ -314,7 +336,7 @@ class FinanceService:
             youth_pct = self.economy.budget.youth_min_pct
         
         season_finance.opening_balance = quantize_money(opening_balance)
-        season_finance.current_balance = quantize_money(opening_balance)
+        season_finance.current_balance = quantize_money(available_cash)
         season_finance.projected_income = quantize_money(projected_income)
         season_finance.projected_expense = quantize_money(projected_expense)
         season_finance.locked_budget_total = quantize_money(locked_total)
@@ -505,11 +527,8 @@ class FinanceService:
             season_finance.financial_health = health
             await self._update_overspend_level(season_finance)
             
-            # 准备金赛季末结转
-            from app.services.injury_treatment_service import InjuryTreatmentService
-            treatment_service = InjuryTreatmentService(self.db)
-            await treatment_service.settle_reserve_carryover(team_id, season_id)
-            
+            # Reserve is a planning allocation. Opening never debited it.
+            # Refunding unused allocation would create spendable money twice.
             # Phase 4: 发送赛季财务总结邮件
             await self._send_season_summary_mail(team_id, season_id, season_finance, stats)
         
@@ -851,16 +870,20 @@ class FinanceService:
         return result.scalar_one_or_none()
     
     async def _get_or_create_team_season_finance(
-        self, team_id: str, season_id: str
+        self, team_id: str, season_id: str, *, lock: bool = False
     ) -> TeamSeasonFinance:
-        result = await self.db.execute(
-            select(TeamSeasonFinance)
-            .where(TeamSeasonFinance.team_id == team_id)
-            .where(TeamSeasonFinance.season_id == season_id)
-        )
+        query = select(TeamSeasonFinance).filter_by(team_id=team_id, season_id=season_id)
+        if lock:
+            query = query.with_for_update().execution_options(populate_existing=True)
+        result = await self.db.execute(query)
         season_finance = result.scalar_one_or_none()
         if not season_finance:
-            season_finance = TeamSeasonFinance(team_id=team_id, season_id=season_id)
+            cash = await self._get_team_finance(team_id)
+            opening = cash.balance if cash is not None else Decimal(0)
+            season_finance = TeamSeasonFinance(
+                team_id=team_id, season_id=season_id,
+                opening_balance=opening, current_balance=opening,
+            )
             self.db.add(season_finance)
             await self.db.flush()
         return season_finance
@@ -878,6 +901,7 @@ class FinanceService:
             .where(FinanceTransaction.season_id == season_id)
             .where(FinanceTransaction.source_type == source_type)
             .where(FinanceTransaction.extra_data["idempotency_key"].as_string() == idempotency_key)
+            .with_for_update()
         )
         return result.scalar_one_or_none()
     
@@ -896,6 +920,8 @@ class FinanceService:
         total_expense = Decimal("0")
         income_breakdown = {
             "broadcast": Decimal("0"),
+            "season_ticket": Decimal("0"),
+            "transfer": Decimal("0"),
             "sponsor": Decimal("0"),
             "match_bonus": Decimal("0"),
             "cup_prize": Decimal("0"),
@@ -904,6 +930,7 @@ class FinanceService:
         }
         expense_breakdown = {
             "wage": Decimal("0"),
+            "medical": Decimal("0"),
             "youth": Decimal("0"),
             "transfer": Decimal("0"),
             "penalty": Decimal("0"),
@@ -912,6 +939,8 @@ class FinanceService:
         
         for txn in transactions:
             source = txn.source_type.value
+            if source == "manual_adjustment" and (txn.extra_data or {}).get("income_type") == "season_ticket":
+                source = "season_ticket"
             if txn.direction == TransactionDirection.INCOME:
                 total_income += txn.amount
                 if source in income_breakdown:
@@ -1030,7 +1059,7 @@ class FinanceService:
         
         # 检查余额（至少保留 1 万）
         team_finance = await self._get_team_finance(team_id)
-        if team_finance and team_finance.balance < Decimal("10000"):
+        if team_finance and team_finance.balance < self.MIN_SIGNING_BALANCE:
             return False
         
         return True
@@ -1066,24 +1095,16 @@ class FinanceService:
         return quantize_money(base * modifier)
     
     async def _calculate_league_prize(self, team_id: str, season_id: str) -> Decimal:
-        result = await self.db.execute(select(Team).where(Team.id == team_id))
-        team = result.scalar_one_or_none()
-        if not team or not team.current_league_id:
-            return Decimal("0")
-        
-        result = await self.db.execute(select(League.level).where(League.id == team.current_league_id))
-        level = result.scalar_one_or_none() or 4
-        
+        # The team's current league may already be the next season's league.
         result = await self.db.execute(
-            select(LeagueStanding.position)
-            .where(LeagueStanding.team_id == team_id)
-            .where(LeagueStanding.season_id == season_id)
-            .where(LeagueStanding.league_id == team.current_league_id)
+            select(LeagueStanding.position, League.level)
+            .join(League, League.id == LeagueStanding.league_id)
+            .where(LeagueStanding.team_id == team_id, LeagueStanding.season_id == season_id)
         )
-        position = result.scalar_one_or_none()
-        if not position:
+        entry = result.one_or_none()
+        if not entry or not entry.position:
             return Decimal("0")
-        
+        position, level = entry
         prizes = self.economy.league_prize.prize_by_level.get(level, ())
         if position <= len(prizes):
             return prizes[position - 1]
@@ -1465,7 +1486,7 @@ class FinanceService:
 
         # 计算球队平均年龄和人数
         age_result = await self.db.execute(
-            select(func.avg(func.abs(Player.birth_offset)), func.count(Player.id))
+            select(func.avg(Player.age), func.count(Player.id))
             .where(Player.team_id == team_id)
             .where(Player.status.in_([PlayerStatus.ACTIVE, PlayerStatus.INJURED, PlayerStatus.SUSPENDED]))
         )
@@ -1478,7 +1499,7 @@ class FinanceService:
             select(func.count(Player.id))
             .where(Player.team_id == team_id)
             .where(Player.status.in_([PlayerStatus.ACTIVE, PlayerStatus.INJURED, PlayerStatus.SUSPENDED]))
-            .where(func.abs(Player.birth_offset) >= 30)
+            .where(Player.age >= 30)
         )
         old_count = old_count_result.scalar() or 0
         old_ratio = old_count / max(roster_count, 1)

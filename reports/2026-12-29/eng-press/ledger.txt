@@ -1,0 +1,22 @@
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.00s)
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 330821 events, 108044/148729 completed, 1189 first time, 5914 loose
+--- PASS: TestFirstTouchRound (24.74s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.00s)
+=== RUN   TestShotLedger
+--- PASS: TestShotLedger (0.00s)
+PASS
+ok  	match-engine/internal/scorecard	25.354s
+=== RUN   TestDuelIncident
+    duel_branch_test.go:184: pitch/11 10299 deflection 1 [4.766021788825714 19.27450057650635 0.3909598549875691]
+    duel_branch_test.go:199: 68047 pass  [38.98066277616878 26.394121235773458 0.14254123215460354]
+    duel_branch_test.go:199: 68061 receive  [37.75468909598585 32.563376716248364 0.11]
+    duel_branch_test.go:199: 68075 pass  [36.79731950277574 31.67637555019202 0.11620765440666794]
+    duel_branch_test.go:199: 68097 receive  [51.12181427111124 32.526369622178876 0.11]
+    duel_branch_test.go:199: 68133 pass  [47.66690005076656 31.127843971809362 0.1394663326757095]
+    duel_branch_test.go:199: 68163 end  [51.69535719303088 18.131445514787444 0.11]
+--- PASS: TestDuelIncident (0.21s)
+PASS
+ok  	match-engine/internal/pitch	0.684s

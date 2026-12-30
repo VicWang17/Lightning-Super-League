@@ -1,0 +1,17 @@
+tempo 0.154 -0.162 0.47
+press 0.307 0.098 0.515
+shooting 0.557 0.291 0.822
+line 0.838 0.638 1.038
+pressure 0.764 0.541 0.986
+height 0.357 0.134 0.58
+marking 1.721 1.516 1.926
+trap 1.412 1.171 1.653
+F01 base direct minus ordinary 1.156 0.76 1.553
+F01 high direct minus ordinary 3.508 2.927 4.089
+F01 low direct minus ordinary 1.016 0.551 1.48
+F02 base direct minus ordinary 0.578 0.031 1.126
+F02 high direct minus ordinary 0.734 0.237 1.232
+F02 low direct minus ordinary 0.234 -0.276 0.745
+F07 base direct minus ordinary 0.461 0.082 0.84
+F07 high direct minus ordinary 0.281 -0.137 0.7
+F07 low direct minus ordinary 0.617 0.251 0.983

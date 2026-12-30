@@ -229,23 +229,23 @@ export default function PlayerActionBar({ player, myTeamId, onChange }: PlayerAc
         }
       >
         {listSuccess ? (
-          <p className="text-[#1F5F43] font-bold">球员已挂牌，等待报价。</p>
+          <p className="text-mint font-bold">球员已挂牌，等待报价。</p>
         ) : (
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-[#466353]">市场估价</span>
-              <strong className="text-[#173126]">{formatMoney((transferMarketValue ?? player.market_value) || 0)}</strong>
+              <span className="text-dim">市场估价</span>
+              <strong className="text-ink">{formatMoney((transferMarketValue ?? player.market_value) || 0)}</strong>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#466353] mb-1">挂牌价（万）</label>
+              <label className="block text-xs font-bold text-dim mb-1">挂牌价（万）</label>
               <input
                 type="number"
                 value={listPrice}
                 onChange={e => setListPrice(e.target.value)}
-                className="w-full px-3 py-2 bg-white/90 border-2 border-[#1F5F43]/30 text-sm outline-none focus:border-[#59C7EE]"
+                className="w-full px-3 py-2 bg-panel border border-line text-sm outline-none focus:border-ice"
               />
             </div>
-            {listError && <div className="p-3 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-sm">{listError}</div>}
+            {listError && <div className="p-3 bg-alarm/10 border border-alarm/40 text-alarm text-sm">{listError}</div>}
           </div>
         )}
       </Modal>
@@ -268,43 +268,43 @@ export default function PlayerActionBar({ player, myTeamId, onChange }: PlayerAc
         }
       >
         {renewSuccess ? (
-          <p className="text-[#1F5F43] font-bold">续约完成。</p>
+          <p className="text-mint font-bold">续约完成。</p>
         ) : (
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-[#466353]">建议周薪</span>
-              <strong className="text-[#173126]">{formatMoney(player.wage || 0)}</strong>
+              <span className="text-dim">建议周薪</span>
+              <strong className="text-ink">{formatMoney(player.wage || 0)}</strong>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#466353] mb-1">周薪（万）</label>
+              <label className="block text-xs font-bold text-dim mb-1">周薪（万）</label>
               <input
                 type="number"
                 value={renewWage}
                 onChange={e => setRenewWage(e.target.value)}
-                className="w-full px-3 py-2 bg-white/90 border-2 border-[#1F5F43]/30 text-sm outline-none focus:border-[#59C7EE]"
+                className="w-full px-3 py-2 bg-panel border border-line text-sm outline-none focus:border-ice"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#466353] mb-1">年限</label>
+              <label className="block text-xs font-bold text-dim mb-1">年限</label>
               <select
                 value={renewYears}
                 onChange={e => setRenewYears(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-white/90 border-2 border-[#1F5F43]/30 text-sm outline-none focus:border-[#59C7EE]"
+                className="w-full px-3 py-2 bg-panel border border-line text-sm outline-none focus:border-ice"
               >
                 {[1, 2, 3, 4].map(y => <option key={y} value={y}>{y} 年</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#466353] mb-1">阵容角色</label>
+              <label className="block text-xs font-bold text-dim mb-1">阵容角色</label>
               <select
                 value={renewRole}
                 onChange={e => setRenewRole(e.target.value as any)}
-                className="w-full px-3 py-2 bg-white/90 border-2 border-[#1F5F43]/30 text-sm outline-none focus:border-[#59C7EE]"
+                className="w-full px-3 py-2 bg-panel border border-line text-sm outline-none focus:border-ice"
               >
                 {SQUAD_ROLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>
-            {renewError && <div className="p-3 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-sm">{renewError}</div>}
+            {renewError && <div className="p-3 bg-alarm/10 border border-alarm/40 text-alarm text-sm">{renewError}</div>}
           </div>
         )}
       </Modal>
@@ -327,23 +327,23 @@ export default function PlayerActionBar({ player, myTeamId, onChange }: PlayerAc
         }
       >
         {offerSuccess ? (
-          <p className="text-[#1F5F43] font-bold">报价发送成功。</p>
+          <p className="text-mint font-bold">报价发送成功。</p>
         ) : (
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-[#466353]">市场估价</span>
-              <strong className="text-[#173126]">{formatMoney((transferMarketValue ?? player.market_value) || 0)}</strong>
+              <span className="text-dim">市场估价</span>
+              <strong className="text-ink">{formatMoney((transferMarketValue ?? player.market_value) || 0)}</strong>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#466353] mb-1">报价金额（万）</label>
+              <label className="block text-xs font-bold text-dim mb-1">报价金额（万）</label>
               <input
                 type="number"
                 value={offerAmount}
                 onChange={e => setOfferAmount(e.target.value)}
-                className="w-full px-3 py-2 bg-white/90 border-2 border-[#1F5F43]/30 text-sm outline-none focus:border-[#59C7EE]"
+                className="w-full px-3 py-2 bg-panel border border-line text-sm outline-none focus:border-ice"
               />
             </div>
-            {offerError && <div className="p-3 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-sm">{offerError}</div>}
+            {offerError && <div className="p-3 bg-alarm/10 border border-alarm/40 text-alarm text-sm">{offerError}</div>}
           </div>
         )}
       </Modal>

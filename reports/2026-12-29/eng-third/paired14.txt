@@ -1,0 +1,20 @@
+=== RUN   TestFinalForks
+    final_fork_test.go:249: central 1 1690 block block
+    final_fork_test.go:249: long 1 3069 save intercept
+    final_fork_test.go:249: pressure 1 11689 goal intercept
+    final_fork_test.go:249: early 2 2754 second goal
+    final_fork_test.go:249: recovery 2 39770 goal intercept
+    final_fork_test.go:249: third 3 685 intercept goal
+    final_fork_test.go:249: wall 4 2243 intercept goal
+    final_fork_test.go:249: loop 29 63475 time intercept
+    final_fork_test.go:249: risk 67 9803 tackle goal
+    final_fork_test.go:249: sweep 77 40694 goal save
+    final_fork_test.go:272: paired 17822
+--- PASS: TestFinalForks (38.29s)
+PASS
+ok  	match-engine/internal/pitch	39.100s
+=== RUN   TestFinalForks
+    final_fork_test.go:272: paired 18041
+--- PASS: TestFinalForks (38.76s)
+PASS
+ok  	match-engine/internal/pitch	39.450s

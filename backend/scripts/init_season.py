@@ -3,7 +3,7 @@
 
 功能：
 1. 创建新赛季（联赛+杯赛完整赛程）
-2. 生成30轮联赛赛程（已随机打乱）
+2. 生成14轮联赛赛程（已随机打乱）
 3. 生成闪电杯和杰尼杯赛程
 4. 创建积分榜
 
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.config import get_settings
 from app.models import (
@@ -33,6 +33,7 @@ from app.models import (
     CupCompetition, CupGroup,
     LeagueStanding
 )
+from app.models.player_contract import PlayerContract, ContractStatus
 from app.services.scheduler import (
     LeagueScheduleGenerator, LightningCupGenerator,
     JennyCupGenerator, ScheduleMerger
@@ -70,7 +71,7 @@ async def create_season(db: AsyncSession, season_number: int, start_date: dateti
         league_days=len(template.league_days),
         cup_start_day=template.lightning_cup_days[0] if template.lightning_cup_days else 4,
         cup_interval=2,
-        offseason_start=template.playoff_days[0] if template.playoff_days else 22
+        offseason_start=template.offseason_days[0] if template.offseason_days else template.total_days
     )
     db.add(season)
     await db.flush()
@@ -137,7 +138,7 @@ async def generate_league_schedules(db: AsyncSession, leagues: list) -> list:
     
     for league in leagues:
         result = await db.execute(
-            select(Team).where(Team.current_league_id == league.id)
+            select(Team).where(Team.current_league_id == league.id).order_by(Team.id)
         )
         teams = list(result.scalars().all())
         teams_by_league[league.id] = teams
@@ -319,7 +320,7 @@ async def create_standings(db: AsyncSession, season: Season, leagues: list, team
     print(f"   ✅ 创建了 {standings_count} 条积分榜记录")
 
 
-async def init_season():
+async def init_season(start_date: datetime | None = None):
     """初始化赛季主函数"""
     async with AsyncSessionLocal() as db:
         # 检查是否已有进行中的赛季
@@ -335,7 +336,7 @@ async def init_season():
                 return None
         
         # 获取所有联赛
-        result = await db.execute(select(League))
+        result = await db.execute(select(League).order_by(League.id))
         leagues = list(result.scalars().all())
         
         if len(leagues) < 32:
@@ -345,11 +346,11 @@ async def init_season():
         
         # 确定赛季编号和开始日期
         season_number = await get_next_season_number(db)
-        start_date = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+        start_date = (start_date or datetime.utcnow()).replace(hour=0, minute=0, second=0, microsecond=0)
         
         print(f"\n📅 创建第{season_number}赛季...")
         print(f"   开始日期: {start_date.strftime('%Y-%m-%d')}")
-        print(f"   赛季时长: 26天（14轮联赛 + 杯赛 + 附加赛）")
+        print(f"   赛季时长: {get_default_format().season.total_days}天（14轮联赛 + 杯赛 + 附加赛）")
         
         # 1. 创建赛季
         season = await create_season(db, season_number, start_date)
@@ -377,6 +378,20 @@ async def init_season():
         # 6. 创建积分榜
         await create_standings(db, season, leagues, teams_by_league)
         
+        team_ids = [team.id for teams in teams_by_league.values() for team in teams]
+        await db.execute(
+            update(Team).where(Team.id.in_(team_ids)).values(current_season_id=season.id)
+        )
+        if season_number == 1:
+            await db.execute(
+                update(PlayerContract).where(
+                    PlayerContract.team_id.in_(team_ids),
+                    PlayerContract.status == ContractStatus.ACTIVE,
+                    PlayerContract.season_id.is_(None),
+                    PlayerContract.start_season_number == 1,
+                ).values(season_id=season.id)
+            )
+
         # 7. 启动赛季
         season.status = SeasonStatus.ONGOING
         fmt = get_default_format()

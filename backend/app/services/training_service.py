@@ -8,13 +8,13 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, desc
+from sqlalchemy import select, and_, desc, func
 
 from app.models.player import Player, PlayerPosition, PlayerStatus
 from app.models.season import Season, Fixture, FixtureStatus
 from app.models.training import (
     TeamTrainingPlan, TrainingResult, TrainingSlot, TrainingMode,
-    TrainingPlanStatus, TrainingCreatedBy,
+    TrainingPlanStatus, TrainingCreatedBy, TrainingDaySettlement,
 )
 from app.models.team import Team
 from sqlalchemy import or_
@@ -130,6 +130,22 @@ class TrainingService:
         items: [{season_day, slot, mode, training_item_id, groups}]
         """
         # 收集需要检查比赛日的日期
+        if not items:
+            return []
+        # Serialize edits with the end-of-day consumer. "No course" is a
+        # deliberate rest slot and is different from a missing (auto) plan.
+        if created_by == TrainingCreatedBy.PLAYER:
+            season = await self.db.scalar(select(Season).where(Season.id == season_id).with_for_update())
+            if not season or any(not 1 <= item['season_day'] <= season.total_days for item in items):
+                raise ValueError("训练日期不在本赛季内")
+            if await self.db.scalar(select(TrainingDaySettlement.id).where(
+                TrainingDaySettlement.season_id == season_id,
+                TrainingDaySettlement.season_day.in_({item['season_day'] for item in items}),
+            ).limit(1).with_for_update()):
+                raise ValueError("训练日已经结算")
+        roster = None
+        if any(item.get("groups") for item in items):
+            roster = set(await self.db.scalars(select(Player.id).where(Player.team_id == team_id)))
         days_to_check = set()
         for item in items:
             slot = item.get("slot")
@@ -169,9 +185,9 @@ class TrainingService:
                         TeamTrainingPlan.team_id == team_id,
                         TeamTrainingPlan.season_id == season_id,
                         TeamTrainingPlan.season_day == season_day,
-                        TeamTrainingPlan.slot == slot,
+                        TeamTrainingPlan.slot == slot_enum,
                     )
-                )
+                ).with_for_update().execution_options(populate_existing=True)
             )
             existing = result.scalar_one_or_none()
             
@@ -179,6 +195,25 @@ class TrainingService:
             training_item_id = item.get("training_item_id")
             groups = item.get("groups")
             
+            if existing and created_by != TrainingCreatedBy.PLAYER:
+                continue
+            if existing and existing.status != TrainingPlanStatus.PLANNED:
+                raise ValueError("已锁定或结算的训练不能修改")
+            if training_item_id and not get_training_item(training_item_id):
+                raise ValueError("训练课程不存在")
+            if groups:
+                if mode == TrainingMode.TEAM or len(groups) > (2 if mode == TrainingMode.GROUPS_2 else 3):
+                    raise ValueError("训练分组与模式不一致")
+                assigned = set()
+                for group in groups:
+                    if not get_training_item(group.get("training_item_id")):
+                        raise ValueError("分组训练课程不存在")
+                    members = group.get("player_ids", [])
+                    if len(set(members)) != len(members) or assigned.intersection(members):
+                        raise ValueError("同一时段不能重复安排同一名球员")
+                    if not set(members).issubset(roster):
+                        raise ValueError("训练只能安排本队球员")
+                    assigned.update(members)
             if existing:
                 existing.mode = mode
                 existing.training_item_id = training_item_id
@@ -357,224 +392,13 @@ class TrainingService:
             return {"completed": False, "reason": "already_completed"}
         
         # 获取训练内容
-        if plan.mode == TrainingMode.TEAM.value and plan.training_item_id:
-            training_item = get_training_item(plan.training_item_id)
-            if not training_item:
-                return {"completed": False, "reason": "invalid_training_item"}
-            
-            # 获取全队可训练球员
-            players = await self._get_trainable_players(team_id)
-            
-            summary = await self._execute_training(
-                plan, players, training_item, TrainingMode.TEAM.value,
-                current_season_number,
-            )
-        elif plan.mode in (TrainingMode.GROUPS_2.value, TrainingMode.GROUPS_3.value) and plan.groups:
-            summary = {"total_players": 0, "total_breakthroughs": 0, "breakthrough_players": []}
-            
-            for group in plan.groups:
-                training_item_id = group.get("training_item_id")
-                player_ids = group.get("player_ids", [])
-                if not training_item_id or not player_ids:
-                    continue
-                
-                training_item = get_training_item(training_item_id)
-                if not training_item:
-                    continue
-                
-                players = await self._get_players_by_ids(player_ids)
-                group_summary = await self._execute_training(
-                    plan, players, training_item, plan.mode,
-                    current_season_number,
-                )
-                
-                summary["total_players"] += group_summary["total_players"]
-                summary["total_breakthroughs"] += group_summary["total_breakthroughs"]
-                summary["breakthrough_players"].extend(group_summary["breakthrough_players"])
-        else:
-            return {"completed": False, "reason": "invalid_plan_config"}
-        
-        plan.status = TrainingPlanStatus.COMPLETED
-        await self.db.flush()
-        
-        summary["completed"] = True
-        summary["plan_id"] = plan.id
-        return summary
-    
-    async def _execute_training(
-        self,
-        plan: TeamTrainingPlan,
-        players: list[Player],
-        training_item: TrainingItem,
-        mode: str,
-        current_season_number: int,
-    ) -> dict:
-        """执行训练结算"""
-        total_breakthroughs = 0
-        total_declines = 0
-        breakthrough_players = []
-        
-        # 获取最近7天该球队的所有训练计划（用于计算重复训练递减）
-        recent_plans = await self._get_recent_training_plans(
-            plan.team_id, plan.season_id, plan.season_day, days=7
+        summary = await self.bulk_complete_training_day(
+            season_id, season_day, current_season_number, [team_id], only_slot=slot,
         )
-        recent_item_counts = self._count_recent_training_items(recent_plans, plan.id)
-        
-        for player in players:
-            age = current_season_number + abs(player.birth_offset)
-            recent_count = recent_item_counts.get(training_item.id, 0)
-            
-            # 检查是否允许高强度训练
-            if training_item.intensity == "hard" and not self.fatigue_service.can_do_high_intensity_training(player):
-                continue
-            
-            # 计算各属性成长（包含退步因子，可能为负）
-            gains = {}
-            for attr, weight in training_item.attribute_weights.items():
-                gain = self.growth_service.calculate_single_attribute_gain(
-                    player, training_item, attr, weight, age, recent_count, mode
-                )
-                if gain != 0:
-                    gains[attr] = gain
-            
-            # 应用疲劳影响
-            fitness_before = player.fitness
-            fatigue_before = player.fatigue
-            self.fatigue_service.apply_training_load(player, training_item)
-            
-            # 应用劳损累积 (伤病系统 v2)
-            body_wear_before = dict(player.body_wear) if player.body_wear else {}
-            self.injury_service.apply_training_wear(player, training_item)
-            
-            # 训练后伤病检定 (伤病系统 v2)
-            training_injury = None
-            if not training_item.is_recovery:
-                training_injury = self.injury_service.check_training_injury(player, training_item)
-                if training_injury:
-                    training_injury["season_id"] = plan.season_id
-                    self.injury_service.apply_injury(player, training_injury, cause="training")
-            
-            # 应用属性成长/衰退
-            before_snapshot = self._snapshot_attributes(player)
-            breakthroughs = self.growth_service.apply_attribute_progress(player, gains)
-            after_snapshot = self._snapshot_attributes(player)
-            
-            # 区分统计突破与衰退
-            bt_count = sum(1 for b in breakthroughs if b.get("type") == "breakthrough")
-            dc_count = sum(1 for b in breakthroughs if b.get("type") == "decline")
-            total_breakthroughs += bt_count
-            total_declines += dc_count
-            
-            # 记录结果
-            efficiency = self._calculate_efficiency(gains, training_item)
-            
-            result = TrainingResult(
-                plan_id=plan.id,
-                team_id=plan.team_id,
-                player_id=player.id,
-                season_id=plan.season_id,
-                season_day=plan.season_day,
-                slot=plan.slot,
-                training_item_id=training_item.id,
-                attribute_gains=gains,
-                before_attributes=before_snapshot,
-                after_attributes=after_snapshot,
-                attribute_progress=player.attribute_progress or {},
-                fitness_before=fitness_before,
-                fitness_after=player.fitness,
-                fatigue_before=fatigue_before,
-                fatigue_after=player.fatigue,
-                load_points=training_item.load_points,
-                breakthroughs=breakthroughs,
-                efficiency=Decimal(str(efficiency)),
-            )
-            self.db.add(result)
-            
-            if breakthroughs:
-                breakthrough_players.append({
-                    "player_id": player.id,
-                    "player_name": player.name,
-                    "breakthroughs": breakthroughs,
-                })
-            
-            # 如果有训练伤病，也记录下来 (可以后续扩展 TrainingResult 表)
-            if training_injury:
-                logger.warning(
-                    f"Training injury: {player.name} ({player.id}) - "
-                    f"{training_injury['injury_name']} ({training_injury['body_part']}, "
-                    f"severity={training_injury['severity']}, days={training_injury['days']})"
-                )
-        
-        await self.db.flush()
-        
-        return {
-            "total_players": len(players),
-            "total_breakthroughs": total_breakthroughs,
-            "total_declines": total_declines,
-            "breakthrough_players": breakthrough_players,
-        }
-    
-    async def _get_trainable_players(self, team_id: str) -> list[Player]:
-        """获取可训练球员（排除伤停和重伤球员）"""
-        result = await self.db.execute(
-            select(Player).where(
-                and_(
-                    Player.team_id == team_id,
-                    Player.status == PlayerStatus.ACTIVE,
-                )
-            )
-        )
-        players = list(result.scalars().all())
-        # 排除中伤/重伤球员（severity >= 2）
-        return [
-            p for p in players
-            if p.current_injury is None or p.current_injury.get("severity", 0) < 2
-        ]
-    
-    async def _get_players_by_ids(self, player_ids: list[str]) -> list[Player]:
-        """根据ID列表获取球员"""
-        if not player_ids:
-            return []
-        result = await self.db.execute(
-            select(Player).where(Player.id.in_(player_ids))
-        )
-        return list(result.scalars().all())
-    
-    async def _get_recent_training_plans(
-        self, team_id: str, season_id: str, current_day: int, days: int = 7
-    ) -> list[TeamTrainingPlan]:
-        """获取最近N天的已完成训练计划"""
-        result = await self.db.execute(
-            select(TeamTrainingPlan).where(
-                and_(
-                    TeamTrainingPlan.team_id == team_id,
-                    TeamTrainingPlan.season_id == season_id,
-                    TeamTrainingPlan.season_day >= current_day - days,
-                    TeamTrainingPlan.season_day < current_day,
-                    TeamTrainingPlan.status == TrainingPlanStatus.COMPLETED,
-                )
-            )
-        )
-        return list(result.scalars().all())
-    
-    @staticmethod
-    def _count_recent_training_items(plans: list[TeamTrainingPlan], exclude_plan_id: str = None) -> dict[str, int]:
-        """统计最近N天内各训练内容出现次数"""
-        counts = {}
-        for plan in plans:
-            if exclude_plan_id and plan.id == exclude_plan_id:
-                continue
-            item_id = plan.training_item_id
-            if item_id:
-                counts[item_id] = counts.get(item_id, 0) + 1
-            # 分组训练
-            if plan.groups:
-                for group in plan.groups:
-                    gid = group.get("training_item_id")
-                    if gid:
-                        counts[gid] = counts.get(gid, 0) + 1
-        return counts
-    
+        if not summary["sessions_completed"]:
+            return {"completed": False, "reason": "unavailable_slot"}
+        return dict(summary, completed=True, plan_id=plan.id)
+
     @staticmethod
     def _snapshot_attributes(player: Player) -> dict:
         """快照球员当前属性"""
@@ -684,15 +508,15 @@ class TrainingService:
         season_day: int,
         current_season_number: int,
         team_ids: list[str],
+        *,
+        only_slot: TrainingSlot | None = None,
     ) -> dict:
         """为多个球队批量结算当天的全部训练时段。
 
         相比逐球队逐时段调用 complete_training_slot，本方法一次性加载
         所有必要数据，显著减少数据库往返。
         """
-        from collections import defaultdict
-
-        slots = [TrainingSlot.MORNING.value, TrainingSlot.AFTERNOON.value, TrainingSlot.EVENING.value]
+        slots = [only_slot.value] if only_slot else [slot.value for slot in TrainingSlot]
 
         # 0. 查询当天有比赛的球队
         match_teams_result = await self.db.execute(
@@ -720,7 +544,7 @@ class TrainingService:
                     TeamTrainingPlan.season_day == season_day,
                     TeamTrainingPlan.team_id.in_(team_ids),
                 )
-            )
+            ).with_for_update().execution_options(populate_existing=True)
         )
         plans = list(plans_result.scalars().all())
         plan_map: dict[tuple[str, str], TeamTrainingPlan] = {}
@@ -744,22 +568,20 @@ class TrainingService:
             players_by_team[team_id].sort(key=lambda p: p.id)
 
         # 3. 加载最近 7 天所有球队的已完成计划（用于重复递减）
-        recent_plans_result = await self.db.execute(
-            select(TeamTrainingPlan).where(
-                and_(
-                    TeamTrainingPlan.season_id == season_id,
-                    TeamTrainingPlan.season_day >= season_day - 7,
-                    TeamTrainingPlan.season_day < season_day,
-                    TeamTrainingPlan.team_id.in_(team_ids),
-                    TeamTrainingPlan.status == TrainingPlanStatus.COMPLETED,
-                )
-            )
+        # Count attendance, not the courses of other groups on the same team.
+        history = await self.db.execute(
+            select(TrainingResult.player_id, TrainingResult.training_item_id, func.count())
+            .where(TrainingResult.season_id == season_id,
+                   TrainingResult.season_day >= season_day - 7,
+                   TrainingResult.season_day < season_day,
+                   TrainingResult.plan_id.isnot(None),
+                   TrainingResult.player_id.in_([p.id for roster in players_by_team.values() for p in roster]))
+            .group_by(TrainingResult.player_id, TrainingResult.training_item_id)
         )
-        recent_counts: dict[tuple[str, str], int] = {}
-        for p in recent_plans_result.scalars().all():
-            key = (p.team_id, p.training_item_id)
-            recent_counts[key] = recent_counts.get(key, 0) + 1
-
+        recent_counts = {(pid, item): count for pid, item, count in history}
+        by_team = {tid: dict(sessions_completed=0, breakthroughs=0, declines=0, injuries=0)
+                   for tid in team_ids}
+        breakthrough_players = []
         total_sessions = 0
         total_breakthroughs = 0
         total_declines = 0
@@ -778,23 +600,28 @@ class TrainingService:
                 if not plan or plan.status == TrainingPlanStatus.COMPLETED.value:
                     continue
 
-                training_item = get_training_item(plan.training_item_id) if plan.training_item_id else None
-                if not training_item:
+                if plan.status == TrainingPlanStatus.MISSED:
                     continue
-
-                players = players_by_team.get(team_id, [])
-                if not players:
-                    continue
-
-                recent_count = recent_counts.get((team_id, training_item.id), 0)
-
-                for player in players:
+                assignments = {}
+                for group in plan.groups or []:
+                    for pid in group.get("player_ids", []):
+                        if pid in assignments:
+                            raise ValueError(f"分组成员重复 {plan.id}/{pid}")
+                        assignments[pid] = group.get("training_item_id")
+                for player in players_by_team.get(team_id, []):
+                    item_id = assignments.get(player.id) if plan.groups else plan.training_item_id
+                    if not item_id:
+                        continue
+                    training_item = get_training_item(item_id)
+                    if not training_item:
+                        raise ValueError(f"未知训练课程 {item_id}")
+                    recent_count = recent_counts.get((player.id, item_id), 0)
                     if player.status != PlayerStatus.ACTIVE:
                         continue
                     if player.current_injury is not None and player.current_injury.get("severity", 0) >= 2:
                         continue
 
-                    age = current_season_number + abs(player.birth_offset)
+                    age = player.age_at(current_season_number)
 
                     if training_item.intensity == "hard" and not self.fatigue_service.can_do_high_intensity_training(player):
                         continue
@@ -802,7 +629,7 @@ class TrainingService:
                     gains = {}
                     for attr, weight in training_item.attribute_weights.items():
                         gain = self.growth_service.calculate_single_attribute_gain(
-                            player, training_item, attr, weight, age, recent_count, TrainingMode.TEAM.value,
+                            player, training_item, attr, weight, age, recent_count, plan.mode.value,
                         )
                         if gain != 0:
                             gains[attr] = gain
@@ -819,6 +646,7 @@ class TrainingService:
                             training_injury["season_id"] = season_id
                             self.injury_service.apply_injury(player, training_injury, cause="training")
                             total_training_injuries += 1
+                            by_team[team_id]["injuries"] += 1
                             severity = int(training_injury.get("severity", 0) or 0)
                             if severity in training_injuries_by_severity:
                                 training_injuries_by_severity[severity] += 1
@@ -845,6 +673,11 @@ class TrainingService:
                     dc_count = sum(1 for b in breakthroughs if b.get("type") == "decline")
                     total_breakthroughs += bt_count
                     total_declines += dc_count
+                    by_team[team_id]["breakthroughs"] += bt_count
+                    by_team[team_id]["declines"] += dc_count
+                    if breakthroughs and only_slot:
+                        breakthrough_players.append(dict(player_id=player.id, player_name=player.name,
+                                                         breakthroughs=breakthroughs))
 
                     efficiency = self._calculate_efficiency(gains, training_item)
 
@@ -870,7 +703,8 @@ class TrainingService:
                     )
                     results_to_add.append(result)
 
-                plan.status = TrainingPlanStatus.COMPLETED.value
+                plan.status = TrainingPlanStatus.COMPLETED
+                by_team[team_id]["sessions_completed"] += 1
                 total_sessions += 1
 
         if results_to_add:
@@ -891,6 +725,9 @@ class TrainingService:
         return {
             "teams_processed": len(team_ids),
             "sessions_completed": total_sessions,
+            "total_players": len(results_to_add),
+            "breakthrough_players": breakthrough_players,
+            "by_team": by_team,
             "total_breakthroughs": total_breakthroughs,
             "total_declines": total_declines,
             "training_injuries": total_training_injuries,

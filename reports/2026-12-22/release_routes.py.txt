@@ -1,0 +1,29 @@
+from sqlalchemy import select
+from app.models.team import TeamFinance
+from app.services.contract_service import ContractService
+from app.routers import players, transfers
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("route", [players, transfers])
+async def test_release(db, transfer_setup, route):
+    d=transfer_setup
+    team=d["team_a"]
+    s=d["season"]
+    s.total_days=28
+    s.current_day=14
+    p=d["players_a"][1]
+    d["players_a"][0].position=PlayerPosition.GK
+    d["players_b"][0].team_id=team.id
+    await db.flush()
+    c=ContractService(db)
+    ct=await c.sign_contract(p.id,team.id,ContractType.NORMAL,2,Decimal(100000),SquadRole.ROTATION)
+    f=(await db.execute(select(TeamFinance).where(TeamFinance.team_id==team.id))).scalar_one()
+    old_balance=f.balance
+    preview=await TransferService(db).preview_release_penalty(p.id,team.id)
+    result=await route.release_player(p.id,team_id=team.id,db=db)
+    await db.commit()
+    await db.refresh(f)
+    await db.refresh(p)
+    listings=(await db.execute(select(FreeAgentListing).where(FreeAgentListing.player_id==p.id))).scalars().all()
+    print("RELEASE",route.__name__,result.success,"wages",preview["unpaid_wages"],"preview",preview["final_penalty"],"paid",old_balance-f.balance,"left",p.team_id is None,"listing fees",[l.signing_fee for l in listings])
+

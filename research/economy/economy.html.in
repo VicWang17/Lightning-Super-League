@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>俱乐部经营实验 · 闪电超级联赛</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eeeee7;color:#143a35;font:15px/1.65 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f2a;color:white;border-top:5px solid #ccea4d;padding:32px 0}
+header p{margin:6px 0 0;color:#c0d0c5;font-size:14px}
+header b{color:#ccea4d;font-size:12px;letter-spacing:.15em}
+main,.wrap{width:min(1140px,92%);margin:auto}
+h1{font-size:clamp(26px,3vw,39px);margin:8px 0;line-height:1.15;letter-spacing:-.02em}
+h2{margin:0 0 16px;font-size:21px}
+section{margin:25px 0;background:#fffefa;border:1px solid #d1d8cd;padding:clamp(15px,2.5vw,31px)}
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:end;margin:0 0 20px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;flex:1 1 160px}
+select{border:1px solid #afc0b9;border-radius:3px;background:white;color:#1b3d36;font:inherit;font-size:15px;padding:11px;width:100%;min-height:42px}
+input[type=range]{width:100%;height:28px;accent-color:#0e7457;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #d3dfd6;margin-bottom:18px;padding:16px 0;gap:12px}
+.kpis b{display:block;color:#0b4f3c;font-size:clamp(20px,2.2vw,32px);line-height:1.3}
+.kpis span,small{color:#576e65;font-size:13px}
+.chart{width:100%;height:290px;display:block;overflow:visible;touch-action:pan-y;cursor:crosshair}
+.chart text{font:12px system-ui,sans-serif;fill:#58736a}
+.axis{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+#year{flex:1;min-width:120px}
+.legend{display:flex;flex-wrap:wrap;gap:15px;color:#3b574f;font-size:13px}
+.legend i{width:16px;height:10px;display:inline-block;margin-right:5px}
+.multiple{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.multiple section{margin-top:0}
+.summary{padding:12px 16px;background:#ebf4e1;border-left:4px solid #538348;margin:15px 0 0;font-size:14px}
+.summary.loss{background:#fff0d7;border-color:#bb661c}
+table{border-collapse:collapse;text-align:right;width:100%}
+th,td{font-size:14px;padding:10px 0 10px 10px;border-bottom:1px solid #e1e5dc;white-space:nowrap}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+th{color:#576e65;font-weight:500;font-size:12px}
+.selected td{font-weight:700;color:#13684b;background:#f0f6de}
+.scroller{max-width:100%;overflow-x:auto}
+.note{color:#5f726a;font-size:13px}
+footer{margin:15px 0 60px;font-size:13px;color:#546760}
+@media(max-width:880px){.multiple{grid-template-columns:1fr;gap:0}.kpis{grid-template-columns:1fr 1fr}.controls{gap:10px}header{padding:24px 0}}
+@media(max-width:475px){label{flex-basis:130px}.mainmode{flex-basis:100%}.chart{height:245px}td,th{font-size:12px}.axis{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>闪电超级联赛　/　FIN-11</b><h1>一支球队，能买得起谁？</h1>
+<p>256 队 · 6 个种子 · 每季 28 天　经济模型试算，金额以万为单位。调整下方选项只会切换已有研究结果。</p></div></header>
+<main>
+<section>
+<div class="controls">
+<label>经理构成<select id="managers"><option value="256">256 名策略代理</option><option value="8">8 名策略代理 + 248 AI</option><option value="0">256 支 AI 球队</option></select></label>
+<label class="mainmode">参照组为不调节盈余<select id="mode"><option value="adaptive">两季高现金后再启动</option><option value="annual">每季收取超过 2B 的 15%</option><option value="windfall">超额且有利润再收</option><option value="buffer">低门槛 1.5B</option><option value="bids">仅减缓代理追价</option><option value="supply">仅调整毕业生入市</option><option value="candidate">三项组合</option></select></label>
+<label>纵轴<select id="metric"><option value="1">期末现金中位数（万）</option><option value="3">能买主力的球队（%）</option><option value="4">受助队占比（%）</option><option value="5">丙级曾到超级（%）</option><option value="6">工资中位数（万）</option><option value="7">付费成交（笔 / 服）</option><option value="8">自由球员（人 / 服）</option><option value="10">90 分以上（人 / 服）</option><option value="11">首发能力 P90−P10</option></select></label>
+</div>
+<div class="kpis" id="kpis" aria-live="polite"></div>
+<div class="legend"><span><i style="background:#047355"></i>所选方案</span><span><i style="background:#c57532"></i>不调节基线</span><span id="band"><i style="background:#deeddf"></i>方案 P10–P90</span></div>
+<svg id="chart" class="chart" role="img" aria-label="方案与基线随赛季的变化"></svg>
+<div class="axis"><b id="season"></b><input type="range" min="1" max="40" value="20" id="year" aria-label="选择赛季"><small id="last"></small></div>
+<div class="summary" id="insight"></div>
+<p class="note">盈余开关看的是各队现金除以本级计费基数 B 的中位数。连续两季达到 1.90 才启动，连续两季不高于 1.65 后停用。前二十季满服组两条曲线可完全重合。</p>
+</section>
+<div class="multiple">
+<section>
+<h2>开季引援试算</h2>
+<div class="controls">
+<label>级别<select id="tier"><option value="4">丙级</option><option value="3">乙级</option><option value="2">甲级</option><option value="1">超级</option></select></label>
+<label>工资因子<select id="wage"><option value="low">82%　联测提案</option><option value="prices">85%　基准</option></select></label>
+</div>
+<div class="controls">
+<label>青训投入<select id="academy"><option value="5">节约 5%</option><option value="10" selected>常规 10%</option><option value="15">重视 15%</option><option value="20">重点 20%</option><option value="25">全力 25%</option></select></label>
+<label>成交价 / 标价　<span id="rate"></span><input id="offer" type="range" min="80" max="120" value="100"></label>
+</div>
+<div class="scroller"><table id="bill"></table></div><div class="summary" id="decision"></div>
+<p class="note">稳定赞助，25 岁、剩 2 季的本级主力。使用该级别开局工资中位数估算。这里假设同类球员存在，最终须按实际合约逐日校验现金、工资帽及名额。</p>
+</section>
+<section>
+<h2>如果经理每周都来买人</h2>
+<div class="controls">
+<label>满服交易频率<select id="frequency"><option value="weekly">每周一轮</option><option value="single">每季一轮</option></select></label>
+<label>十季窗口<select id="period"><option value="21">第 21–30 季</option><option value="11">第 11–20 季</option><option value="1">第 1–10 季</option></select></label>
+</div>
+<div class="scroller"><table id="effects"></table></div>
+<p class="summary" id="finding"></p>
+<p class="note">另用六个相同种子测试。表内均为 256 名策略代理。已采用开季巨星工资保护、入市筛选、降低追价和盈余开关。谨慎型在队员已齐、余额低时主动减少高薪引援。</p>
+</section>
+</div>
+<footer>模拟结果只描述这批参数下的经营取舍。比赛按能力差抽样，未模拟真实在线经理的逐次决策。上图为逐季样本，右下表为独立的十季窗口。详见同目录 FIN-11.md。</footer>
+</main>
+<script>
+const data=/*RESULTS*/;
+const el=id=>document.getElementById(id), val=id=>el(id).value, fmt=(x,n=2)=>Number(x).toLocaleString('zh-CN',{maximumFractionDigits:n,minimumFractionDigits:n})
+const row=(entries,tag='td',active=false)=>'<tr class="'+(active?'selected':'')+'">'+entries.map(t=>'<'+tag+'>'+t+'</'+tag+'>').join('')+'</tr>'
+const chart=el('chart')
+function render(){
+ const series=data.scenarios[val('mode')+'-'+val('managers')], ref=data.scenarios['none-'+val('managers')].slice(0,series.length), metric=Number(val('metric'))
+ el('year').max=series.length
+ const idx=Math.min(+val('year')-1,series.length-1), point=series[idx]
+ el('season').textContent='第 '+(idx+1)+' 季';el('last').textContent='共 '+series.length+' 季'
+ el('kpis').innerHTML=[['期末现金中位',fmt(point[1])+' 万'],['买得起普通主力',fmt(point[3])+'%'],['受助队占比',fmt(point[4],3)+'%'],['丙级曾升至超级',fmt(point[5])+'%']].map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('')
+ el('band').hidden=metric!==1
+ const width=chart.clientWidth,height=chart.clientHeight
+ const maximum=Math.max(...series.map(r=>r[metric===1?2:metric]),...ref.map(r=>r[metric]),.01)
+ const factor=10**Math.floor(Math.log10(maximum/4)),step=Math.ceil(maximum/4/factor)*factor
+ const x=i=>46+(width-61)*i/(series.length-1),y=v=>height-32-(height-45)*v/(step*4)
+ const line=(arr,k)=>arr.map((r,i)=>x(i)+','+y(r[k])).join(' ')
+ let out=''
+ for(let j=0;j<=4;j++){
+  let y0=y(j*step)
+  out+='<path stroke="#dce5dc" d="M46 '+y0+'H'+(width-15)+'"/><text x="40" y="'+(y0+4)+'" text-anchor="end">'+Number((j*step).toFixed(3))+'</text>'
+ }
+ for(let j=0;j<series.length;j++)if(j===0||(j+1)%(width<500?10:5)===0)out+='<text x="'+x(j)+'" y="'+(height-8)+'" text-anchor="middle">'+(j+1)+'</text>'
+ if(metric===1)out+='<polygon fill="#deeddf" opacity=".84" points="'+line(series,2)+' '+line(series,0).split(' ').reverse().join(' ')+'"/>'
+ out+='<path stroke="#4b6e5e" stroke-dasharray="3 3" d="M'+x(idx)+' 8V'+(height-32)+'"/>'
+ for(const [arr,color] of [[ref,'#c57532'],[series,'#047355']]){
+  out+='<polyline fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" points="'+line(arr,metric)+'" stroke="'+color+'"/><circle cx="'+x(idx)+'" cy="'+y(arr[idx][metric])+'" r="5" fill="'+color+'" stroke="white" stroke-width="2"/>'
+ }
+ chart.innerHTML=out
+ const unit=[3,4,5].includes(metric)?'%':''
+ el('insight').textContent=el('metric').selectedOptions[0].textContent+'　所选 '+fmt(point[metric],metric===4?3:2)+unit+'，基线 '+fmt(ref[idx][metric],metric===4?3:2)+unit+'。'+(metric===1?'本季 80% 的球队余额落在 '+fmt(point[0])+' 至 '+fmt(point[2])+' 万之间。':'')+(val('mode')==='adaptive'||val('mode')==='candidate'?'当季 '+point[12]+' 个世界开启盈余调节。':'')
+}
+chart.addEventListener('click',e=>{const u=(e.clientX-chart.getBoundingClientRect().left-46)/(chart.clientWidth-61);el('year').value=1+Math.round(u*(el('year').max-1));render()})
+function calc(){
+ const info=data[val('wage')][+val('tier')-1],p=+val('offer'),cash=+info.after+(10-val('academy'))*info.budget/100
+ const buy=p*info.value/100,fee=.02*info.value,wage=+info.expected,unit=buy+fee+wage
+ el('rate').textContent=p+'%'
+ el('bill').innerHTML=row(['目标主力',info.core+' 分'])+row(['开季净入账后',fmt(cash)+' 万'])+row(['转会款',fmt(buy)+' 万'])+row(['签字费',fmt(fee,3)+' 万'])+row(['留足整季工资',fmt(wage)+' 万'])+row(['每人合计',fmt(unit,3)+' 万'],'td',true)
+ const n=Math.min(3,Math.floor(cash/unit),Math.floor((info.hard-info.payroll)/wage))
+ el('decision').classList.toggle('loss',n===0)
+ el('decision').textContent='按这份账可买 '+n+' 人，留足新援首季工资后余 '+fmt(cash-unit*n)+' 万。'
+}
+function stress(){
+ const values=data.stress.filter(r=>r.managers==='256'&&r.first===val('period')&&r.method.startsWith(val('frequency')+'_'))
+ const labels=['85%','82%','85% 谨慎','82% 谨慎','80%']
+ el('effects').innerHTML=row(['工资因子','现金中位','能买主力','受助率'],'th')+values.map((r,i)=>row([labels[i],fmt(r.p50),fmt(r.buy_any)+'%',fmt(r.aid_rate,3)+'%'],'td',i===3)).join('')
+ const diff=values[3].buy_any-values[0].buy_any
+ el('finding').textContent='采用 82% 加谨慎策略后，可负担主力的比例'+(diff>=0?'增加':'下降')+fmt(Math.abs(diff))+' 个百分点。每服每季有 '+fmt(values[3].transfers,1)+' 笔队间成交。'
+}
+for(const k of ['managers','year','metric','mode'])el(k).addEventListener('input',render)
+for(const k of ['tier','wage','offer','academy'])el(k).addEventListener('input',calc)
+for(const k of ['frequency','period'])el(k).addEventListener('input',stress)
+window.addEventListener('resize',render);render();calc();stress()
+</script>
+</body></html>

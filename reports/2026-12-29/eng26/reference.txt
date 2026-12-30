@@ -1,0 +1,13 @@
+=== RUN   TestOutletPolicy
+    switch_study_test.go:296: 1024 games
+--- PASS: TestOutletPolicy (22.89s)
+=== RUN   TestOutletProbe
+    outlet_probe_test.go:186: 21978 paired trajectories
+--- PASS: TestOutletProbe (3.66s)
+=== RUN   TestRouteAudit
+    switch_study_test.go:296: 1152 games
+--- PASS: TestRouteAudit (25.01s)
+=== RUN   TestRelayProbe
+--- PASS: TestRelayProbe (3.21s)
+PASS
+ok  	match-engine/internal/pitch	55.361s

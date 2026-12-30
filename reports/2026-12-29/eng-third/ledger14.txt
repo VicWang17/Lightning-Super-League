@@ -1,0 +1,15 @@
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 320476 events, 102126/142979 completed, 653 first time, 6322 loose
+--- PASS: TestFirstTouchRound (25.03s)
+PASS
+ok  	match-engine/internal/scorecard	25.464s
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (24.97s)
+PASS
+ok  	match-engine/internal/pitch	25.659s
+pitch/13 digests match all 128
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (22.76s)
+PASS
+ok  	match-engine/internal/pitch	23.534s
+pitch/14 digests match all 128

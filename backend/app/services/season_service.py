@@ -6,7 +6,6 @@ from typing import Optional, List, Dict
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, update
-from sqlalchemy.exc import OperationalError
 
 from app.models.season import Season, SeasonStatus, Fixture, FixtureType, FixtureStatus, CupCompetition
 from app.models.league import League, LeagueSystem, LeagueStanding
@@ -19,7 +18,6 @@ from app.core.cache import KEY_PREFIX, acquire_lock, release_lock
 from app.core.events import EventQueue, GameEvent, EventType, EventStatus
 from app.services.match_simulator import MatchSimulator
 from app.services.match_engine_client import (
-    MatchEngineUnavailableError,
     get_match_engine_client,
 )
 from app.services.cup_progression import CupProgressionService
@@ -33,7 +31,8 @@ logger = get_logger(__name__)
 class SeasonService:
     """赛季服务"""
 
-    def __init__(self, db: AsyncSession):
+    def __init__(self, db: AsyncSession, *, final_source=None):
+        self.final_source = final_source
         self.db = db
         self.scheduler = SeasonScheduler(db)
         self.simulator = MatchSimulator()
@@ -72,7 +71,7 @@ class SeasonService:
 
         # 获取上一个赛季编号
         result = await self.db.execute(
-            select(Season).order_by(Season.season_number.desc()).limit(1)
+            select(Season).where(Season.zone_id == zone_id).order_by(Season.season_number.desc()).limit(1)
         )
         last_season = result.scalar_one_or_none()
         next_season_number = (last_season.season_number + 1) if last_season else 1
@@ -95,7 +94,7 @@ class SeasonService:
         teams_by_league: Dict[str, List[Team]] = {}
         for league in leagues:
             result = await self.db.execute(
-                select(Team).where(Team.current_league_id == league.id)
+                select(Team).where(Team.current_league_id == league.id).order_by(Team.id)
             )
             teams = result.scalars().all()
             teams_by_league[league.id] = list(teams)
@@ -105,7 +104,7 @@ class SeasonService:
             season_number=next_season_number,
             start_date=start_date,
             leagues=list(leagues),
-            teams_by_league=teams_by_league
+            teams_by_league=teams_by_league, zone_id=zone_id,
         )
 
         # 生成并写入 EventQueue 事件序列
@@ -147,7 +146,10 @@ class SeasonService:
         2. 根据 event_type 分发到对应处理器
         3. 处理完成后标记为 COMPLETED（或 FAILED）
         """
-        event = await EventQueue.pop(self.db, now=now or clock.now())
+        # The queue row, game mutations and acknowledgement share the
+        # caller's transaction. A crash anywhere leaves the event pending.
+        now = now or clock.now()
+        event = await EventQueue.pop(self.db, now=now)
         if not event:
             return None
 
@@ -161,7 +163,7 @@ class SeasonService:
             _logger = get_logger(__name__)
             _logger.error(f"Event processing failed: event_id={event_id}, error={str(e)}", exc_info=True)
             await self.db.rollback()
-            await EventQueue.fail(self.db, event_id, str(e))
+            await EventQueue.fail(self.db, event_id, str(e), now=now)
             raise
 
     async def _dispatch_event(self, event: GameEvent) -> Dict:
@@ -364,7 +366,7 @@ class SeasonService:
         from app.services.finance_service import FinanceService
         finance_service = FinanceService(self.db)
         result = await finance_service.open_budget_window(season_id)
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "budget_window_opened", **result}
 
     async def _handle_budget_window_closed(self, event: GameEvent) -> Dict:
@@ -373,7 +375,7 @@ class SeasonService:
         from app.services.finance_service import FinanceService
         finance_service = FinanceService(self.db)
         result = await finance_service.close_budget_window(season_id)
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "budget_window_closed", **result}
 
     # =====================================================================
@@ -393,7 +395,7 @@ class SeasonService:
         ai_service = AITeamManagementService(self.db)
         ai_result = await ai_service.run_midseason_academy_decisions(season_id, day)
 
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "youth_refresh", "refresh": result, "ai": ai_result}
 
     async def _handle_youth_training(self, event: GameEvent) -> Dict:
@@ -403,7 +405,7 @@ class SeasonService:
         from app.services.youth_academy_service import YouthAcademyService
         service = YouthAcademyService(self.db)
         result = await service.train_academy_players(season_id, day)
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "youth_training", **result}
 
     async def _handle_training_day(self, event: GameEvent) -> Dict:
@@ -411,11 +413,20 @@ class SeasonService:
         season_id = event.payload.get("season_id")
         day = event.payload.get("day", 0)
 
-        result = await self.db.execute(select(Season).where(Season.id == season_id))
+        from app.models.training import TrainingDaySettlement
+        result = await self.db.execute(select(Season).where(Season.id == season_id).with_for_update())
         season = result.scalar_one_or_none()
         if not season:
             raise ValueError(f"Season not found: {season_id}")
 
+        if await self.db.scalar(select(TrainingDaySettlement.id).where(
+            TrainingDaySettlement.season_id == season_id,
+            TrainingDaySettlement.season_day == day,
+        ).with_for_update()):
+            return dict(event="training_day", season_id=season_id, season_day=day,
+                        teams_processed=0, sessions_completed=0, already_completed=True)
+        self.db.add(TrainingDaySettlement(season_id=season_id, season_day=day))
+        await self.db.flush()
         from app.models.team import Team, TeamStatus
         from app.models.user import User
         from app.models.training import TrainingCreatedBy
@@ -425,7 +436,7 @@ class SeasonService:
         teams_result = await self.db.execute(
             select(Team, User)
             .join(User, Team.user_id == User.id)
-            .where(Team.status == TeamStatus.ACTIVE)
+            .where(Team.status == TeamStatus.ACTIVE).order_by(Team.id)
         )
         teams = list(teams_result.all())
 
@@ -435,77 +446,37 @@ class SeasonService:
         # 1. 为所有球队生成当天训练计划（AI / 人类默认）
         team_ids = []
         human_team_ids = []
+        defaulted = set()
         for team, user in teams:
-            is_ai = user.is_ai if user else False
-            try:
-                if is_ai:
-                    plan_items = await planner.generate_daily_plan(team.id, season_id, day)
-                else:
-                    plan_items = await planner.generate_default_plan(team.id, season_id, day)
-                    human_team_ids.append(team.id)
-                await training_service.save_training_plan(
-                    team.id, season_id, plan_items, TrainingCreatedBy.DEFAULT
-                )
-                team_ids.append(team.id)
-            except Exception as e:
-                logger.warning(f"训练计划生成失败: team={team.id}, day={day}, error={e}")
-
-        # 2. 批量结算（一次性加载所有数据，避免 N×M 次查询）
-        total_sessions = 0
-        total_breakthroughs = 0
-        total_declines = 0
-        training_injuries = 0
-        training_injuries_minor = 0
-        training_injuries_medium = 0
-        training_injuries_major = 0
-        injured_players = []
-        recovery_summary = {"players_processed": 0, "injury_recovered": 0}
-        if team_ids:
-            try:
-                summary = await training_service.bulk_complete_training_day(
-                    season_id, day, season.season_number, team_ids
-                )
-                total_sessions = summary.get("sessions_completed", 0)
-                total_breakthroughs = summary.get("total_breakthroughs", 0)
-                total_declines = summary.get("total_declines", 0)
-                training_injuries = summary.get("training_injuries", 0)
-                training_injuries_minor = summary.get("training_injuries_minor", 0)
-                training_injuries_medium = summary.get("training_injuries_medium", 0)
-                training_injuries_major = summary.get("training_injuries_major", 0)
-                injured_players = summary.get("injured_players", [])
-            except OperationalError as e:
-                # 死锁时需要先回滚，再抛出让事件队列重试
-                logger.warning(f"批量训练结算死锁: day={day}, error={e}")
-                await self.db.rollback()
-                raise
-            except Exception as e:
-                logger.warning(f"批量训练结算失败: day={day}, error={e}")
-                await self.db.rollback()
-                raise
-            try:
-                recovery_summary = await self._apply_training_day_recovery(season_id, day, team_ids)
-            except OperationalError as e:
-                logger.warning(f"训练日恢复死锁: day={day}, error={e}")
-                await self.db.rollback()
-                raise
-            except Exception as e:
-                logger.warning(f"训练日恢复失败: day={day}, error={e}")
-                await self.db.rollback()
-                raise
-
-        # 3. 发送训练相关邮件（仅人类球队）
+            if user.is_ai:
+                plan_items = await planner.generate_daily_plan(team.id, season_id, day)
+                origin = TrainingCreatedBy.AI
+            else:
+                plan_items = await planner.generate_default_plan(team.id, season_id, day)
+                human_team_ids.append(team.id)
+                origin = TrainingCreatedBy.DEFAULT
+            saved = await training_service.save_training_plan(team.id, season_id, plan_items, origin)
+            if saved:
+                defaulted.add(team.id)
+            team_ids.append(team.id)
+        summary = await training_service.bulk_complete_training_day(
+            season_id, day, season.season_number, team_ids
+        )
+        recovery_summary = await self._apply_training_day_recovery(season_id, day, team_ids)
+        total_sessions = summary["sessions_completed"]
+        total_breakthroughs = summary["total_breakthroughs"]
+        total_declines = summary["total_declines"]
+        training_injuries = summary["training_injuries"]
+        training_injuries_minor = summary["training_injuries_minor"]
+        training_injuries_medium = summary["training_injuries_medium"]
+        training_injuries_major = summary["training_injuries_major"]
+        injured_players = summary["injured_players"]
         for team_id in human_team_ids:
             await self.notify.send_training_summary(
-                team_id=team_id,
-                season_id=season_id,
-                day=day,
-                sessions_completed=total_sessions // max(len(team_ids), 1),
-                breakthroughs=total_breakthroughs,
-                declines=total_declines,
-                injuries=training_injuries,
+                team_id=team_id, season_id=season_id, day=day, **summary["by_team"][team_id],
             )
-            await self.notify.send_default_training_reminder(team_id, season_id, day)
-
+            if team_id in defaulted:
+                await self.notify.send_default_training_reminder(team_id, season_id, day)
         for inj in injured_players:
             await self.notify.send_training_injury(
                 team_id=inj["team_id"],
@@ -517,7 +488,7 @@ class SeasonService:
                 days=inj["days"],
             )
 
-        await self.db.commit()
+        await self.db.flush()
 
         return {
             "event": "training_day",
@@ -538,25 +509,22 @@ class SeasonService:
         """Apply end-of-day recovery after training has been completed."""
         from app.core.training_config import get_training_item
         from app.models.player import Player, PlayerStatus
-        from app.models.training import TeamTrainingPlan, TrainingPlanStatus
+        from app.models.training import TrainingResult
         from app.services.player_fatigue_service import PlayerFatigueService
 
-        plans_result = await self.db.execute(
-            select(TeamTrainingPlan).where(
-                and_(
-                    TeamTrainingPlan.season_id == season_id,
-                    TeamTrainingPlan.season_day == day,
-                    TeamTrainingPlan.team_id.in_(team_ids),
-                    TeamTrainingPlan.status == TrainingPlanStatus.COMPLETED,
-                )
+        # A player who skipped a group must not inherit its load.
+        attendance = await self.db.execute(
+            select(TrainingResult.player_id, TrainingResult.training_item_id).where(
+                TrainingResult.season_id == season_id,
+                TrainingResult.season_day == day,
+                TrainingResult.team_id.in_(team_ids),
             )
         )
-        team_intensities: dict[str, set[str]] = {}
-        for plan in plans_result.scalars().all():
-            item = get_training_item(plan.training_item_id) if plan.training_item_id else None
-            if not item:
-                continue
-            team_intensities.setdefault(plan.team_id, set()).add(item.intensity)
+        intensities_by_player: dict[str, set[str]] = {}
+        for pid, item_id in attendance:
+            item = get_training_item(item_id)
+            if item:
+                intensities_by_player.setdefault(pid, set()).add(item.intensity)
 
         players_result = await self.db.execute(
             select(Player).where(
@@ -574,8 +542,11 @@ class SeasonService:
             "wear_recovered_players": 0,
         }
         for player in players_result.scalars().all():
-            intensities = team_intensities.get(player.team_id, set())
-            if "hard" in intensities:
+            intensities = intensities_by_player.get(player.id, set())
+            body_part = (player.current_injury or {}).get("body_part", "")
+            if not intensities:
+                activity_type = "full_rest"
+            elif "hard" in intensities:
                 activity_type = "high_intensity_training"
             elif intensities and intensities.issubset({"recovery"}):
                 activity_type = "recovery_training"
@@ -592,47 +563,14 @@ class SeasonService:
             summary["players_processed"] += 1
             if result.get("injury_recovered"):
                 summary["injury_recovered"] += 1
+                await self.notify.send_injury_recovery(
+                    team_id=player.team_id, season_id=season_id, player_name=player.name,
+                    player_id=player.id, body_part=body_part,
+                )
             if result.get("wear_recovery"):
                 summary["wear_recovered_players"] += 1
 
         return summary
-
-    async def _apply_rest_day_recovery(
-        self,
-        excluded_team_ids: set[str] | None = None,
-    ) -> Dict:
-        """Apply full-rest recovery to active roster players whose teams did not play today."""
-        from app.models.player import Player, PlayerStatus
-        from app.services.player_fatigue_service import PlayerFatigueService
-
-        excluded_team_ids = excluded_team_ids or set()
-        query = select(Player).where(
-            Player.status.in_([PlayerStatus.ACTIVE, PlayerStatus.INJURED, PlayerStatus.SUSPENDED]),
-            Player.team_id.isnot(None),
-        ).order_by(Player.id)
-        if excluded_team_ids:
-            query = query.where(Player.team_id.not_in(excluded_team_ids))
-
-        players = (await self.db.execute(query)).scalars().all()
-        fatigue_service = PlayerFatigueService()
-        summary = {
-            "players_processed": 0,
-            "injury_recovered": 0,
-            "wear_recovered_players": 0,
-        }
-        for player in players:
-            result = fatigue_service.apply_daily_recovery(player, activity_type="full_rest")
-            summary["players_processed"] += 1
-            if result.get("injury_recovered"):
-                summary["injury_recovered"] += 1
-            if result.get("wear_recovery"):
-                summary["wear_recovered_players"] += 1
-        return summary
-
-    # =====================================================================
-    # Phase 4: 选秀事件（已移除）
-    # =====================================================================
-    # 选秀系统已在简化闭环设计中被移除
 
     async def _handle_season_start(self, event: GameEvent) -> Dict:
         """SEASON_START: 赛季开始，发送通知并重置球员体力和疲劳"""
@@ -675,13 +613,13 @@ class SeasonService:
         for i, player in enumerate(players):
             player.short_description = desc_service.generate(player)
             if (i + 1) % 200 == 0:
-                await self.db.commit()
-        await self.db.commit()
+                await self.db.flush()
+        await self.db.flush()
 
-        for team_id in team_ids:
+        for team_id in sorted(team_ids):
             await self.notify.send_season_start(team_id, season_id, season_number)
 
-        await self.db.commit()
+        await self.db.flush()
         return {
             "event": "season_start",
             "season_id": season_id,
@@ -713,14 +651,10 @@ class SeasonService:
             team_ids.add(row[1])
 
         initialized = 0
-        for team_id in team_ids:
-            try:
-                await finance_service.initialize_season_finance(team_id, season_id)
-                initialized += 1
-            except Exception as e:
-                logger.warning(f"赛季财务初始化失败: team={team_id}, error={e}")
-
-        await self.db.commit()
+        for team_id in sorted(team_ids):
+            await finance_service.initialize_season_finance(team_id, season_id)
+            initialized += 1
+        await self.db.flush()
         return {"event": "season_finance_initialized", "season_id": season_id, "teams_initialized": initialized}
 
     async def _handle_match_finance_settled(self, event: GameEvent) -> Dict:
@@ -729,7 +663,7 @@ class SeasonService:
         from app.services.finance_service import FinanceService
         finance_service = FinanceService(self.db)
         await finance_service.settle_match_finance(fixture_id)
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "match_finance_settled", "fixture_id": fixture_id}
 
     async def _handle_wages_paid(self, event: GameEvent) -> Dict:
@@ -740,7 +674,7 @@ class SeasonService:
         from app.services.finance_service import FinanceService
         finance_service = FinanceService(self.db)
         await finance_service.pay_wages(season_id, period_key)
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "wages_paid", "season_id": season_id, "period_key": period_key}
 
     async def _handle_season_finance_closed(self, event: GameEvent) -> Dict:
@@ -755,7 +689,7 @@ class SeasonService:
         from app.services.finance_service import FinanceService
         finance_service = FinanceService(self.db)
         await finance_service.close_season_finance(season_id)
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "season_finance_closed", "season_id": season_id}
 
     async def _handle_match_result_notification(self, event: GameEvent) -> Dict:
@@ -790,7 +724,7 @@ class SeasonService:
             is_home=False,
             **common,
         )
-        await self.db.commit()
+        await self.db.flush()
         return {"event": "match_result_notification", "fixture_id": fixture_id}
 
     async def _handle_match_day(self, event: GameEvent) -> Dict:
@@ -809,47 +743,82 @@ class SeasonService:
         finally:
             await release_lock(lock_key, lock_token)
 
+    def queue_match_report(self, fixture, sim_result, scheduled_at, home_name, away_name):
+        # 收集比赛结果邮件数据
+        goals = []
+        yellow_cards = 0
+        red_cards = 0
+        mvp_name = None
+        injuries = []
+        if sim_result.events:
+            for evt in sim_result.events:
+                if evt.get("type") == "GOAL":
+                    goals.append({
+                        "minute": evt.get("minute", 0),
+                        "player_name": evt.get("player_name", "未知"),
+                    })
+                elif evt.get("type") == "YELLOW_CARD":
+                    yellow_cards += 1
+                elif evt.get("type") == "RED_CARD":
+                    red_cards += 1
+        if sim_result.player_stats:
+            for ps in sim_result.player_stats:
+                if (sim_result.mvp_player_id and ps.get("player_id") == sim_result.mvp_player_id) or (not sim_result.mvp_player_id and ps.get("is_mvp")):
+                    mvp_name = ps.get("name") or ps.get("player_name") or "未知"
+                severity = int(ps.get("injury_severity", 0) or 0)
+                if severity > 0:
+                    injuries.append({
+                        "player_name": ps.get("name") or ps.get("player_name") or "未知",
+                        "injury_name": ps.get("injury_name", "受伤"),
+                        "days": ps.get("injury_days", 3),
+                    })
+
+        # 结果邮件移出比赛日事务：压入事件，由队列消费端异步发送（主客各一封）
+        EventQueue.add_pending(
+            self.db,
+            EventType.MATCH_RESULT_NOTIFICATION,
+            scheduled_at=scheduled_at,
+            payload={
+                "season_id": fixture.season_id,
+                "fixture_id": fixture.id,
+                "home_team_id": fixture.home_team_id,
+                "away_team_id": fixture.away_team_id,
+                "home_team_name": home_name,
+                "away_team_name": away_name,
+                "home_score": sim_result.home_score,
+                "away_score": sim_result.away_score,
+                "fixture_type": fixture.fixture_type.value,
+                "goals": goals,
+                "yellow_cards": yellow_cards,
+                "red_cards": red_cards,
+                "mvp_name": mvp_name,
+                "injuries": injuries,
+            },
+        )
+
     async def _process_match_day(self, event: GameEvent, season_id, day: int) -> Dict:
         """比赛日处理主体（由 _handle_match_day 在持锁状态下调用）"""
         result = await self.db.execute(
-            select(Season).where(Season.id == season_id)
+            select(Season).where(Season.id == season_id).with_for_update()
         )
         season = result.scalar_one_or_none()
         if not season:
             raise ValueError(f"Season not found: {season_id}")
 
         # 获取当天所有 SCHEDULED 比赛
-        result = await self.db.execute(
-            select(Fixture)
-            .where(Fixture.season_id == season_id)
-            .where(Fixture.season_day == day)
-            .where(Fixture.status == FixtureStatus.SCHEDULED)
-        )
-        fixtures = list(result.scalars().all())
+        # Include legacy ONGOING leftovers even when other matches are
+        # still scheduled. Never replay a finished fixture.
+        fixtures = list(await self.db.scalars(
+            select(Fixture).where(
+                Fixture.season_id == season_id,
+                Fixture.season_day == day,
+                Fixture.status.in_((FixtureStatus.SCHEDULED, FixtureStatus.ONGOING)),
+            ).order_by(Fixture.id).with_for_update().execution_options(populate_existing=True)
+        ))
+        for fixture in fixtures:
+            fixture.status = FixtureStatus.SCHEDULED
+        await self.db.flush()
 
-        # 自愈：事务 1 会把 ONGOING 状态持久化，若事务 2 中途崩溃，
-        # 重试时当天查不到 SCHEDULED fixtures 会导致比赛日空跑、
-        # fixtures 永远卡在 ONGOING。发现 ONGOING 残留时重置回 SCHEDULED 重新模拟。
-        if not fixtures:
-            result = await self.db.execute(
-                select(Fixture)
-                .where(Fixture.season_id == season_id)
-                .where(Fixture.season_day == day)
-                .where(Fixture.status == FixtureStatus.ONGOING)
-            )
-            stale_fixtures = list(result.scalars().all())
-            if stale_fixtures:
-                logger.warning(
-                    f"比赛日检测到 ONGOING 残留 fixtures（疑似上次处理中途崩溃），"
-                    f"重置为 SCHEDULED 重新模拟: season={season_id} day={day}, "
-                    f"count={len(stale_fixtures)}"
-                )
-                for fixture in stale_fixtures:
-                    fixture.status = FixtureStatus.SCHEDULED
-                await self.db.commit()
-                fixtures = stale_fixtures
-
-        # 预加载球队名称用于赛后结果邮件
         team_names = {}
         team_ids_in_fixtures = set()
         for fixture in fixtures:
@@ -863,25 +832,18 @@ class SeasonService:
             for tid, tname in teams_result.all():
                 team_names[tid] = tname
 
-        # ============ 事务 1（短）：调引擎 + ONGOING 状态 + commit ============
-        # 查 fixtures、构建 payload 均为只读；调引擎时 session 无未提交写，
-        # 避免长事务持有行锁跨过耗时的引擎调用。
-        # TODO(real-time-engine): 这里未来应改为创建 Go engine match sessions，
-        # 由引擎按 match_speed tick 推送事件，并接收临场战术/换人命令；
-        # Python 后端只负责持久化状态、广播和最终结算回调。
-        # 当前仍是同步最终结果：engine 返回后，比赛立即从 ongoing 落为 finished。
+        # Keep locks until postings and notifications commit together.
         sim_results = await self._simulate_fixtures_with_engine(fixtures)
         for fixture in fixtures:
             fixture.status = FixtureStatus.ONGOING
-        await self.db.commit()
+        await self.db.flush()
 
-        # ============ 事务 2：串行 apply_result + 赛季进度 + commit ============
         # 保留串行 apply_result（避免 standings 共享状态竞争）。
         # 结果邮件不在本事务内直接发送，改为每场压入 MATCH_RESULT_NOTIFICATION
         # 事件，由队列消费端异步发送（复用队列的重试/退避语义）。
         match_results = []
         match_injury_counts = {1: 0, 2: 0, 3: 0}
-        for fixture, sim_result in zip(fixtures, sim_results):
+        for fixture, sim_result in zip(fixtures, sim_results, strict=True):
             await self.simulator.apply_result(fixture, sim_result, self.db)
             fixture_injury_counts = {1: 0, 2: 0, 3: 0}
             for player_stat in sim_result.player_stats or []:
@@ -889,60 +851,11 @@ class SeasonService:
                 if severity in fixture_injury_counts:
                     fixture_injury_counts[severity] += 1
                     match_injury_counts[severity] += 1
-            # 收集比赛结果邮件数据
-            goals = []
-            yellow_cards = 0
-            red_cards = 0
-            mvp_name = None
-            injuries = []
-            if sim_result.events:
-                for evt in sim_result.events:
-                    if evt.get("type") == "GOAL":
-                        goals.append({
-                            "minute": evt.get("minute", 0),
-                            "player_name": evt.get("player_name", "未知"),
-                        })
-                    elif evt.get("type") == "YELLOW_CARD":
-                        yellow_cards += 1
-                    elif evt.get("type") == "RED_CARD":
-                        red_cards += 1
-            if sim_result.player_stats:
-                for ps in sim_result.player_stats:
-                    if ps.get("is_mvp"):
-                        mvp_name = ps.get("player_name", "未知")
-                    severity = int(ps.get("injury_severity", 0) or 0)
-                    if severity > 0:
-                        injuries.append({
-                            "player_name": ps.get("player_name", "未知"),
-                            "injury_name": ps.get("injury_name", "受伤"),
-                            "days": ps.get("injury_days", 3),
-                        })
-
-            home_name = team_names.get(fixture.home_team_id, "主场球队")
-            away_name = team_names.get(fixture.away_team_id, "客场球队")
-
-            # 结果邮件移出比赛日事务：压入事件，由队列消费端异步发送（主客各一封）
-            EventQueue.add_pending(
-                self.db,
-                EventType.MATCH_RESULT_NOTIFICATION,
-                payload={
-                    "season_id": season_id,
-                    "fixture_id": fixture.id,
-                    "home_team_id": fixture.home_team_id,
-                    "away_team_id": fixture.away_team_id,
-                    "home_team_name": home_name,
-                    "away_team_name": away_name,
-                    "home_score": sim_result.home_score,
-                    "away_score": sim_result.away_score,
-                    "fixture_type": fixture.fixture_type.value,
-                    "goals": goals,
-                    "yellow_cards": yellow_cards,
-                    "red_cards": red_cards,
-                    "mvp_name": mvp_name,
-                    "injuries": injuries,
-                },
+            self.queue_match_report(
+                fixture, sim_result, event.scheduled_at,
+                team_names.get(fixture.home_team_id, "主场球队"),
+                team_names.get(fixture.away_team_id, "客场球队"),
             )
-
             match_results.append({
                 "fixture_id": fixture.id,
                 "type": fixture.fixture_type.value,
@@ -958,7 +871,7 @@ class SeasonService:
             })
 
         # 更新赛季状态（复用 scheduler.process_matchday 的逻辑，但不重复 commit）
-        season.current_day = day
+        season.current_day = max(season.current_day, day)
         fmt = get_default_format()
         template = fmt.season
         league_days = list(template.league_days)
@@ -968,30 +881,16 @@ class SeasonService:
         if day in cup_days:
             season.current_cup_round = cup_days.index(day) + 1
         
-        # 尽早 commit 赛季状态，减少锁持有时间，避免与财务结算死锁
-        await self.db.commit()
+        await self.db.flush()
 
         # Phase 2: 比赛财务结算
         from app.services.finance_service import FinanceService
         finance_service = FinanceService(self.db)
         for fixture in fixtures:
             if fixture.status == FixtureStatus.FINISHED:
-                try:
-                    await finance_service.settle_match_finance(fixture.id)
-                except Exception as e:
-                    logger.warning(f"比赛财务结算失败: fixture={fixture.id}, error={e}")
+                await finance_service.settle_match_finance(fixture.id)
+        await self.db.flush()
 
-        match_team_ids = {
-            team_id
-            for fixture in fixtures
-            for team_id in (fixture.home_team_id, fixture.away_team_id)
-            if team_id
-        }
-        rest_recovery = await self._apply_rest_day_recovery(excluded_team_ids=match_team_ids)
-
-        await self.db.commit()
-
-        # 比赛结算后批量失效相关排行榜缓存（比逐场失效少 Redis 往返）
         from app.services.leaderboard_service import invalidate_match_result_caches
         await invalidate_match_result_caches(
             league_ids=sorted({f.league_id for f in fixtures if f.league_id}),
@@ -1009,39 +908,22 @@ class SeasonService:
             "match_injuries_minor": match_injury_counts[1],
             "match_injuries_medium": match_injury_counts[2],
             "match_injuries_major": match_injury_counts[3],
-            "rest_recovery": rest_recovery,
         }
 
     async def _simulate_fixtures_with_engine(self, fixtures: list[Fixture]):
-        """Run fixtures through the authoritative Go match engine."""
-        from app.config import get_settings
-
-        settings = get_settings()
-        client = get_match_engine_client()
-        try:
-            engine_results = await client.simulate_fixtures(self.db, fixtures)
-            return [
-                MatchSimulator.from_engine_result(fixture, engine_result)
-                for fixture, engine_result in zip(fixtures, engine_results)
-            ]
-        except MatchEngineUnavailableError:
-            if settings.MATCH_ENGINE_FALLBACK_RANDOM:
-                return [await self.simulator.simulate(fixture) for fixture in fixtures]
-            raise
+        """One authoritative source per match. Never fabricate a score on failure."""
+        if not fixtures:
+            return []
+        if self.final_source is not None:
+            return await self.final_source.results(self.db, fixtures)
+        engine_results = await get_match_engine_client().simulate_fixtures(self.db, fixtures)
+        return [
+            MatchSimulator.from_engine_result(fixture, raw)
+            for fixture, raw in zip(fixtures, engine_results, strict=True)
+        ]
 
     async def _simulate_with_engine(self, fixture: Fixture):
-        """Run one fixture through the authoritative Go match engine."""
-        from app.config import get_settings
-
-        settings = get_settings()
-        client = get_match_engine_client()
-        try:
-            engine_result = await client.simulate_fixture(self.db, fixture)
-            return MatchSimulator.from_engine_result(fixture, engine_result)
-        except MatchEngineUnavailableError:
-            if settings.MATCH_ENGINE_FALLBACK_RANDOM:
-                return await self.simulator.simulate(fixture)
-            raise
+        return next(iter(await self._simulate_fixtures_with_engine([fixture])))
 
     async def _handle_cup_progression(self, event: GameEvent) -> Dict:
         """CUP_PROGRESSION: 处理杯赛晋级"""
@@ -1056,7 +938,7 @@ class SeasonService:
             raise ValueError(f"Season not found: {season_id}")
 
         progression = await self._process_cup_progression(season, after_day)
-        await self.db.commit()
+        await self.db.flush()
         return {
             "event": "cup_progression",
             "season_id": season_id,
@@ -1077,7 +959,7 @@ class SeasonService:
             raise ValueError(f"Season not found: {season_id}")
 
         promotion = await self._process_promotion_relegation(season, day)
-        await self.db.commit()
+        await self.db.flush()
         return {
             "event": "promotion_relegation",
             "season_id": season_id,
@@ -1095,12 +977,23 @@ class SeasonService:
         """
         season_id = event.payload.get("season_id")
 
-        result = await self.db.execute(
+        season = await self.db.scalar(
             select(Season).where(Season.id == season_id)
+            .with_for_update().execution_options(populate_existing=True)
         )
-        season = result.scalar_one_or_none()
         if not season:
             raise ValueError(f"Season not found: {season_id}")
+        if season.status == SeasonStatus.FINISHED:
+            successor = await self.db.scalar(select(Season).where(
+                Season.zone_id == season.zone_id, Season.season_number == season.season_number+1,
+            ).with_for_update())
+            if not successor:
+                raise ValueError("已关季但缺少下一赛季，需检查原事务")
+            return {"event": "season_end", "season_id": season_id,
+                    "season_number": season.season_number, "already_finished": True,
+                    "next_season_id": successor.id, "next_season_number": successor.season_number}
+        if season.status != SeasonStatus.ONGOING:
+            raise ValueError("未开赛的赛季不可关季")
 
         # Phase 5: AI 赛季末决策（续约、签青训、签自由市场）
         from app.services.ai_team_management_service import AITeamManagementService
@@ -1118,7 +1011,7 @@ class SeasonService:
 
         season.status = SeasonStatus.FINISHED
         season.end_date = end_date
-        await self.db.commit()
+        await self.db.flush()
 
         # 授予联赛冠军荣誉
         from app.services.honor_service import HonorService
@@ -1138,7 +1031,7 @@ class SeasonService:
                 league_name=league.name,
                 league_level=league.level,
             )
-        await self.db.commit()
+        await self.db.flush()
 
         # 发送赛季结束通知
         result = await self.db.execute(
@@ -1150,7 +1043,7 @@ class SeasonService:
         for row in result.all():
             team_ids.add(row[0])
             team_ids.add(row[1])
-        for team_id in team_ids:
+        for team_id in sorted(team_ids):
             await self.notify.send_season_end(team_id, season_id, season.season_number)
 
         next_start = (end_date + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1319,7 +1212,6 @@ class SeasonService:
         """
         获取杯赛冠军（决赛胜者）
         """
-        from app.models.match_result import MatchResult as EngineMatchResult
 
         # 获取决赛比赛
         result = await self.db.execute(
@@ -1336,21 +1228,7 @@ class SeasonService:
         if not final:
             return None
 
-        engine_result = await self.db.execute(
-            select(EngineMatchResult).where(EngineMatchResult.fixture_id == final.id)
-        )
-        persisted = engine_result.scalar_one_or_none()
-        if persisted and persisted.winner_team_id:
-            return persisted.winner_team_id
-
-        # 返回胜者
-        if final.home_score > final.away_score:
-            return final.home_team_id
-        elif final.away_score > final.home_score:
-            return final.away_team_id
-        else:
-            # 平局按主队晋级（或可以实现点球规则）
-            return final.home_team_id
+        return await self.cup_progression._fixture_winner(final)
 
     async def _get_jenny_cup_tier2_teams(self, system_code: str, season: Season) -> List[str]:
         """
@@ -1555,320 +1433,12 @@ class SeasonService:
         return results
 
     async def _create_playoff_finals(self, season: Season) -> List[Fixture]:
-        """
-        根据Day 22预选赛结果创建Day 23决赛
+        return await self.promotion_service.create_playoff_finals(season)
 
-        每个体系需要创建：
-        1. L1第7 vs L2第2（1场）- 已在playoff_teams中
-        2. L2第6 vs L3预赛胜者（1场）
-        3. L3A第6 vs L4A-B预赛胜者（1场）
-        4. L3B第6 vs L4C-D预赛胜者（1场）
-        共4场/体系 × 4体系 = 16场
-        """
-        from app.models.league import LeagueSystem, LeagueStanding
-
-        fixtures = []
-        template = get_default_format().season
-        preliminary_day = template.playoff_days[0] if template.playoff_days else 22
-        final_playoff_day = template.playoff_days[1] if len(template.playoff_days) > 1 else preliminary_day + 1
-
-        # 获取附加赛预选赛结果
-        result = await self.db.execute(
-            select(Fixture).where(
-                and_(
-                    Fixture.season_id == season.id,
-                    Fixture.fixture_type == FixtureType.PLAYOFF,
-                    Fixture.season_day == preliminary_day,
-                    Fixture.status == FixtureStatus.FINISHED
-                )
-            )
+    async def _process_playoff_results(self, season: Season, promotion_data: Dict) -> Dict:
+        return await self.promotion_service.process_playoff_results(
+            season, promotion_data["auto_promotions"], promotion_data["auto_relegations"]
         )
-        day22_fixtures = result.scalars().all()
-
-        # 建立预选赛胜者映射 {体系名_类型: 胜者ID}
-        winners = {}
-        for f in day22_fixtures:
-            stage = f.cup_stage or ""
-            winner_id = f.home_team_id if f.home_score > f.away_score else f.away_team_id
-            if f.home_score == f.away_score:
-                winner_id = f.home_team_id
-
-            # 从 cup_stage 提取体系名（格式: P_L3亚军预赛-东区 或 P_L4A-L4B亚军预赛-东区）
-            if "L3亚军预赛-" in stage:
-                system = stage.split("-")[-1]  # 取最后一部分（体系名）
-                winners[f"{system}_L3"] = winner_id
-            elif "L4A-L4B亚军预赛-" in stage:
-                system = stage.split("-")[-1]
-                winners[f"{system}_L4AB"] = winner_id
-            elif "L4C-L4D亚军预赛-" in stage:
-                system = stage.split("-")[-1]
-                winners[f"{system}_L4CD"] = winner_id
-
-        final_date = season.start_date + timedelta(days=final_playoff_day - 1)
-        final_kickoff = final_date.replace(hour=template.kickoff_hour, minute=0, second=0)
-
-        # 获取升降级数据（包含L1-L2决赛对阵）
-        promotion_data = getattr(season, '_promotion_data', {})
-        playoff_teams = promotion_data.get('playoff_teams', {})
-
-        # 1. 创建L1-L2决赛（4场）
-        for match_name, (home_id, away_id) in playoff_teams.items():
-            if "-L3" not in match_name and "-L4" not in match_name and "亚军预赛" not in match_name:
-                if home_id and away_id:  # 确保不是占位符
-                    short_name = match_name.replace("联赛", "").replace("附加赛", "")
-                    fixture = Fixture(
-                        season_id=season.id,
-                        fixture_type=FixtureType.PLAYOFF,
-                        season_day=final_playoff_day,
-                        scheduled_at=final_kickoff,
-                        round_number=2,
-                        league_id=None,
-                        cup_competition_id=None,
-                        cup_group_name=None,
-                        cup_stage=f"F_{short_name[:15]}",
-                        home_team_id=home_id,
-                        away_team_id=away_id,
-                        status=FixtureStatus.SCHEDULED
-                    )
-                    self.db.add(fixture)
-                    fixtures.append(fixture)
-
-        # 2. 查询所有体系，创建L2-L3和L3-L4决赛
-        systems_result = await self.db.execute(select(LeagueSystem))
-        systems = systems_result.scalars().all()
-
-        for system in systems:
-            # 获取该体系的所有联赛
-            leagues_result = await self.db.execute(
-                select(League).where(League.system_id == system.id)
-            )
-            leagues = leagues_result.scalars().all()
-
-            l1 = next((l for l in leagues if l.level == 1), None)
-            l2 = next((l for l in leagues if l.level == 2), None)
-            l3_leagues = [l for l in leagues if l.level == 3]
-            l4_leagues = [l for l in leagues if l.level == 4]
-
-            if not l1 or not l2 or len(l3_leagues) < 2 or len(l4_leagues) < 4:
-                continue
-
-            l3a, l3b = sorted(l3_leagues, key=lambda x: x.name)[:2]
-            l4a, l4b, l4c, l4d = sorted(l4_leagues, key=lambda x: x.name)[:4]
-
-            # 获取积分榜
-            l2_standings = await self._get_league_standings(l2.id, season.id)
-            l3a_standings = await self._get_league_standings(l3a.id, season.id)
-            l3b_standings = await self._get_league_standings(l3b.id, season.id)
-
-            sys_name = system.name  # 使用中文名（东区、西区等）
-
-            # 创建L2-L3决赛：L2倒数第(relegation_spots+1)名 vs L3预赛胜者
-            l2_playoff_idx = -(l2.relegation_spots + 1) if l2.relegation_spots > 0 else None
-            l3_key = f"{sys_name}_L3"
-            l3_winner = winners.get(l3_key)
-            if l2_playoff_idx is not None and len(l2_standings) >= abs(l2_playoff_idx) and l3_winner:
-                    fixture = Fixture(
-                        season_id=season.id,
-                        fixture_type=FixtureType.PLAYOFF,
-                        season_day=final_playoff_day,
-                        scheduled_at=final_kickoff,
-                        round_number=2,
-                        league_id=None,
-                        cup_competition_id=None,
-                        cup_group_name=None,
-                        cup_stage=f"F_L2L3_{system.code[:8]}",
-                        home_team_id=l2_standings[l2_playoff_idx].team_id,
-                        away_team_id=l3_winner,
-                        status=FixtureStatus.SCHEDULED
-                    )
-                    self.db.add(fixture)
-                    fixtures.append(fixture)
-
-            # 创建L3-L4决赛1：L3A倒数第(relegation_spots+1)名 vs L4A-B预赛胜者
-            l3a_playoff_idx = -(l3a.relegation_spots + 1) if l3a.relegation_spots > 0 else None
-            l4ab_key = f"{sys_name}_L4AB"
-            l4ab_winner = winners.get(l4ab_key)
-            if l3a_playoff_idx is not None and len(l3a_standings) >= abs(l3a_playoff_idx) and l4ab_winner:
-                if l4ab_winner:
-                    fixture = Fixture(
-                        season_id=season.id,
-                        fixture_type=FixtureType.PLAYOFF,
-                        season_day=final_playoff_day,
-                        scheduled_at=final_kickoff,
-                        round_number=2,
-                        league_id=None,
-                        cup_competition_id=None,
-                        cup_group_name=None,
-                        cup_stage=f"F_L3AL4_{system.code[:8]}",
-                        home_team_id=l3a_standings[l3a_playoff_idx].team_id,
-                        away_team_id=l4ab_winner,
-                        status=FixtureStatus.SCHEDULED
-                    )
-                    self.db.add(fixture)
-                    fixtures.append(fixture)
-
-            # 创建L3-L4决赛2：L3B倒数第(relegation_spots+1)名 vs L4C-D预赛胜者
-            l3b_playoff_idx = -(l3b.relegation_spots + 1) if l3b.relegation_spots > 0 else None
-            l4cd_key = f"{sys_name}_L4CD"
-            l4cd_winner = winners.get(l4cd_key)
-            if l3b_playoff_idx is not None and len(l3b_standings) >= abs(l3b_playoff_idx) and l4cd_winner:
-                if l4cd_winner:
-                    fixture = Fixture(
-                        season_id=season.id,
-                        fixture_type=FixtureType.PLAYOFF,
-                        season_day=final_playoff_day,
-                        scheduled_at=final_kickoff,
-                        round_number=2,
-                        league_id=None,
-                        cup_competition_id=None,
-                        cup_group_name=None,
-                        cup_stage=f"F_L3BL4_{system.code[:8]}",
-                        home_team_id=l3b_standings[l3b_playoff_idx].team_id,
-                        away_team_id=l4cd_winner,
-                        status=FixtureStatus.SCHEDULED
-                    )
-                    self.db.add(fixture)
-                    fixtures.append(fixture)
-
-        await self.db.commit()
-        return fixtures
-
-    async def _get_league_standings(self, league_id: str, season_id: str):
-        """获取联赛积分榜"""
-        from app.models.league import LeagueStanding
-        result = await self.db.execute(
-            select(LeagueStanding).where(
-                and_(
-                    LeagueStanding.league_id == league_id,
-                    LeagueStanding.season_id == season_id
-                )
-            ).order_by(LeagueStanding.position)
-        )
-        return list(result.scalars().all())
-
-    async def _process_playoff_results(
-        self,
-        season: Season,
-        promotion_data: Dict
-    ) -> Dict[str, List]:
-        """
-        处理附加赛结果，确定最终升降级名单
-
-        附加赛规则：
-        - L1-L2: L1第7 vs L2第2，胜者升级/保级，败者降级/留级
-        - L2-L3: L2第6 vs L3预赛胜者，胜者升级/保级，败者降级/留级
-        - L3-L4: L3第6 vs L4预赛胜者，胜者升级/保级，败者降级/留级
-        """
-        auto_promotions = list(promotion_data.get('auto_promotions', []))
-        auto_relegations = list(promotion_data.get('auto_relegations', []))
-
-        #  playoff_promotions 和 playoff_relegations 用于存储附加赛产生的升降级
-        playoff_promotions = []
-        playoff_relegations = []
-
-        template = get_default_format().season
-        final_playoff_day = template.playoff_days[1] if len(template.playoff_days) > 1 else 23
-
-        # 获取附加赛决赛结果
-        result = await self.db.execute(
-            select(Fixture).where(
-                and_(
-                    Fixture.season_id == season.id,
-                    Fixture.fixture_type == FixtureType.PLAYOFF,
-                    Fixture.season_day == final_playoff_day,
-                    Fixture.status == FixtureStatus.FINISHED
-                )
-            )
-        )
-        day23_fixtures = result.scalars().all()
-
-        # 获取所有联赛信息
-        from sqlalchemy.orm import selectinload
-        result = await self.db.execute(
-            select(League).options(selectinload(League.system))
-        )
-        leagues = {l.id: l for l in result.scalars().all()}
-
-        # 获取所有球队信息
-        result = await self.db.execute(select(Team))
-        teams = {t.id: t for t in result.scalars().all()}
-
-        # 建立联赛层级映射 {league_id: level}
-        league_levels = {l.id: l.level for l in leagues.values()}
-
-        for fixture in day23_fixtures:
-            # 确定胜者
-            if fixture.home_score > fixture.away_score:
-                winner_id = fixture.home_team_id
-                loser_id = fixture.away_team_id
-            elif fixture.away_score > fixture.home_score:
-                winner_id = fixture.away_team_id
-                loser_id = fixture.home_team_id
-            else:
-                # 平局按主队获胜
-                winner_id = fixture.home_team_id
-                loser_id = fixture.away_team_id
-
-            winner_team = teams.get(winner_id)
-            loser_team = teams.get(loser_id)
-
-            if not winner_team or not loser_team:
-                continue
-
-            # 根据球队当前所在联赛层级确定升降级
-            winner_level = league_levels.get(winner_team.current_league_id, 0)
-            loser_level = league_levels.get(loser_team.current_league_id, 0)
-
-            stage = fixture.cup_stage or ""
-
-            # L1-L2附加赛: L1第7(主队, level=1) vs L2第2(客队, level=2)
-            # L2第2胜则升级, L1第7败则降级
-            if "L1-L2" in stage or "超级-甲级" in stage or "超级联赛-甲级联赛" in stage:
-                # L2球队(低级别)获胜 -> 升级
-                if winner_level > loser_level:  # winner是L2球队
-                    # 找到L1联赛(需要知道是哪个L1)
-                    l1_league = next((l for l in leagues.values() if l.level == 1 and loser_team.current_league_id == l.id), None)
-                    l2_league = next((l for l in leagues.values() if l.level == 2 and winner_team.current_league_id == l.id), None)
-                    if l1_league and l2_league:
-                        playoff_promotions.append((winner_id, l2_league.id, l1_league.id))
-                        playoff_relegations.append((loser_id, l1_league.id, l2_league.id))
-                else:  # L1球队获胜，保级成功，不需要额外处理
-                    pass
-
-            # L2-L3附加赛: L2第6(主队, level=2) vs L3预赛胜者(客队, level=3)
-            # L3球队获胜 -> 升级, L2第6败则降级
-            elif "L2L3" in stage:
-                if winner_level > loser_level:  # winner是L3球队
-                    l2_league = next((l for l in leagues.values() if l.level == 2 and loser_team.current_league_id == l.id), None)
-                    l3_league = next((l for l in leagues.values() if l.level == 3 and winner_team.current_league_id == l.id), None)
-                    if l2_league and l3_league:
-                        playoff_promotions.append((winner_id, l3_league.id, l2_league.id))
-                        playoff_relegations.append((loser_id, l2_league.id, l3_league.id))
-
-            # L3-L4附加赛: L3第6(主队, level=3) vs L4预赛胜者(客队, level=4)
-            # L4球队获胜 -> 升级, L3第6败则降级
-            elif "L3AL4" in stage or "L3BL4" in stage:
-                if winner_level > loser_level:  # winner是L4球队
-                    l3_league = next((l for l in leagues.values() if l.level == 3 and loser_team.current_league_id == l.id), None)
-                    l4_league = next((l for l in leagues.values() if l.level == 4 and winner_team.current_league_id == l.id), None)
-                    if l3_league and l4_league:
-                        playoff_promotions.append((winner_id, l4_league.id, l3_league.id))
-                        playoff_relegations.append((loser_id, l3_league.id, l4_league.id))
-
-        # 合并所有升降级
-        final_promotions = auto_promotions + playoff_promotions
-        final_relegations = auto_relegations + playoff_relegations
-
-        return {
-            'final_promotions': final_promotions,
-            'final_relegations': final_relegations,
-            'playoff_promotions': playoff_promotions,
-            'playoff_relegations': playoff_relegations
-        }
-
-    # =====================================================================
-    # Transfer market event handlers
-    # =====================================================================
 
     async def _handle_transfer_offer_expires(self, event: GameEvent) -> Dict:
         """TRANSFER_OFFER_EXPIRES: 处理过期报价"""

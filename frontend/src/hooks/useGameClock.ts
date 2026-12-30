@@ -86,7 +86,7 @@ export function useGameClock(): ClockState {
         nextDate = base.virtualNow
       }
 
-      setState(prev => ({
+      setState(prev => prev.virtualNow.getTime() === nextDate.getTime() ? prev : ({
         ...prev,
         virtualNow: nextDate,
       }))

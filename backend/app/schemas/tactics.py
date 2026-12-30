@@ -245,3 +245,10 @@ class TeamTacticsUpdate(BaseSchema):
         if len(v) > 5:
             raise ValueError("替补席最多 5 人")
         return v
+
+    @model_validator(mode="after")
+    def validate_distinct_players(self):
+        places = self.lineup_player_ids + self.bench_player_ids
+        if len(set(places)) != len(places):
+            raise ValueError("首发与替补名单中不得重复安排球员")
+        return self

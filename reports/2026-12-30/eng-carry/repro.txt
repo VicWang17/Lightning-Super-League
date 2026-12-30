@@ -1,0 +1,1 @@
+    keeper_audit_test.go:169: unreconciled shot: {Game:25 Tick:40504 Side:1 Age:5 React:5 Dive:-1 Contact:0 Action:header Path:unknown Result:save Distance:5.139 Angle:0.738 Pace:0 Depth:2.654 Offset:0.239 Gap:1.259 Face:0 Clear:0 KeeperV:3.004 First:false Header:true Pressed:true Quick:true Frame:false Credited:true Goal:false Save:true Hold:false}

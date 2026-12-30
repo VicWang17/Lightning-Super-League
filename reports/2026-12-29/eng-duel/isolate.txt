@@ -1,0 +1,10 @@
+ok  	match-engine/internal/pitch	7.904s
+cover 1971
+ok  	match-engine/internal/pitch	8.406s
+guard 1750
+ok  	match-engine/internal/pitch	10.040s
+choice 1596
+ok  	match-engine/internal/pitch	11.331s
+flanks 1815
+ok  	match-engine/internal/pitch	12.566s
+scan 1793

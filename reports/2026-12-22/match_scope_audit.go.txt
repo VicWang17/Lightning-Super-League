@@ -1,0 +1,71 @@
+package engine
+
+import (
+	"match-engine/internal/domain"
+	"testing"
+)
+
+func TestScopeSubstitutionAudit(t *testing.T) {
+	sim := NewSimulator(42)
+	h := domain.NewTeamRuntime(buildTeam("home", baseAttrs(), defaultTactics()))
+	a := domain.NewTeamRuntime(buildTeam("away", baseAttrs(), defaultTactics()))
+	ms := &domain.MatchState{Half: 2, Minute: 30, HomeTeam: h, AwayTeam: a, HomeTactical: newTacticalTracking(), AwayTactical: newTacticalTracking()}
+	p := h.PlayerRuntimes[1]
+	p.MatchInjury = &domain.ActiveInjury{}
+	sim.attemptInjurySubstitution(ms, p)
+	t.Log("injury", len(ms.Events), p.Substituted, len(h.BenchRuntimes))
+	a.PlayerRuntimes[1].CurrentStamina = 40
+	sim.doSubstitution(ms, a)
+	n := 0
+	for _, pr := range buildPlayerSnapshots(a) {
+		if pr.OnField {
+			n++
+		}
+	}
+	t.Log("normal substitution", len(ms.Events), ms.Events[len(ms.Events)-1].PlayerID, "onfield snapshot count", n)
+	p2 := a.PlayerRuntimes[2]
+	p2.MatchInjury = &domain.ActiveInjury{}
+	sim.attemptInjurySubstitution(ms, p2)
+	count := map[string]int{}
+	for _, pr := range a.PlayerRuntimes {
+		if !pr.Substituted {
+			count[pr.PlayerID]++
+		}
+	}
+	t.Log("injury after normal", len(ms.Events), ms.Events[len(ms.Events)-1].PlayerID, count)
+}
+
+func TestScopeScoreAudit(t *testing.T) {
+	counts := map[string]int{}
+	for seed := 1; seed <= 1000; seed++ {
+		sim := NewSimulator(uint64(seed))
+		r := sim.Simulate(domain.SimulateRequest{HomeTeam: buildTeam("home", baseAttrs(), defaultTactics()), AwayTeam: buildTeam("away", baseAttrs(), defaultTactics())})
+		counts["goals"] += r.Score.Home + r.Score.Away
+		if r.Score.Home == r.Score.Away {
+			counts["draws"]++
+		}
+		if r.Score.Home+r.Score.Away == 0 {
+			counts["zero"]++
+		}
+		if r.Score.Home+r.Score.Away >= 6 {
+			counts["sixplus"]++
+		}
+		for i, ev := range r.Events {
+			counts[ev.Type]++
+			if ev.Type == "own_goal" {
+				before := r.Events[i-1].Score
+				if ev.Score == nil || before == nil {
+					counts["missing"]++
+					continue
+				}
+				if (ev.PlayerID[:4] == "home" && ev.Score.Home == before.Home+1 && ev.Score.Away == before.Away) || (ev.PlayerID[:4] == "away" && ev.Score.Away == before.Away+1 && ev.Score.Home == before.Home) {
+					counts["same"]++
+					if counts["same"] == 1 {
+						t.Log("seed", seed, "player", ev.PlayerID, "minute", ev.Minute, "before", *before, "after", *ev.Score)
+					}
+				}
+			}
+		}
+	}
+	t.Log(counts)
+}

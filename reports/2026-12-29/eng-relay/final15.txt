@@ -1,0 +1,27 @@
+vet passed
+=== RUN   TestRelayPivot
+--- PASS: TestRelayPivot (0.01s)
+=== RUN   TestRelayChange
+--- PASS: TestRelayChange (0.00s)
+=== RUN   TestRelayGuard
+--- PASS: TestRelayGuard (0.00s)
+=== RUN   TestRelayArchive
+--- PASS: TestRelayArchive (0.25s)
+=== RUN   TestRelaySwitchConditions
+--- PASS: TestRelaySwitchConditions (0.00s)
+=== RUN   TestRelayRecoveryDuty
+--- PASS: TestRelayRecoveryDuty (0.00s)
+=== RUN   TestRelayClosedTurn
+--- PASS: TestRelayClosedTurn (0.00s)
+PASS
+ok  	match-engine/internal/pitch	2.013s
+conditions.csv: OK
+delta.csv: OK
+matches.csv: OK
+overview.csv: OK
+pairs.csv: OK
+panel.csv: OK
+safety.csv: OK
+short.csv: OK
+switches.csv: OK
+turns.csv: OK

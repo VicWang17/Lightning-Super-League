@@ -1,0 +1,28 @@
+{
+  "Completed": 97994,
+  "Contested": 0,
+  "Dead": 505,
+  "FirstTimeToTarget": 715,
+  "Gathers": 106683,
+  "LongestLoose": 152,
+  "Loose": 5448,
+  "MaxGather": 12,
+  "OneTouch": 894,
+  "Opponent": 2526,
+  "Other": {
+    "corner": 48,
+    "end": 9,
+    "goal_kick": 44,
+    "half": 2,
+    "miscontrol": 14,
+    "offside": 4,
+    "post": 1,
+    "throw": 383
+  },
+  "Passes": 137992,
+  "ProgressAfter": 1448,
+  "Recovered": 1326,
+  "ShotAfter": 170,
+  "SwitchWide": 3693,
+  "TeamMate": 1091
+}

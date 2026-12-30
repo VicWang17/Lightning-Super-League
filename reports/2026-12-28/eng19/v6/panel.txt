@@ -1,0 +1,10 @@
+=== RUN   TestSpacePanel
+    study_test.go:208: panel 2688 observations
+--- PASS: TestSpacePanel (61.08s)
+PASS
+ok  	match-engine/internal/pitch	61.321s
+=== RUN   TestSpacePanel
+    study_test.go:208: panel 2688 observations
+--- PASS: TestSpacePanel (47.71s)
+PASS
+ok  	match-engine/internal/pitch	48.264s

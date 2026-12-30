@@ -1,0 +1,8 @@
+=== RUN   TestSpacePanel
+    study_test.go:208: panel 2688 observations
+--- PASS: TestSpacePanel (69.74s)
+=== RUN   TestSpaceCompactness
+    study_test.go:208: compactness 768 observations
+--- PASS: TestSpaceCompactness (24.88s)
+PASS
+ok  	match-engine/internal/pitch	94.853s

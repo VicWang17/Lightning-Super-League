@@ -1,0 +1,88 @@
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (28.96s)
+=== RUN   TestFirstShotStyle
+    box_test.go:194: side 0, first shots out of 63, finisher 32 creator 14
+    box_test.go:194: side 1, first shots out of 63, finisher 32 creator 14
+--- PASS: TestFirstShotStyle (0.08s)
+=== RUN   TestFinalAudit
+--- PASS: TestFinalAudit (24.73s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (8.71s)
+=== RUN   TestLineAudit
+--- PASS: TestLineAudit (24.29s)
+=== RUN   TestSweptGeometry
+    qualification_test.go:78: 4096 trajectories, post 242, bar 282, clear 3508
+--- PASS: TestSweptGeometry (0.02s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.02s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 135139,
+          "Corners": 422,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 131,
+          "Games": 128,
+          "Goals": 563,
+          "GroundBounces": 6621,
+          "Headers": 2677,
+          "HighSpeedChanges": 0,
+          "Injuries": 25,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7088981,
+          "LongestExtraWait": 53,
+          "MaxBallSpeed": 27.128373346217938,
+          "MaxPlayerStep": 0.450336603931787,
+          "Offsides": 177,
+          "Red": 11,
+          "Restarts": 10693,
+          "Saves": 506,
+          "Shots": 1604,
+          "Steps": 8727870
+        }
+--- PASS: TestRoundQualification (13.58s)
+=== RUN   TestRelayContests
+--- PASS: TestRelayContests (45.07s)
+=== RUN   TestSpaceActions
+--- PASS: TestSpaceActions (21.52s)
+=== RUN   TestStrideCounters
+    stride_counter_test.go:145: 10029 two-sided windows
+--- PASS: TestStrideCounters (15.01s)
+=== RUN   TestStrideForks
+    stride_fork_test.go:195: 19954 post-contact pairs
+--- PASS: TestStrideForks (15.80s)
+=== RUN   TestStrideCensus
+--- PASS: TestStrideCensus (28.19s)
+=== RUN   TestStyleChoices
+    style_test.go:145: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.330
+    style_test.go:145: scene 0 style 1 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 1.101
+    style_test.go:145: scene 0 style 2 shot/pass/loss/kept [98 15 0 15] release-or-cutoff 2.295
+    style_test.go:145: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.959
+    style_test.go:145: scene 1 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.350
+    style_test.go:145: scene 1 style 1 shot/pass/loss/kept [54 74 0 0] release-or-cutoff 0.496
+    style_test.go:145: scene 1 style 2 shot/pass/loss/kept [67 54 2 5] release-or-cutoff 1.419
+    style_test.go:145: scene 1 style 3 shot/pass/loss/kept [114 14 0 0] release-or-cutoff 0.761
+    style_test.go:145: scene 2 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.354
+    style_test.go:145: scene 2 style 1 shot/pass/loss/kept [80 48 0 0] release-or-cutoff 0.621
+    style_test.go:145: scene 2 style 2 shot/pass/loss/kept [82 44 2 0] release-or-cutoff 0.907
+    style_test.go:145: scene 2 style 3 shot/pass/loss/kept [110 18 0 0] release-or-cutoff 0.669
+    style_test.go:145: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 3 style 1 shot/pass/loss/kept [98 30 0 0] release-or-cutoff 0.298
+    style_test.go:145: scene 3 style 2 shot/pass/loss/kept [112 16 0 0] release-or-cutoff 0.444
+    style_test.go:145: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.350
+    style_test.go:145: scene 4 style 1 shot/pass/loss/kept [114 14 0 0] release-or-cutoff 0.801
+    style_test.go:145: scene 4 style 2 shot/pass/loss/kept [77 46 4 1] release-or-cutoff 1.408
+    style_test.go:145: scene 4 style 3 shot/pass/loss/kept [124 4 0 0] release-or-cutoff 0.786
+--- PASS: TestStyleChoices (1.03s)
+PASS
+=== RUN   TestStrideCensus
+--- PASS: TestStrideCensus (7.16s)
+PASS
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (27.24s)
+PASS
+identical17

@@ -5,7 +5,7 @@ RosterLifecycleService - 球队名单生命周期服务
 职责：
 - 赛季末处理退役、合同到期、自动补员
 - 生成自由市场 listing
-- 维护 roster 人数在 8-15 人之间
+- 维护一线队 12–18 人及至少一名门将
 """
 import random
 from datetime import datetime
@@ -18,6 +18,7 @@ from sqlalchemy import select, func, and_, desc
 from app.models.player import (
     Player,
     PlayerStatus,
+    PlayerPosition,
     ContractType,
     OriginType,
     SquadRole,
@@ -59,8 +60,8 @@ _RETIREMENT_PROBABILITY = {
 class RosterLifecycleService:
     """球队名单生命周期服务"""
 
-    ROSTER_MAX = 18
-    ROSTER_MIN = 8
+    ROSTER_MAX = ContractService.ROSTER_MAX
+    ROSTER_MIN = ContractService.ROSTER_MIN
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -75,7 +76,7 @@ class RosterLifecycleService:
         1. 关闭赛季财务（已由 SEASON_FINANCE_CLOSED 事件处理）
         2. 处理 34+ 球员退役
         3. 处理合同到期未续约 → 创建自由市场 listing
-        4. 对低于 8 人球队执行自动补员
+        4. 检查一线队人数及门将缺额
 
         Returns:
             处理结果统计
@@ -115,7 +116,7 @@ class RosterLifecycleService:
         # 8. 自动补员
         filled = await self._process_auto_fill(current_season_number, season_id)
 
-        await self.db.commit()
+        await self.db.flush()
 
         result = {
             "season_id": season_id,
@@ -153,7 +154,7 @@ class RosterLifecycleService:
 
         retired_count = 0
         for player in players:
-            age = current_season_number + abs(player.birth_offset)
+            age = player.age_at(current_season_number)
             if age < 34:
                 continue
 
@@ -208,7 +209,7 @@ class RosterLifecycleService:
         # 发送退役通知
         if team_id:
             notify = NotificationService(self.db)
-            age = current_season_number + abs(player.birth_offset)
+            age = player.age_at(current_season_number)
             seasons_served = max(1, current_season_number - (player.joined_first_team_season or current_season_number))
             await notify.send_player_retired(
                 team_id=team_id,
@@ -219,7 +220,7 @@ class RosterLifecycleService:
                 seasons_served=seasons_served,
             )
 
-        logger.info(f"Player retired: {player.id} ({player.name}, age={current_season_number + abs(player.birth_offset)})")
+        logger.info(f"Player retired: {player.id} ({player.name}, age={player.age_at(current_season_number)})")
 
     # =====================================================================
     # 合同到期处理
@@ -256,18 +257,24 @@ class RosterLifecycleService:
                     continue
 
                 # 球员变为自由身
-                if player.team_id == contract.team_id:
-                    player.team_id = None
-                    player.contract_type = ContractType.FREE
-                    player.contract_end_season = None
-                    player.wage = Decimal("0")
-                    player.squad_role = SquadRole.NOT_NEEDED
+                if player.team_id != contract.team_id:
+                    # An obsolete record must never list a new club’s player.
+                    continue
+                player.team_id = None
+                player.contract_type = ContractType.FREE
+                player.contract_end_season = None
+                player.wage = Decimal("0")
+                player.squad_role = SquadRole.NOT_NEEDED
+                player.release_clause = None
+                player.wage_ratio = None
+                player.wage_satisfaction = 0
+                player.squad_number = None
 
                 # 创建自由市场 listing（仅对未退役球员）
                 if player.status != PlayerStatus.RETIRED:
                     listing = await self._create_free_agent_listing(
                         player=player,
-                        season_id=contract.season_id or season_id,
+                        season_id=season_id,
                         origin=FreeAgentOrigin.CONTRACT_EXPIRED,
                     )
                     if listing:
@@ -365,7 +372,7 @@ class RosterLifecycleService:
             FreeAgentOrigin.AUTO_GENERATED: Decimal("0.02"),
         }
 
-        age = abs(player.birth_offset)  # 简化，使用相对年龄
+        age = player.age
         if age <= 20:
             age_factor = Decimal("1.15")
         elif age <= 28:
@@ -390,23 +397,19 @@ class RosterLifecycleService:
     # =====================================================================
 
     async def _process_auto_fill(self, current_season_number: int, season_id: str) -> int:
-        """对低于 8 人的球队执行自动补员（设计文档 7.2）
-
-        返回补员总人数。
-        """
-        # 获取所有球队
-        result = await self.db.execute(select(Team))
-        teams = result.scalars().all()
-
+        """在原有青训和市场处理结束后，按正式名单下限核算剩余缺口。"""
+        teams = (await self.db.scalars(select(Team).order_by(Team.id))).all()
         total_filled = 0
         for team in teams:
-            roster_count = await self._get_team_roster_count(team.id)
-            if roster_count >= self.ROSTER_MIN:
-                continue
-
-            needed = self.ROSTER_MIN - roster_count
-            filled = await self._auto_fill_team(team, needed, current_season_number, season_id)
-            total_filled += filled
+            members = await self.contract_service.first_team(team.id, lock=True)
+            keeper = PlayerPosition.GK not in members.values()
+            needed = max(int(keeper), self.ROSTER_MIN - len(members))
+            if len(members) + needed > self.ROSTER_MAX:
+                raise ValueError(f"{team.name} 无法在人数上限内补齐名单，需先处理原名单")
+            if needed:
+                total_filled += await self._auto_fill_team(
+                    team, needed, current_season_number, season_id, require_keeper=keeper,
+                )
 
         await self.db.flush()
         logger.info(f"Auto-filled {total_filled} players across all teams")
@@ -418,22 +421,18 @@ class RosterLifecycleService:
         needed: int,
         current_season_number: int,
         season_id: str,
+        *,
+        require_keeper: bool = False,
     ) -> int:
-        """为单个球队自动补员
-
-        顺序：
-        1. 优先自动签约本队青训营剩余球员
-        2. 若青训不足，从本联赛选秀未中/被放弃池签
-        3. 若仍不足，生成低数值兜底球员
-        """
+        """保留现有最终补员来源，需要门将时从生成属性前指定其位置。"""
         filled = 0
-
-        # TODO: Phase 3/4 实现后补充青训和选秀补员逻辑
-        # 现在直接生成兜底球员
-        for _ in range(needed):
+        names = []
+        for i in range(needed):
             player = self.player_generator.generate_auto_fill_player(
-                team, current_season_number
+                team, current_season_number,
+                position=PlayerPosition.GK if i == 0 and require_keeper else None,
             )
+            names.append(player.name)
             self.db.add(player)
             await self.db.flush()
 
@@ -453,7 +452,7 @@ class RosterLifecycleService:
                 )
                 filled += 1
             except Exception as exc:
-                logger.warning(f"Auto-fill signing failed for team {team.id}: {exc}")
+                raise RuntimeError(f"Auto-fill signing failed for team {team.id}") from exc
 
         if filled > 0:
             logger.info(f"Auto-filled {filled} players for team {team.id}")
@@ -462,7 +461,7 @@ class RosterLifecycleService:
                 team_id=team.id,
                 season_id=season_id,
                 filled_count=filled,
-                player_names=[],
+                player_names=names,
             )
 
         return filled

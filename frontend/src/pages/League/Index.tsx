@@ -21,11 +21,11 @@ function LevelTag({ level }: { level: number }) {
   const labels = LEVEL_LABELS
   return (
     <span className={clsx(
-      'inline-flex items-center px-2 py-0.5 text-[10px] font-black border-2',
-      level === 1 ? 'bg-[#FFC247] text-[#8B5A2B] border-[#1F5F43]' :
-      level === 2 ? 'bg-[#E7F2D4] text-[#173126] border-[#1F5F43]' :
-      level === 3 ? 'bg-[#59C7EE] text-[#173126] border-[#1F5F43]' :
-      'bg-white text-[#466353] border-[#1F5F43]/40'
+      'inline-flex items-center px-2 py-0.5 text-xs font-bold border-2',
+      level === 1 ? 'bg-gold/15 text-gold border-line' :
+      level === 2 ? 'bg-[#E7F2D4] text-ink border-line' :
+      level === 3 ? 'bg-ice text-night border-line' :
+      'bg-panel text-dim border-line'
     )}>
       {labels[level - 1] || `第${level}级别`}
     </span>
@@ -38,7 +38,7 @@ function LeagueCard({ league }: { league: League }) {
       to={`/leagues/${league.id}`}
       className="group block"
     >
-      <div className="fresh-ticket flex items-center gap-4 transition-all hover:-translate-y-0.5 hover:border-solid hover:border-[#1F5F43]">
+      <div className="fresh-ticket flex items-center gap-4 transition-all  hover:border-solid hover:border-ice">
         <div className="flex-shrink-0">
           <LeagueBadge
             systemCode={league.system_code}
@@ -49,18 +49,18 @@ function LeagueCard({ league }: { league: League }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="text-base font-black text-[#173126] group-hover:text-[#1F5F43] transition-colors truncate">
+            <h3 className="text-base font-bold text-ink group-hover:text-mint transition-colors truncate">
               {league.name}
             </h3>
             <LevelTag level={league.level} />
           </div>
-          <div className="flex items-center gap-3 text-xs font-bold text-[#466353]">
+          <div className="flex items-center gap-3 text-xs font-bold text-dim">
             <span>{league.teams_count || 8} 支球队</span>
             <span>·</span>
             <span>14 轮比赛</span>
           </div>
         </div>
-        <ChevronRight className="w-5 h-5 text-[#1F5F43]/40 group-hover:text-[#1F5F43] transition-colors flex-shrink-0" />
+        <ChevronRight className="w-5 h-5 text-dim group-hover:text-mint transition-colors flex-shrink-0" />
       </div>
     </Link>
   )
@@ -74,15 +74,15 @@ function SystemSection({ systemCode, systemName, description }: { systemCode: st
       <div className="flex items-center gap-3 mb-5 pl-5 pr-5">
         <LeagueBadge systemCode={systemCode} size="sm" title={`${systemName} 徽章`} />
         <div>
-          <h2 className="text-xl font-black text-[#173126]">{systemName}</h2>
-          {description && <p className="text-sm font-bold text-[#8B5A2B]">{description}</p>}
+          <h2 className="text-xl font-bold text-ink">{systemName}</h2>
+          {description && <p className="text-sm font-bold text-gold">{description}</p>}
         </div>
       </div>
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-24 bg-[#FFF8DC]/80 animate-pulse border-2 border-dashed border-[#8B5A2B]/30" />
+            <div key={i} className="h-24 bg-field animate-pulse border border-dashed border-gold/40" />
           ))}
         </div>
       ) : (
@@ -125,7 +125,7 @@ function LeagueList() {
     <div className="fresh-page-shell space-y-6">
       <button
         onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1 text-sm font-bold text-[#466353] hover:text-[#173126] transition-colors"
+        className="inline-flex items-center gap-1 text-sm font-bold text-dim hover:text-ink transition-colors"
       >
         <ChevronRight className="w-4 h-4 rotate-180" />
         返回上一页
@@ -139,7 +139,7 @@ function LeagueList() {
       {systemsLoading ? (
         <div className="flex gap-3 mb-6">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={`tab-load-${i}`} className="h-10 w-24 bg-white/70 animate-pulse border-2 border-[#1F5F43]/20" />
+            <div key={`tab-load-${i}`} className="h-10 w-24 bg-panel animate-pulse border border-line" />
           ))}
         </div>
       ) : (
@@ -161,10 +161,10 @@ function LeagueList() {
           <div className="space-y-8">
             {Array.from({ length: 2 }).map((_, i) => (
               <div key={`sys-load-${i}`}>
-                <div className="h-8 w-32 bg-[#FFF8DC]/80 animate-pulse mb-4" />
+                <div className="h-8 w-32 bg-field animate-pulse mb-4" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {Array.from({ length: 4 }).map((_, j) => (
-                    <div key={`card-load-${i}-${j}`} className="h-24 bg-[#FFF8DC]/80 animate-pulse border-2 border-dashed border-[#8B5A2B]/30" />
+                    <div key={`card-load-${i}-${j}`} className="h-24 bg-field animate-pulse border border-dashed border-gold/40" />
                   ))}
                 </div>
               </div>
@@ -182,7 +182,7 @@ function LeagueList() {
         )}
       </div>
 
-      <section className="mt-10 pt-8 border-t-2 border-[#1F5F43]/20">
+      <section className="mt-10 pt-8 border-t border-line">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: '联赛体系', value: 4 },

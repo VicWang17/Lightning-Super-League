@@ -2,16 +2,16 @@
 Free Market API - 自由市场路由
 按设计文档 CONTRACT-YOUTH-CLOSED-LOOP-TECH-DESIGN.md 11.3 节实现。
 """
-from datetime import datetime
 from typing import Optional
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, desc
 
 from app.dependencies import get_db, get_current_user
-from app.schemas import BaseSchema, ResponseSchema, PaginatedResponse, ErrorResponse
+from app.schemas import BaseSchema, ResponseSchema, PaginatedResponse
 from app.models import (
     Player,
     PlayerPosition,
@@ -20,11 +20,9 @@ from app.models import (
     FreeAgentOrigin,
     ListingStatus,
     SquadRole,
-    ContractType,
+    Team, User,
 )
-from app.models.transfer import TransferRecord, TransferType
 from app.services.contract_service import ContractService
-from app.services.transfer_service import TransferService
 from app.core.logging import get_logger
 
 router = APIRouter(prefix="/free-market", tags=["自由市场"])
@@ -55,7 +53,8 @@ async def list_free_market(
         select(FreeAgentListing, Player)
         .join(Player, FreeAgentListing.player_id == Player.id)
         .where(FreeAgentListing.status == ListingStatus.ACTIVE)
-        .where(Player.status != PlayerStatus.RETIRED)
+        .where(Player.status != PlayerStatus.RETIRED, Player.team_id.is_(None))
+        .where(Player.deleted_at.is_(None), FreeAgentListing.deleted_at.is_(None))
     )
     
     if position:
@@ -65,9 +64,9 @@ async def list_free_market(
     if max_ovr:
         query = query.where(Player.ovr <= max_ovr)
     if min_age:
-        query = query.where(Player.birth_offset <= -min_age)
+        query = query.where(Player.age >= min_age)
     if max_age:
-        query = query.where(Player.birth_offset >= -max_age)
+        query = query.where(Player.age <= max_age)
     if origin:
         query = query.where(FreeAgentListing.origin == origin)
     
@@ -93,7 +92,7 @@ async def list_free_market(
             "race": player.race.value,
             "avatar_url": player.avatar_url,
             "position": player.position.value,
-            "age": abs(player.birth_offset),
+            "age": player.age,
             "ovr": player.ovr,
             "potential_letter": player.potential_letter.value,
             "origin": listing.origin.value,
@@ -147,7 +146,7 @@ async def get_free_market_detail(
                 "race": player.race.value,
                 "avatar_url": player.avatar_url,
                 "position": player.position.value,
-                "age": abs(player.birth_offset),
+                "age": player.age,
                 "ovr": player.ovr,
                 "potential_letter": player.potential_letter.value,
                 "abilities": {
@@ -173,9 +172,22 @@ async def get_free_market_detail(
 class FreeMarketSignRequest(BaseSchema):
     """自由市场签约请求"""
     team_id: str
-    years: int
-    wage: Decimal
-    squad_role: SquadRole
+    years: int = Field(ge=1, le=4)
+    wage: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    squad_role: SquadRole = SquadRole.ROTATION
+
+
+async def owned_offer(
+    req: FreeMarketSignRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> FreeMarketSignRequest:
+    owner = await db.scalar(select(Team.user_id).where(
+        Team.id == req.team_id, Team.deleted_at.is_(None)
+    ))
+    if owner != current_user.id:
+        raise HTTPException(status_code=403, detail="只能为自己的球队签约")
+    return req
 
 
 @router.post(
@@ -185,50 +197,30 @@ class FreeMarketSignRequest(BaseSchema):
 )
 async def preview_free_market_signing(
     listing_id: str,
-    req: FreeMarketSignRequest,
+    req: FreeMarketSignRequest = Depends(owned_offer),
     db: AsyncSession = Depends(get_db),
 ):
     """预览自由市场签约（含签字费）"""
-    result = await db.execute(
-        select(FreeAgentListing).where(
-            and_(
-                FreeAgentListing.id == listing_id,
-                FreeAgentListing.status == ListingStatus.ACTIVE,
-            )
+    service = ContractService(db)
+    try:
+        listing, player, finance, kind = await service.free_agent_offer(listing_id, req.team_id)
+        preview = await service.preview_contract_offer(
+            player_id=player.id, team_id=req.team_id, contract_type=kind,
+            years=req.years, wage=req.wage, squad_role=req.squad_role,
         )
-    )
-    listing = result.scalar_one_or_none()
-    if not listing:
-        return ResponseSchema(success=False, message="Listing 不存在或已失效", code=404)
-    
-    contract_service = ContractService(db)
-    contract_type = (
-        ContractType.ROOKIE
-        if listing.origin == FreeAgentOrigin.ACADEMY_RELEASED
-        else ContractType.NORMAL
-    )
-    preview = await contract_service.preview_contract_offer(
-        player_id=listing.player_id,
-        team_id=req.team_id,
-        contract_type=contract_type,
-        years=req.years,
-        wage=req.wage,
-        squad_role=req.squad_role,
-    )
-    
-    # 获取球队余额
-    from app.models.team import TeamFinance
-    finance_result = await db.execute(
-        select(TeamFinance.balance).where(TeamFinance.team_id == req.team_id)
-    )
-    balance = finance_result.scalar_one_or_none() or Decimal("0")
-    
-    preview_dict = preview.to_dict()
-    preview_dict["signing_fee"] = float(listing.signing_fee)
-    preview_dict["balance_after_fee"] = float(balance - listing.signing_fee)
-    preview_dict["can_pay_signing_fee"] = balance >= listing.signing_fee
-    
-    return ResponseSchema(success=True, data=preview_dict)
+    except ValueError as exc:
+        return ResponseSchema(success=False, message=str(exc), code=400)
+
+    error = service.signing_balance_error(finance.balance, listing.signing_fee)
+    if error:
+        preview.can_submit = False
+        preview.warnings.append(error)
+    return ResponseSchema(success=True, data={
+        **preview.to_dict(),
+        "signing_fee": float(listing.signing_fee),
+        "balance_after_fee": float(finance.balance - listing.signing_fee),
+        "can_pay_signing_fee": finance.balance >= listing.signing_fee,
+    })
 
 
 @router.post(
@@ -238,74 +230,22 @@ async def preview_free_market_signing(
 )
 async def sign_free_market_player(
     listing_id: str,
-    req: FreeMarketSignRequest,
+    req: FreeMarketSignRequest = Depends(owned_offer),
     db: AsyncSession = Depends(get_db),
 ):
     """签约自由市场球员"""
-    result = await db.execute(
-        select(FreeAgentListing).where(
-            and_(
-                FreeAgentListing.id == listing_id,
-                FreeAgentListing.status == ListingStatus.ACTIVE,
-            )
-        )
-    )
-    listing = result.scalar_one_or_none()
-    if not listing:
-        return ResponseSchema(success=False, message="Listing 不存在或已失效", code=404)
-    
-    contract_service = ContractService(db)
-    contract_type = (
-        ContractType.ROOKIE
-        if listing.origin == FreeAgentOrigin.ACADEMY_RELEASED
-        else ContractType.NORMAL
-    )
-    source = "rookie_market" if listing.origin == FreeAgentOrigin.ACADEMY_RELEASED else "free_market"
-    
     try:
-        contract = await contract_service.sign_free_agent(
-            player_id=listing.player_id,
-            team_id=req.team_id,
-            years=req.years,
-            wage=req.wage,
-            squad_role=req.squad_role,
-            signing_fee=listing.signing_fee,
-            contract_type=contract_type,
-            source=source,
+        contract = await ContractService(db).sign_free_agent(
+            listing_id=listing_id, team_id=req.team_id, years=req.years,
+            wage=req.wage, squad_role=req.squad_role,
         )
-        
-        # 更新 listing
-        listing.status = ListingStatus.SIGNED
-        listing.signed_team_id = req.team_id
+    except ValueError as exc:
+        return ResponseSchema(success=False, message=str(exc), code=400)
 
-        # 写入转会记录（近期市场展示用）
-        player = await db.get(Player, listing.player_id)
-        if player:
-            record = TransferRecord(
-                player_id=player.id,
-                from_team_id=None,
-                to_team_id=req.team_id,
-                season_id=contract.season_id,
-                transfer_type=TransferType.FREE_MARKET_SIGNING,
-                amount=listing.signing_fee,
-                market_value_snapshot=player.market_value or Decimal("0"),
-                source_listing_id=None,
-                completed_at=datetime.utcnow(),
-                is_public=True,
-            )
-            db.add(record)
-
-        await db.commit()
-
-        return ResponseSchema(
-            success=True,
-            data={
-                "contract_id": contract.id,
-                "player_id": listing.player_id,
-                "team_id": req.team_id,
-                "signing_fee": float(listing.signing_fee),
-            },
-        )
-    except ValueError as e:
-        return ResponseSchema(success=False, message=str(e), code=400)
-
+    listing = await db.get(FreeAgentListing, listing_id)
+    return ResponseSchema(success=True, data={
+        "contract_id": contract.id,
+        "player_id": contract.player_id,
+        "team_id": contract.team_id,
+        "signing_fee": float(listing.signing_fee),
+    })

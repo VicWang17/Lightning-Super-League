@@ -1,0 +1,44 @@
+# Isolated system-clock observation and a separate design calculation.
+from datetime import datetime, timedelta
+from unittest.mock import AsyncMock
+from app.services import game_clock_state as clocks
+
+@pytest.mark.asyncio
+async def test_resume_clock(db, monkeypatch):
+    class Time(datetime):
+        reading = datetime(2026,12,22,18,0)  # 02:00 Beijing time next day
+        @classmethod
+        def utcnow(cls):
+            return cls.reading
+    monkeypatch.setattr(clocks,'datetime',Time)
+    monkeypatch.setattr(clocks,'cache_set_json',AsyncMock())
+    monkeypatch.setattr(clocks,'cache_get_json',AsyncMock(return_value=None))
+    clock = clocks.GameClockStateService(db)
+    await clock.set_mode('realtime')
+    frozen = await clock.set_mode('paused')
+    before = clock.compute_now(frozen)
+    Time.reading += timedelta(minutes=20)
+    print('paused elapsed',clock.compute_now(frozen)-before)
+    live = await clock.set_mode('realtime')
+    print('realtime elapsed after resume',clock.compute_now(live)-before)
+
+def remaining_deadline(deadline, intervals):
+    # Proposed rule for an existing action window. Replay from original deadline.
+    covered_until=None
+    for start, end in sorted(intervals):
+        if covered_until is not None:
+            start=max(start,covered_until)
+        if start < end and start < deadline:
+            deadline += end-start
+            covered_until=end
+    return deadline
+
+@pytest.mark.parametrize('original,intervals,expected',[
+    (119,[(120,140)],119), (120,[(120,140)],120),
+    (125,[(120,140)],145), (180,[(120,140)],200),
+    (125,[(120,140),(120,140)],145),
+    (125,[(120,140),(130,150)],155),
+    (125,[(142,150),(120,140)],153),
+])
+def test_action_window_examples(original,intervals,expected):
+    assert remaining_deadline(original,intervals)==expected

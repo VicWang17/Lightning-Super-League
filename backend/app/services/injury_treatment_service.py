@@ -120,7 +120,7 @@ class InjuryTreatmentService:
         执行治疗：扣款、更新伤病、写入流水。
         在事务内执行，需由调用方 commit。
         """
-        player = await self._get_player(player_id)
+        player = await self._get_player(player_id, lock=True)
         if not player or player.team_id != team_id:
             raise ValueError("球员不存在或不属于该球队")
 
@@ -182,7 +182,8 @@ class InjuryTreatmentService:
         if not team_finance:
             raise ValueError("球队财务不存在")
 
-        if team_finance.balance < cash_pay:
+        # The reserve only classifies the expense. It is not another cash account.
+        if team_finance.balance < medical_cost:
             raise ValueError("球队余额不足以支付医疗费用")
 
         # 1. 扣余额
@@ -538,12 +539,18 @@ class InjuryTreatmentService:
     # 数据访问辅助
     # =====================================================================
 
-    async def _get_player(self, player_id: str) -> Optional[Player]:
-        result = await self.db.execute(select(Player).where(Player.id == player_id))
+    async def _get_player(self, player_id: str, lock: bool = False) -> Optional[Player]:
+        query = select(Player).where(Player.id == player_id)
+        if lock:
+            query = query.with_for_update().execution_options(populate_existing=True)
+        result = await self.db.execute(query)
         return result.scalar_one_or_none()
 
     async def _get_team_finance(self, team_id: str) -> Optional[TeamFinance]:
-        result = await self.db.execute(select(TeamFinance).where(TeamFinance.team_id == team_id))
+        result = await self.db.execute(
+            select(TeamFinance).where(TeamFinance.team_id == team_id)
+            .with_for_update().execution_options(populate_existing=True)
+        )
         return result.scalar_one_or_none()
 
     async def _get_or_create_team_season_finance(

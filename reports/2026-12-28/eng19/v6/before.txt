@@ -1,0 +1,13 @@
+--- FAIL: TestReceiverDoesNotBacktrack (0.00s)
+    space_test.go:47: runner at {42 27} is being sent back to {40.1300251757823 23.25103693084982}
+    space_test.go:47: runner at {22 27} is being sent back to {23.869974824217703 23.25103693084982}
+--- FAIL: TestNoBlindStep (0.00s)
+    space_test.go:62: no pressure on the passer but trap ordered an advance of 1.06m
+    space_test.go:62: no pressure on the passer but trap ordered an advance of 1.06m
+--- FAIL: TestOpenLoftCanBeTakenDown (0.00s)
+    space_test.go:80: unopposed, dropping pass was redirected instead of controlled: {P:{X:44.04519348818923 Y:25.279999920302252} V:{X:8.881851486519674 Y:-5.6892679547571} Z:2.03855 VZ:-0.6430000000000007 Owner:-1 Last:7 Intended:-1 Launched:201 Flight:head Bounces:0 Offside:false}
+--- FAIL: TestHeadWithSupport (0.00s)
+    space_test.go:94: tightly screened header ignored open central team-mate: {P:{X:53 Y:28} V:{X:12.670195961471224 Y:-12.443673246507476} Z:1.85 VZ:0 Owner:-1 Last:7 Intended:-1 Launched:200 Flight:shot Bounces:0 Offside:false}
+FAIL
+FAIL	match-engine/internal/pitch	0.840s
+FAIL

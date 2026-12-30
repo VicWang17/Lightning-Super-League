@@ -49,18 +49,19 @@ class CupProgressionService:
         """Return authoritative winner for a knockout fixture."""
         from app.models.match_result import MatchResult as EngineMatchResult
 
-        result = await self.db.execute(
-            select(EngineMatchResult).where(EngineMatchResult.fixture_id == fixture.id)
+        winner = await self.db.scalar(
+            select(EngineMatchResult.winner_team_id).where(EngineMatchResult.fixture_id == fixture.id)
         )
-        engine_result = result.scalar_one_or_none()
-        if engine_result and engine_result.winner_team_id:
-            return engine_result.winner_team_id
+        if winner:
+            if winner not in (fixture.home_team_id, fixture.away_team_id):
+                raise ValueError(f"Invalid winner for knockout {fixture.id}")
+            return winner
         if fixture.home_score > fixture.away_score:
             return fixture.home_team_id
         if fixture.away_score > fixture.home_score:
             return fixture.away_team_id
-        return fixture.home_team_id
-    
+        raise ValueError(f"Missing shootout winner for knockout {fixture.id}")
+
     # ==================== 小组赛排名计算 ====================
     
     async def calculate_group_standings(self, cup_group: CupGroup, season_id: str) -> List[GroupStanding]:
@@ -155,7 +156,7 @@ class CupProgressionService:
             
             group_results[group.name] = qualified
         
-        await self.db.commit()
+        await self.db.flush()
         return group_results
     
     # ==================== 淘汰赛对阵生成 ====================
@@ -263,7 +264,7 @@ class CupProgressionService:
         
         competition.current_round = group_rounds + 1
         
-        await self.db.commit()
+        await self.db.flush()
         return created_count
     
     async def fill_next_knockout_round(
@@ -346,7 +347,7 @@ class CupProgressionService:
         
         competition.current_round = next_cup_round
         
-        await self.db.commit()
+        await self.db.flush()
         return created_count
     
     # ==================== 杰尼杯晋级（体系内杯赛）====================
@@ -418,7 +419,7 @@ class CupProgressionService:
                 created_count += 1
         
         competition.current_round = 2
-        await self.db.commit()
+        await self.db.flush()
         return created_count
     
     async def fill_jenny_cup_next_round(
@@ -488,5 +489,5 @@ class CupProgressionService:
                 created_count += 1
         
         competition.current_round = next_round
-        await self.db.commit()
+        await self.db.flush()
         return created_count

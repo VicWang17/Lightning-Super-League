@@ -1,0 +1,5 @@
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 311656 events, 92851/131886 completed, 440 first time, 11862 loose
+--- PASS: TestFirstTouchRound (20.99s)
+PASS
+ok  	match-engine/internal/scorecard	21.670s

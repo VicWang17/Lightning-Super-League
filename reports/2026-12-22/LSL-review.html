@@ -1,0 +1,724 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>闪电超级联赛 · 玩法完成度盘点</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:28px;--green:#12483b;--muted:#597069;--paper:#f8f9f5}
+body{margin:0;background:var(--paper);font:16px/1.82 system-ui,"PingFang SC",sans-serif;color:#243732}
+header{background:var(--green);color:white;border-top:6px solid #c4ed7d}
+.banner,.page{max-width:1320px;margin:auto;padding:0 4vw}
+.banner{padding-block:44px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+svg{width:218px;max-width:25%;color:#bce97c}
+h1{font-size:clamp(32px,3.1vw,50px);margin:7px 0 12px;line-height:1.35;letter-spacing:.03em}
+small{color:#c9ed9b;letter-spacing:.17em;font:bold 13px ui-monospace,monospace}
+.meta{color:#c9dfd8;font-size:14px}
+.page{display:grid;grid-template-columns:226px minmax(0,1fr);gap:4vw;align-items:start;margin-top:34px}
+nav{position:sticky;top:20px;display:grid;gap:4px;font-size:14px}
+nav a{display:flex;gap:13px;align-items:baseline;text-decoration:none;color:#425b53;border-radius:6px;padding:7px 8px}
+nav b{font:600 13px ui-monospace,monospace;color:#5d7c71}
+nav a:hover,nav a.sel{background:#e1eedf;color:#104739;font-weight:650}
+nav a.sel b{color:#226749}
+nav small{color:#517267;margin:6px 8px 10px}
+a{color:#09654e;text-underline-offset:3px;text-decoration-color:#89b7a2}
+main{min-width:0;padding-bottom:80px}
+section{border-bottom:1px solid #d7e0d8;padding-bottom:28px;margin-bottom:37px}
+h2,h3,strong{color:#123f34}h2{font-size:26px;line-height:1.4;display:flex;align-items:center;gap:12px}
+h2 i{font:600 16px ui-monospace,monospace;background:#caec93;border-radius:5px;padding:6px 8px}
+h3{font-size:20px;margin:30px 0 10px}
+.intro{font-size:19px;margin:0 0 24px}
+.scroll{overflow:auto;border:1px solid #d6e0d6;border-radius:10px;margin:16px 0 22px;background:#fff}
+table{width:100%;border-spacing:0;font-size:14.5px;line-height:1.7}
+th,td{text-align:left;padding:12px 14px;vertical-align:top;border-bottom:1px solid #e0e7de}
+th{background:#1b5144;color:white;font-weight:550;white-space:nowrap}
+td:first-child{font-weight:600;color:#20483f;min-width:130px}
+tr:nth-child(even){background:#f2f6f0}tr:last-child td{border:none}tbody tr:hover{background:#edf7da}
+#s03 td:not(:first-child),#s08 td:nth-child(2),#summary td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+#s08 tr:has(strong){background:#e1f0d4}
+code{font: .88em ui-monospace,monospace;overflow-wrap:anywhere;background:#e7eee8;padding:2px 4px;border-radius:4px}
+li{margin:12px 0}ol,ul{padding-left:1.55em}li::marker{color:#267a5e;font-weight:bold}
+@media(max-width:940px){.page{display:block}nav{position:static;grid-template-columns:1fr 1fr;margin-bottom:26px;font-size:13px}nav small{display:none}nav a{padding:3px;gap:7px}svg{display:none}.banner{padding-block:28px}table{min-width:590px}h2{font-size:22px}.intro{font-size:17px}}
+@media print{nav,svg{display:none}.page{display:block;padding:0}body,table{font-size:10pt}h2,h3{break-after:avoid}tr{break-inside:avoid}.scroll{overflow:visible}header,th,small,.meta{color:#183d31;background:white}.banner{padding:12px 0}h1{font-size:25px}section{margin-bottom:10px;padding-bottom:5px}}
+#v1 table{min-width:620px}#v1 th{white-space:normal}#v1 td{overflow-wrap:anywhere}#v1 td:nth-child(2){min-width:100px}#v1 td:nth-child(3){min-width:80px}#v1 h2{margin-top:0}
+@media print{#v1 table{min-width:0}#v1 td{min-width:0!important}}
+</style>
+<header id="top"><div class="banner"><div><small>LIGHTNING SUPER LEAGUE　/　2026</small><h1>闪电超级联赛 · 玩法完成度盘点</h1><div class="meta">策划与开发复盘　 ·　2026.12.22　 ·　master / 3903678</div></div>
+<svg viewBox="0 0 222 142" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="218" height="138" rx="4"/><path d="M111 2v138M2 33h34v76H2m218-76h-34v76h34M2 54h13v34H2m218-34h-13v34h13"/><circle cx="111" cy="71" r="26"/><path fill="currentColor" d="m117 48-19 27h12l-6 19 21-27h-13z"/></svg></div></header>
+<div class="page"><nav><small>CONTENTS</small><a href="#v1"><b>V1</b>首版复核与排期</a><a href="#summary"><b>00</b>原异步测试范围</a><a href="#s01"><b>01</b>夏天停在哪一步</a><a href="#s02"><b>02</b>先看一个经理的一季</a><a href="#s03"><b>03</b>历史存档透露了什么</a><a href="#s04"><b>04</b>球员、合同与训练</a><a href="#s05"><b>05</b>转会与财务</a><a href="#s06"><b>06</b>比赛、战术与赛事</a><a href="#s07"><b>07</b>常被漏掉的玩家体验与运行条件</a><a href="#s08"><b>08</b>原异步测试估算</a><a href="#s09"><b>09</b>怎样验收真的闭环</a><a href="#s10"><b>10</b>验证记录与复查材料</a></nav><main><section id="v1"><h2><i>V1</i>首版范围复核与剩余工作量</h2>
+<p>2026-12-22 · master 3903678 · <a href="../../design/GAME-SCOPE.md">十二章总纲</a> · <a href="../../TODO.md">任务与验收</a> · <a href="README.md">夏季版本原始复盘</a></p>
+<p><strong>第一个值得验收的成果是让两位经理用同一份存档跨过一个完整赛季，钱、人、指令和赛果都能对上。</strong> 现有赛程、单场推演、交易与训练服务值得保留。初始合同、失败扣费和训练覆盖仍可复现，现阶段不建议让玩家在永久世界中积累资产。</p>
+<h3>结论与估算口径</h3>
+<p>按已确认首版，从当前代码到首版候选预计 <strong>223–408 个有效人日</strong>。一名熟悉项目、兼顾策划开发与自测的全栈开发者，每周 5 个有效人日，约 45–82 个工作周。区间用于选任务和安排试验，置信度偏低。若要等真人按原速踢完一季，需要观察 28 天，可与其他工作重叠。</p>
+<div class="scroll"><table><thead><tr><th>范围</th><th>额外工作量</th><th>最大的不确定性</th></tr></thead><tbody><tr><td>01–08 经营、赛事与世界运行</td><td>92–163 人日</td><td>跨季一致性、多人同时成交、伤病成长、市场供需、至少十季的经济模拟</td></tr><tr><td>09–12 比赛、直播、3D 和 AI 试战术</td><td>72–136 人日</td><td>位置与动作驱动的推演、原速比赛中途接收指令、并发和断线恢复</td></tr><tr><td>13–16 多人、历史、运营和联合验收</td><td>59–109 人日</td><td>两端交互、永久历史、权限与操作审计、恢复演练和首批真人反馈</td></tr></tbody></table></div>
+<p>估算按功能交付拆分，含相应界面、后端、局部测试及一轮调优，最后一组含联合测试。低值假设服务和页面可复用，推演与前端的事件定义一次跑通。高值考虑一轮引擎、数据或交互返工。未计外部服务审批、长期值守、上线后的持续调参、第二服、B 站 Toy、商业化和未确认扩展。没有套用固定 AI 提效倍数。</p>
+<p>原复盘的 72–121 人日对应异步多人测试，当时没有覆盖原速临场指挥与长期运营。上表已经重估全部首版工作，两版数字不能相加。任务数也不能换算成完成百分比。一条 3D 观赛的工作量可能大于多项查询修复之和。</p>
+<h3>现状与剩余交付</h3>
+<p><a href="../../TODO.md">TODO</a> 共 198 条未勾选记录。扣除 11 条 OPT 历史与范围备注，以及后续开第二服前的 RUN-07，首版映射 186 条，包含 103 项 P0、82 项 P1 和 1 项停用选秀的范围回归。P0 为风险标记，不代表全部已复现。每个编号在下表只归入一个主要交付组。分组代表成本归属，组间有依赖，不要求串行开发。编号如 RUN-01–05 包含首尾。</p>
+<div class="scroll"><table><thead><tr><th>交付</th><th>主要任务</th><th>人日</th><th>当前基础与剩余工作</th></tr></thead><tbody><tr><td>01 可重跑的世界与测试</td><td>RUN-01–05、RUN-08–09、QA-01–03</td><td>9–16</td><td>事件与时钟有基础。修复测试环境，用同一份存档验证跨日、重启、关季。</td></tr><tr><td>02 赛制与跨季</td><td>SEA-01–03、SEA-07–10</td><td>6–11</td><td>联赛已有历史样本。补附加赛、点球判胜、移组和重复颁冠。</td></tr><tr><td>03 球员、名单与合同</td><td>PLR-01–11、PLR-16、PLR-18、PLR-21–22</td><td>12–21</td><td>数据结构可复用。把年龄、合同、续约、解约、人数、退役和隐私做成一致的规则。</td></tr><tr><td>04 属性、成长、训练与医疗</td><td>PLR-12–15、PLR-17、PLR-19–20、TRN-01–11、MED-01–09</td><td>18–31</td><td>已有计算与手排。修复分组覆盖、重复恢复、治疗扣款和停赛，补技能、疲劳及训练周期。</td></tr><tr><td>05 青训与人才循环</td><td>YTH-01–14</td><td>8–14</td><td>有生成和培养。改成 8 选 4、跨季留营、提拔退回、离营筛选，无选秀。</td></tr><tr><td>06 交易与自由球员</td><td>MKT-01–16、MKT-18–19</td><td>16–28</td><td>报价、成交骨架可用。统一资格和账本，补挂牌竞价、谈判、解约金、防输送与个人观察名单。</td></tr><tr><td>07 财政、球场和救助</td><td>FIN-01–05、FIN-08–10、FIN-12–16</td><td>13–23</td><td>已有流水和赞助。重做自动可用资金、每日工资、奢侈税、票务扩建、分期及受限救助。</td></tr><tr><td>08 AI 经营与经济数值研究</td><td>AI-01–02、FIN-06–07、FIN-11</td><td>10–19</td><td>基准样本已有。校准价格、薪资、供需和晋级追赶，跑多策略至少 10 季。修复基础交易另计。</td></tr><tr><td>09 比赛空间模拟与战术</td><td>ENG-01–18</td><td>30–56</td><td>保留 Go 推演积累。连续空间、无球跑动、争抢、门将、技能、伤病换人及战术统计需要系统重做。</td></tr><tr><td>10 原速比赛与临场指挥</td><td>MAT-01–08、MAT-10–11</td><td>20–36</td><td>当前同步返回终场。补会话进度、死球指令、锁阵、文字直播、游客、重连、手机端和历史还原。</td></tr><tr><td>11 电脑端 3D 与球衣</td><td>MAT-09、UX-11</td><td>18–36</td><td>依赖连续坐标与动作时序。含模型、动作、球衣配色、镜头、同步及显示性能。</td></tr><tr><td>12 AI 战术测试</td><td>MAT-12</td><td>4–8</td><td>复用正式引擎，另做试验入口、结果反馈、状态隔离、限流及并发验证。</td></tr><tr><td>13 账号、接管、托管与举报</td><td>ACC-01–07、ACC-09–12</td><td>11–20</td><td>可登录，注册未打通。补邮箱、接队、权限、反多开、长期托管、释放与举报。</td></tr><tr><td>14 荣誉、履历与永久历史</td><td>SEA-04–06、SEA-11–17、PLR-23、UX-04–06、UX-08</td><td>15–27</td><td>有奖项和纪录基础。补任期归属、评奖、名人堂、五季排名、永久快照和分享海报。</td></tr><tr><td>15 经理体验与首版内容</td><td>UX-01–03、UX-07、UX-09–10、UX-12–13、ACC-08、MKT-17、QA-06</td><td>16–30</td><td>复用既有页面。补手机布局、首页、消息、新手百科、队徽图库与编辑审核、俱乐部关注、新闻和回顾。</td></tr><tr><td>16 管理、开服与联合验收</td><td>OPS-01–06、RUN-06、QA-04–05</td><td>17–32</td><td>含后台、运营审计、部署、维护恢复、开服演练、跨系统压力测试及一轮试玩修正。</td></tr></tbody></table></div>
+<h3>哪些结果已经能复现</h3>
+<p>在 Python 3.12 临时测试副本重新执行 <a href="replay.py">replay.py</a>，<a href="observations.py.txt">10 个观察场景</a>均运行结束。这些用例打印现状，未将缺陷当作正确行为。使用内存 SQLite，未写正式存档。</p>
+<div class="scroll"><table><thead><tr><th>复查路径</th><th>当前观察</th><th>修复后的判断</th></tr></thead><tbody><tr><td>开局与续约</td><td>15 人、0 份有效合同。到第 4 季检查，15 人仍留队。提前短约还可能缩短合同</td><td>每名正式球员只有一份有效合同。到期、续约与成为自由身都有唯一结果</td></tr><tr><td>自由签约</td><td>现金 12,000，签字费 3,000，签约失败后只剩 9,000。球员仍未加盟</td><td>失败后资金、名单、报价和合同保持原状，重试不会多扣</td></tr><tr><td>训练与医疗</td><td>两组共 12 人被排成同一项目，批量路径返回 0。无赛日两次调用使剩余伤期从 5 天降至 3 天</td><td>手排分组被实际执行，每名球员同日只恢复一次</td></tr><tr><td>青训与财政</td><td>第 10 季新秀展示 18 岁，另一处按 28 岁计算。青训设 25%，实际两季均按 10%</td><td>同一生日与档位贯穿生成、展示、扣费和成长，按新五档规则验收</td></tr><tr><td>转会</td><td>同一球员可同时有两个有效挂牌。24 人仅一人挂牌的样本报告总数 24，第一页为空</td><td>分页前按可见挂牌过滤。相同挂牌重试只产生一条，卖方有正确操作</td></tr><tr><td>关注与社交</td><td><a href="../../frontend/src/pages/Transfer/Watchlist.tsx#L17">我的关注</a>直接读取公共挂牌前 50 条。未在常规入口查到完整的俱乐部关注与举报闭环</td><td>两名经理看到各自关注项，未挂牌球员可持续跟踪，举报可人工复核</td></tr></tbody></table></div>
+<p>进一步证据见<a href="RELEASE-BALANCE.md">解约样本</a>、<a href="TRANSFER-BALANCE.md">交易压力测试</a>、<a href="TRAINING-BALANCE.md">训练与伤病</a>、<a href="finance_scope_results.txt">财政样本</a>、<a href="permanent_world.py.txt">退役与排行</a>和<a href="award_rules.py.txt">评奖对照</a>。从代码和隔离样本无法断定当前线上行为。W01–W08 均未获得完整通过证据。</p>
+<h3>AI 战术测试与比赛引擎</h3>
+<p>此前的比赛引擎能把阵容、战术推演成终场事件和结果。<a href="../../match-engine/cmd/server/main.go#L85">服务端入口</a>在非即时模式中先等待一个时间间隔，仍在同一次请求里推演到终场。原速比赛必须让尚未发生的比赛过程能受换人和战术指令影响。建议先验证一次前半场保存、中场调整、断线恢复、下半场续跑，再确定 3D 动作数据格式。</p>
+<p>本轮在临时 Go 模块副本使用 <a href="practice_capacity.go.txt">practice_capacity.go.txt</a>。复制 match-engine 下的 go.mod 与 internal，将脚本置于 internal/engine/practice_capacity_test.go，运行以下命令。Go 1.27.5，darwin/arm64，GOMAXPROCS=4。使用相同测试阵容和 1–128 号种子，单任务与四任务交替，各三批，共 768 场计时推演，另有一场预热。</p>
+<p><code>GOMAXPROCS=4 go test ./internal/engine -run &#x27;^TestPracticeCapacity$&#x27; -v -count=1 -timeout 150s</code></p>
+<div class="scroll"><table><thead><tr><th>同时推演数</th><th>每批 128 场耗时（秒）</th><th>每秒完成场次</th><th>单场执行时间 P95（毫秒）</th></tr></thead><tbody><tr><td>1</td><td>4.701 / 4.596 / 4.439</td><td>27.2 / 27.9 / 28.8</td><td>51.1 / 40.6 / 37.1</td></tr><tr><td>4</td><td>1.567 / 1.507 / 1.511</td><td>81.7 / 84.9 / 84.7</td><td>55.8 / 49.7 / 52.6</td></tr></tbody></table></div>
+<p>每批四任务与前一批单任务的终场比分逐种子一致。仅核对比分，没有逐事件比较。128 是每批比赛总数，最大同时推演数是 4。未测网络、持久化、原速指令、空间模拟和浏览器渲染。<strong>据此无法决定每日试赛上限。</strong></p>
+<p>首版容量验证建议在目标环境先跑正式比赛高峰，再逐级加入 AI 试赛。对比直播延迟、临场指令错过死球的次数、试赛等候、错误率、CPU 和内存。一次试赛成功、取消或断线后分别与未试赛的世界对账。正式场受影响时先限制试赛并发，依据真实需求再评估每日限额。具体验收阈值需在实施时确认。</p>
+<h3>复工建议</h3>
+<ol><li><strong>先恢复一条可重复验证的路径。</strong> 用隔离存档验证创建球队、签约失败、手排训练、推进一天和重启。把上述异常改为能判定对错的测试。优先 QA-01、RUN-01/02、QA-03。</li><li><strong>尽早验证最可能改变工期的两件事。</strong> FIN-11 先明确各级购买力、常规支出及追赶时间的衡量办法。ENG-10 和 MAT-03 先对比一场可中断续跑的比赛，测清实时模拟成本。两个结果出来后再估算余量。</li><li><strong>修复后再评价经营平衡。</strong> 交易双边对账、工资按日扣除和人员唯一归属通过后，重跑 256 队三季及多种子十季。历史版 6,297 场与目标三季 6,309 场相差 12 场，应核对附加赛明细。</li><li><strong>首批试玩与正式开服分开验收。</strong> 经批准同服 5–10 人试玩前验证接队、账号权限、交易与故障恢复。首版各项完成后再扩大验证，核对长期档案及首次开服初始化。正式账号与报名衔接、停服裁定等仍需确认，本轮没有执行重置。</li></ol>
+</section>
+<section id="summary"><h2><i>00</i>原始复盘 · 仅计异步测试范围</h2><p>以下保留范围讨论前的实现记录与旧估算，优先采用上方首版复核的结论。</p>
+<p class="intro"><strong>夏天已经做出了能连续运转的足球世界。现在最缺的是让经理的选择在这个世界里算数。</strong> 最值得保留的是赛事编排、比赛推演、结果回写和经营数据结构。当前不适合直接邀请玩家经营长期存档。哪怕只玩一天，手排课可能被覆盖，卖家可能看不到接受按钮，签约失败也可能少钱。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>想达到的状态</th>
+<th>我的判断</th>
+<th align="right">从当前起累计投入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用预置球队看比赛、跑赛季</td>
+<td>夏天有三季运行证据，当前版本需重做基线</td>
+<td align="right">恢复可复测环境约 3–5 人日</td>
+</tr>
+<tr>
+<td>自己认真经营一队，能安全进入下季</td>
+<td>先修球员、钱、训练和交易的一致性</td>
+<td align="right"><strong>27–43 人日</strong></td>
+</tr>
+<tr>
+<td>一小批真人连续玩三季，能理解取舍</td>
+<td>补经营反馈、AI 供需、跨季回归</td>
+<td align="right"><strong>47–76 人日</strong></td>
+</tr>
+<tr>
+<td>开放注册的异步多人测试</td>
+<td>再做接管球队、权限、并发和运行保障</td>
+<td align="right"><strong>72–121 人日</strong></td>
+</tr>
+</tbody></table></div>
+<p>这里的完整闭环按<strong>八人制、单区、异步比赛、真人与 AI 共存</strong>估算。目标是玩家能接队、选策略、付出代价、看到结果、带着后果进入下季。每档包含前一档。按一名熟悉项目的全栈开发者兼策划、每周 5 个有效人日，小规模内测约 9.5–15 周。估算含开发、自测和一轮调参，未含等待真人赛季、实时指挥、商业化和长期运营。它是排期建议，没有用代码量折算完成率。</p>
+</section><section id="s01"><h2><i>01</i>夏天停在哪一步</h2>
+<p>当前工作树在 8 月 11 日的本地提交，盘点开始时无未提交修改。仓库内的远端引用与本地 master 同步，未联网检查远端。另一个本地远端引用 <code>origin/codex/player-storage-cleanup</code> 有一笔独有提交，主线另有 81 笔，未把它混算或合并。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>当时的重点</th>
+<th>今天仍值得用的成果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4–5 月</td>
+<td>联赛、模拟、球员与经营基础</td>
+<td>分离的 Go 引擎、赛季事件、批量测试和数据模型</td>
+</tr>
+<tr>
+<td>6 月，74 笔提交</td>
+<td>战术、球员、训练、青训、纪录、页面重构</td>
+<td>多数系统已有读写服务，UI 覆盖面明显扩张</td>
+</tr>
+<tr>
+<td>6 月 29 日至 7 月 3 日</td>
+<td>市场三标签、签约记录、AI 估值、成长和比赛调参</td>
+<td>当前主要市场入口成形，部分旧入口仍留在路由里</td>
+</tr>
+<tr>
+<td>7 月 8 日</td>
+<td>留下 256 队三季模拟数据</td>
+<td>最有用的一组历史证据，含逐事件日志和逐队 CSV</td>
+</tr>
+<tr>
+<td>8 月 4 日、11 日</td>
+<td>缓存、比赛日并发与恢复、定位球、平衡及 AI 交易</td>
+<td>末次提交新增 AI 对 AI 的直接决策，7 月市场数据不能代表改动后的成交率</td>
+</tr>
+</tbody></table></div>
+<p>原版 <a title="../../design/LSL-PRD-v5.md" href="../../design/LSL-PRD-v5.md">v5 设计</a> 仍写 15 人、选秀和公开拍卖。后续<a title="../../design/TRANSFER-MARKET-PRD.md" href="../../design/TRANSFER-MARKET-PRD.md">转会设计</a>、<a title="../../design/CONTRACT-YOUTH-CLOSED-LOOP-TECH-DESIGN.md" href="../../design/CONTRACT-YOUTH-CLOSED-LOOP-TECH-DESIGN.md">合同与青训设计</a>及运行代码已转向 8–18 人、挂牌谈判、自由市场和新人保护轮。以下优先按当前主线评估。旧路线图的勾选、README 的功能列表、废弃函数里的 TODO 都不能单独作为结论。</p>
+</section><section id="s02"><h2><i>02</i>先看一个经理的一季</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>经理应做的选择</th>
+<th>实际走到哪一步</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>进入世界</td>
+<td>注册、接队、看目标与短板</td>
+<td>开发初始化可给一支真人队，已有账号可登录。注册页提示开发中，注册接口 501，球队创建未实现</td>
+<td>预置可测，公开入口阻断</td>
+</tr>
+<tr>
+<td>第 1 天</td>
+<td>看钱、工资承诺、合同年限，排第一场</td>
+<td>开季发收入、扣青训费，战术能保存。初始合同缺记录，预算窗口却在季中</td>
+<td>决策时点错位</td>
+</tr>
+<tr>
+<td>每个比赛日</td>
+<td>指定首发和主罚者，赛后复盘</td>
+<td>阵容和战术进入引擎，比分、数据、积分、伤停可回写。直播、历史阵容、近期赛果不可靠</td>
+<td>比赛可用，复盘需修</td>
+</tr>
+<tr>
+<td>每晚</td>
+<td>为明天留力或集中强化短板</td>
+<td>训练有成长与伤病结算，手排计划会被默认覆盖，伤病可一天减两天</td>
+<td>经理失去控制</td>
+</tr>
+<tr>
+<td>第 4、8 天起</td>
+<td>看苗子、决定提拔或放弃</td>
+<td>青训刷新、成长和季末流转有实现，详情页签约链断开</td>
+<td>真人提拔阻断</td>
+</tr>
+<tr>
+<td>赛季中</td>
+<td>卖冗员，买缺口，调薪留人</td>
+<td>有报价链和税费结算，页面状态、名单、金额、合同和资金存在多处不一致</td>
+<td>交易不宜带入长期档</td>
+</tr>
+<tr>
+<td>第 15–20 天</td>
+<td>安排下季预算与赞助</td>
+<td>邮件说下季，表单缺赛季 ID，服务实际锁本季方案</td>
+<td>承诺未兑现</td>
+</tr>
+<tr>
+<td>第 21–25 天</td>
+<td>杯赛收官、附加赛、升降级、去留、复盘</td>
+<td>赛事与开新季有链路，合同预警晚于离队，保护轮重复计队，缺完整季报</td>
+<td>世界能续，经理难规划</td>
+</tr>
+</tbody></table></div>
+<p>默认日历见 <a title="../../backend/app/core/formats.py#L54" href="../../backend/app/core/formats.py#L54">formats.py</a> 和 <a title="../../backend/app/core/events.py#L373" href="../../backend/app/core/events.py#L373">events.py</a>。比赛 20 点、训练 22 点、AI 扫市 23 点。建议在排课页明确显示“今晚训练影响下一场”。工资在第 4、8、12、16、20、24 天分六次支付。建议把第 15 天做成一次正式的续约与下季规划日，给经理留下五天处理预算、十天处理去留。</p>
+</section><section id="s03"><h2><i>03</i>历史存档透露了什么</h2>
+<p>我按 <a title="../../backend/reports/closed_loop_fresh_3s/event_results.jsonl" href="../../backend/reports/closed_loop_fresh_3s/event_results.jsonl">逐事件日志</a>、<a title="../../backend/reports/closed_loop_fresh_3s/team_season_metrics.csv" href="../../backend/reports/closed_loop_fresh_3s/team_season_metrics.csv">球队明细</a>、<a title="../../backend/reports/closed_loop_fresh_3s/transfer_metrics.csv" href="../../backend/reports/closed_loop_fresh_3s/transfer_metrics.csv">转会明细</a> 重新汇总，并与 <a title="../../backend/reports/closed_loop_fresh_3s/closed_loop_balance_report.md" href="../../backend/reports/closed_loop_fresh_3s/closed_loop_balance_report.md">7 月原报告</a> 对照。这是旧版的一条世界发展路径，包含 255 支 AI 队和 1 支标记为真人的队。没有证据表明当时有人持续操作它。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th align="right">第 1 季</th>
+<th align="right">第 2 季</th>
+<th align="right">第 3 季</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>联赛踢满 14 场的球队</td>
+<td align="right">256</td>
+<td align="right">256</td>
+<td align="right">256</td>
+</tr>
+<tr>
+<td>各类比赛处理数</td>
+<td align="right">2,099</td>
+<td align="right">2,099</td>
+<td align="right">2,099</td>
+</tr>
+<tr>
+<td>升级 / 降级</td>
+<td align="right">32 / 32</td>
+<td align="right">30 / 30</td>
+<td align="right">33 / 33</td>
+</tr>
+<tr>
+<td>全部球队完成的训练时段</td>
+<td align="right">15,002</td>
+<td align="right">15,002</td>
+<td align="right">15,002</td>
+</tr>
+<tr>
+<td>挂牌 / 报价 / 队间成交</td>
+<td align="right">577 / 188 / 15</td>
+<td align="right">596 / 187 / 0</td>
+<td align="right">597 / 124 / 0</td>
+</tr>
+<tr>
+<td>当季挂牌在采样时仍活跃</td>
+<td align="right">562</td>
+<td align="right">596</td>
+<td align="right">597</td>
+</tr>
+<tr>
+<td>青训生成 / 本队签下</td>
+<td align="right">2,076 / 61</td>
+<td align="right">2,055 / 71</td>
+<td align="right">2,048 / 57</td>
+</tr>
+<tr>
+<td>保护轮处理队次 / 签入人数</td>
+<td align="right">255 / 210</td>
+<td align="right">510 / 226</td>
+<td align="right">765 / 270</td>
+</tr>
+<tr>
+<td>余额中位数，万</td>
+<td align="right">1,388.8</td>
+<td align="right">1,553.9</td>
+<td align="right">1,712.9</td>
+</tr>
+<tr>
+<td>财务 A 级 / 超支球队</td>
+<td align="right">256 / 0</td>
+<td align="right">256 / 0</td>
+<td align="right">256 / 0</td>
+</tr>
+<tr>
+<td>平均工资压力</td>
+<td align="right">22.9%</td>
+<td align="right">24.4%</td>
+<td align="right">28.3%</td>
+</tr>
+<tr>
+<td>各队最强八人均值的中位数</td>
+<td align="right">58</td>
+<td align="right">60.75</td>
+<td align="right">63.5</td>
+</tr>
+<tr>
+<td>医疗干预次数 / 预备金使用</td>
+<td align="right">0 / 0</td>
+<td align="right">0 / 0</td>
+<td align="right">0 / 0</td>
+</tr>
+</tbody></table></div>
+<p><strong>最有用的四个信号</strong></p>
+<ol>
+<li>6,297 场比赛和每季完整的积分榜支持保留赛事主体。升降双方数目相等只证明数量平衡，仍要按球队核对下季落位、杯赛晋级和冠军归属。</li>
+<li>三季只有 14 支不同买家完成过队间交易。6,179 名青训里本队只留了 189 人，约 3.1%，新人保护轮却签走 706 人。经营上值得怀疑的是“等系统分人”可能胜过投入、培养与谈判。需要用当前版本对照实验确认因果。</li>
+<li>余额中位数涨约 23%，最强八人中位数涨 5.5 点，768 个队季全部 A 级，没有超支。收入、人才、免费补强和退出机制需要一起校准。先修合同到期和年龄，否则调低收入会掩盖真实原因。</li>
+<li>历史报告的 815,358 次训练与事件日志的 45,006 个队级时段口径不同。第 1 季季末事件记录 AI 续约 1,019，汇总表的续约或重签仅 46。两者不能混用。建议按球员、合同、交易和事件唯一编号逐笔核账。零条不变量错误不能推导出没有玩法缺陷。</li>
+</ol>
+</section><section id="s04"><h2><i>04</i>球员、合同与训练</h2>
+<p>下文的“复现”指在当前源码上运行隔离场景。“代码”指沿页面、接口和服务检查到的逻辑。“历史”指之前的模拟记录。“建议”是策划取舍，供复工时确认。P0 会让操作失效、损害存档或破坏公平，P1 影响长期策略和反馈，P2 可延后。</p>
+<h3>合同有计算，缺的是可信的去留规则</h3>
+<ul>
+<li><strong>P0 · 复现 · 初始球员可能永不到期。</strong> 运行实际 <code>init_players</code> 为一队生成 15 人，15 个到期字段都在第 1–4 季，生效合同表为 0 行。保持人员不变直接调用第 4 季到期处理，结果 0 到期、0 挂牌、15 人仍在队。这里单测了到期函数，并未把这 15 人完整模拟四季。AI 后续主动续约会补出一部分合同，真人队更容易保留漏网球员。<a title="../../backend/scripts/init_system.py#L309" href="../../backend/scripts/init_system.py#L309">初始化</a> · <a title="../../backend/app/services/roster_lifecycle_service.py#L228" href="../../backend/app/services/roster_lifecycle_service.py#L228">到期查询</a></li>
+<li><strong>P0 · 复现 · 续约能缩短合同。</strong> 在第 1 季先签 4 季，再“续约”1 季，到期从第 4 季变回第 1 季。服务以当前季重算并关闭原合同。若允许提前重签，按钮应明确展示变更前后和补偿。建议普通续约只延长，改薪重签另设确认，避免借此无成本摆脱长约。<a title="../../backend/app/services/contract_service.py#L229" href="../../backend/app/services/contract_service.py#L229">签与续</a></li>
+<li><strong>P0 · 代码 · 到期提醒发晚了。</strong> 当前调用在合同已过期、球员已被处理为自由身之后，却仍发“即将到期”并链接到不存在的 <code>/contracts</code>。建议开季有全队合同表，第 15 和 23 天提醒，离队后发结果单。到期名单需覆盖伤停、挂牌和刚买入者。<a title="../../backend/app/services/roster_lifecycle_service.py#L247" href="../../backend/app/services/roster_lifecycle_service.py#L247">到期批处理</a> · <a title="../../backend/app/services/notification_service.py#L827" href="../../backend/app/services/notification_service.py#L827">信件</a></li>
+<li><strong>P1 · 复现与代码 · 低薪是有代价的。</strong> 降薪样例写入满意度 −3、合同状态分 −4。状态、性格敏感度和临期压力有计算。<a title="../../design/CONTRACT-PLAYER-STATE-SYSTEM-DESIGN.md#L830" href="../../design/CONTRACT-PLAYER-STATE-SYSTEM-DESIGN.md#L830">当时的合同设计</a> 明确把主动拒签列为待定，首版建议只做负面状态。短板在真实续约弹窗把现薪标为“建议周薪”，跳过预览，没告诉经理状态代价。角色会参与建议工资，但未见出场承诺的持续兑现机制。<a title="../../frontend/src/components/transfer/PlayerActionBar.tsx#L131" href="../../frontend/src/components/transfer/PlayerActionBar.tsx#L131">操作栏</a> · <a title="../../backend/app/services/player_state_service.py#L257" href="../../backend/app/services/player_state_service.py#L257">状态计算</a></li>
+<li><strong>P0 · 代码 · 有两套解约路径。</strong> 普通合同解约和交易解约对赔付、底线人数、挂牌的处理不同。球员页展示的解约金也没有直接参与交易解约的公式。实际操作栏有续约和挂牌，未发现完整的一线队赔付确认入口。应统一为预览、签字确认、扣赔偿、关闭旧报价、挂牌，失败全部撤回。<a title="../../backend/app/services/contract_service.py#L352" href="../../backend/app/services/contract_service.py#L352">合同路径</a> · <a title="../../backend/app/services/transfer_service.py#L978" href="../../backend/app/services/transfer_service.py#L978">交易路径</a></li>
+</ul>
+<p><strong>验收线</strong>　每个在队一线球员恰有一份有效合同，队伍、角色、薪水和到期日一致。自由身没有生效雇佣合同。旧档先导出缺失、重复、冲突三张清单，保留快照后再回填。不能直接把缺失合同的人一批踢走。</p>
+<h3>训练结算有内容，手排计划进不了比赛世界</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>发现</th>
+<th>修复后的玩家预期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>排课与模板</td>
+<td>周计划、分组、模板、疲劳、进度页面和保存模型均存在。比赛日会跳过晚课</td>
+<td>冲突应在保存前提示，并返回实际保存清单</td>
+</tr>
+<tr>
+<td>P0 · 默认覆盖</td>
+<td>复现。第 10 天上午给两组各 6 人安排不同课程，事件后来源从玩家变默认，分组清空，12 人全部完成 <code>repeat_sprint</code></td>
+<td>仅填空位，手排休息也算已安排</td>
+</tr>
+<tr>
+<td>P0 · 批量忽略分组</td>
+<td>复现。单时段路径会读 groups，日常批量路径只读顶层课程，空值直接跳过，有值按全队算。单独重送分组计划，完成 0 个时段</td>
+<td>两种入口对同一计划给出同样的参训者、项目与负荷</td>
+</tr>
+<tr>
+<td>P0 · 已完成可重开</td>
+<td>复现。重存后已完成回到计划中，存在重复结算风险</td>
+<td>过去或已结算的训练不可再改，重试不多一条成长记录</td>
+</tr>
+<tr>
+<td>P0 · 伤病时间</td>
+<td>复现。无比赛日，伤病剩 5 天，比赛日处理的休息恢复后变 4，训练恢复又变 3。有比赛但未出场的伤员也有另一条减天数路径</td>
+<td>自然恢复每个游戏日一次，医疗额外减天独立列明</td>
+</tr>
+<tr>
+<td>P1 · 训练反馈</td>
+<td>代码。训练信把全服突破、下滑、受伤合计和平均时段发给每支真人队。状态分里的训练负荷仍固定为 0，实际体能、疲劳和属性有变动</td>
+<td>邮件仅列本队，点到球员能看到哪节课生效、缺训原因和下场可用性</td>
+</tr>
+</tbody></table></div>
+<p>证据见 <a title="../../backend/app/services/season_service.py#L432" href="../../backend/app/services/season_service.py#L432">训练日生成与通知</a>、<a title="../../backend/app/services/training_service.py#L163" href="../../backend/app/services/training_service.py#L163">覆盖保存</a>、<a title="../../backend/app/services/training_service.py#L372" href="../../backend/app/services/training_service.py#L372">单时段</a>、<a title="../../backend/app/services/training_service.py#L772" href="../../backend/app/services/training_service.py#L772">批处理</a>、<a title="../../backend/app/services/season_service.py#L990" href="../../backend/app/services/season_service.py#L990">休息日</a>、<a title="../../backend/app/services/season_service.py#L587" href="../../backend/app/services/season_service.py#L587">训练恢复</a>、<a title="../../backend/app/services/injury_service.py#L366" href="../../backend/app/services/injury_service.py#L366">伤病计时</a>。</p>
+<p><strong>建议先做一个玩家一定能感受到的取舍。</strong> 连续比赛前，同一阵容选恢复课或冲刺课，次日显示队内体能差、可用人选、训练收益与风险。首版只要回答“为什么我的主力今天踢不动”，不必继续加课程。医疗已有选项与治疗服务，未见玩家端治疗页面或赛季事件调用 AI 治疗决策。可先只做自然恢复与明确复出日，暂时隐藏不可用入口。<a title="../../backend/app/routers/injuries.py" href="../../backend/app/routers/injuries.py">治疗接口</a> · <a title="../../backend/app/services/ai_team_management_service.py#L131" href="../../backend/app/services/ai_team_management_service.py#L131">AI 决策</a></p>
+<h3>青训与年龄会改变整个长期经济</h3>
+<ol>
+<li><strong>P0 · 代码 · 提拔入口断开。</strong> 详情页复用通用合同弹窗，先取出 <code>api.signContract</code> 再作为独立函数调用，方法内部依赖 <code>this.post</code>。即使修好绑定，普通签约也没有执行青训专用的营员状态更新。建议直接走营员签约端点，把名额、首签、球衣号、成长历史和通知一起处理。不能只看旧版未实现函数就断言没有青训签约服务。<a title="../../frontend/src/pages/Youth/AcademyPlayerDetail.tsx#L355" href="../../frontend/src/pages/Youth/AcademyPlayerDetail.tsx#L355">详情页</a> · <a title="../../frontend/src/components/players/ContractModal.tsx#L81" href="../../frontend/src/components/players/ContractModal.tsx#L81">弹窗</a> · <a title="../../frontend/src/api/client.ts#L562" href="../../frontend/src/api/client.ts#L562">客户端</a> · <a title="../../backend/app/services/youth_academy_service.py#L455" href="../../backend/app/services/youth_academy_service.py#L455">专用服务</a></li>
+<li><strong>P0 · 复现 · 新秀随世界变老。</strong> 第 10 季新生成球员，青训名单算法为 18 岁，训练算法为 28 岁。生成器直接写负年龄，球员页与自由市场取绝对值，成长、估价、比赛、退役又加世界赛季数。第 17 季才入营的 17 岁苗子按后者已到 34 岁退役评估线。统一按出生赛季，或用入档年龄加经过赛季数，迁移时区分初始、青训、补员三种来源。<a title="../../backend/app/services/player_generator.py#L1274" href="../../backend/app/services/player_generator.py#L1274">生成</a> · <a title="../../backend/app/services/youth_academy_service.py#L254" href="../../backend/app/services/youth_academy_service.py#L254">成长</a> · <a title="../../backend/app/services/youth_academy_service.py#L401" href="../../backend/app/services/youth_academy_service.py#L401">名单</a> · <a title="../../backend/app/services/roster_lifecycle_service.py#L156" href="../../backend/app/services/roster_lifecycle_service.py#L156">退役</a></li>
+<li><strong>P0 · 历史加代码 · 优先权滚雪球。</strong> 保护轮按联赛查所有历史排名，没有筛赛季或按球队去重。255、510、765 队次与此吻合。第 3 季甚至签出 270 人，超过 255 支 AI 队一队一人的上限。应冻结用于分配的联赛、排名与权限，明确升降级按旧联赛还是新联赛。真人也应能预设候选顺序，或明确该轮只给 AI。<a title="../../backend/app/services/ai_team_management_service.py#L713" href="../../backend/app/services/ai_team_management_service.py#L713">保护轮</a></li>
+<li><strong>已有机制。</strong> 每队 8 个营位，刷新按空缺补足，预算影响质量，隔日训练写快照。主动放弃先标记，季末一起转市场，与<a title="../../frontend/src/pages/Youth/RookieMarket.tsx#L6" href="../../frontend/src/pages/Youth/RookieMarket.tsx#L6">新人说明页</a>一致。该页只有时间线，不能作为玩家参与选秀的证据。原报告中高、低预算组平均潜力 76.7 和 68.3，值得保留投入差异，但尚不能说明真人能控制投入。</li>
+</ol>
+</section><section id="s05"><h2><i>05</i>转会与财务</h2>
+<h3>一笔交易从哪一步开始失灵</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>现状与证据</th>
+<th>最小修法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>P0 · 找人</td>
+<td>复现。24 人只有 1 人挂牌，按 10 人分页，第一页报总数 24 却返回 0 条。先分页再筛挂牌，姓名只搜当前页。年龄筛选又与展示口径不同</td>
+<td>把挂牌、姓名和年龄都放在计数及分页前</td>
+</tr>
+<tr>
+<td>P0 · 挂牌</td>
+<td>复现。无报价时同一人可连挂两次，均为 active。市场却假设最多一条。我的挂牌从球队名单读取 players，接口实际返回 items</td>
+<td>统一名单结构，每人至多一个有效挂牌，支持改价</td>
+</tr>
+<tr>
+<td>P0 · 接受或拒绝</td>
+<td>复现返回 initial、pending_response、can_counter=false。前端要求 INITIAL、PENDING，卖方处理按钮条件不成立。后端把“用过反价”当成“还能反价”</td>
+<td>统一状态和允许动作，由服务端按当前接收方返回</td>
+</tr>
+<tr>
+<td>P0 · 最终报价</td>
+<td>买方要从收到的反价继续，页面却在发件箱查 COUNTER。即使只改大小写，也无法正确完成最后一轮</td>
+<td>围绕一条谈判展示全历史和此刻轮到谁</td>
+</tr>
+<tr>
+<td>已实现 · 成交</td>
+<td>隔离测试能经初价、反价、终价、接受完成转队。结算有余额、双方人数、5% 税费、球衣号、合同继承、竞争报价关闭</td>
+<td>核对球员与合同角色同步、原队战术、工资快照、成交后的同人其他挂牌</td>
+</tr>
+<tr>
+<td>P0 · 截止与跨季</td>
+<td>无人报价到期只清倒计时，挂牌仍有效。AI 查所有 active，未按季限定。已有低价过期分支只关报价，可能残留 open 谈判</td>
+<td>明确常驻或季末归档，球员转队、离队、退役统一清理，验收跨季旧标的</td>
+</tr>
+<tr>
+<td>P1 · 可发现性</td>
+<td>主市场只有挂牌、自由、近期三页。其他操作分散在旧路由。“我的关注”实际读取前 50 条公共挂牌</td>
+<td>合并成找人、待处理、交易记录。未做关注前隐藏该页</td>
+</tr>
+</tbody></table></div>
+<p>证据见 <a title="../../backend/app/routers/transfers.py#L93" href="../../backend/app/routers/transfers.py#L93">市场查询与收发件箱</a>、<a title="../../backend/app/models/transfer.py#L32" href="../../backend/app/models/transfer.py#L32">状态枚举</a>、<a title="../../frontend/src/pages/Transfer/MyListings.tsx#L400" href="../../frontend/src/pages/Transfer/MyListings.tsx#L400">卖家页面</a>、<a title="../../frontend/src/pages/Transfer/MyOffers.tsx#L145" href="../../frontend/src/pages/Transfer/MyOffers.tsx#L145">买家页面</a>、<a title="../../frontend/src/pages/Transfer/MarketPage.tsx#L7" href="../../frontend/src/pages/Transfer/MarketPage.tsx#L7">市场入口</a>、<a title="../../frontend/src/pages/Transfer/Watchlist.tsx#L16" href="../../frontend/src/pages/Transfer/Watchlist.tsx#L16">关注页</a>、<a title="../../backend/app/services/transfer_service.py#L816" href="../../backend/app/services/transfer_service.py#L816">结算</a>、<a title="../../backend/app/services/transfer_service.py#L1124" href="../../backend/app/services/transfer_service.py#L1124">过期处理</a>。</p>
+<p><strong>AI 市场先查成交漏斗。</strong> 现版每天抽 32 队，整个扫描最多登记 24 次挂牌、8 次报价，买方达到 17 人就停止扫描，只选最高分候选。8 月加入 AI 对 AI 直接随机接受或拒绝，所以不能用零反价证明算法坏掉。建议逐日记录有需求的队、可负担标的、尝试报价、报价失败原因、接受、结算失败、独立买家。先查旧挂牌、位置需求、可负担性和新人替代效应，再决定改价格还是放宽名额。<a title="../../backend/app/services/ai_transfer_service.py#L44" href="../../backend/app/services/ai_transfer_service.py#L44">扫描与上限</a> · <a title="../../backend/app/services/ai_transfer_service.py#L278" href="../../backend/app/services/ai_transfer_service.py#L278">直接决策</a> · <a title="../../backend/app/services/ai_transfer_service.py#L549" href="../../backend/app/services/ai_transfer_service.py#L549">选人</a></p>
+<h3>两个比“平衡性不好”更急的财务问题</h3>
+<p><strong>P0 · 失败却付钱，已复现。</strong> 一支有空位的球队余额 12,000，签字费 3,000。预览可以支付，先扣后只剩 9,000，低于签约保留 10,000 的条件。签约返回失败，挂牌仍有效，球员未入队，提交后余额为 9,000。路由捕捉错误后正常返回，数据库依赖随即提交。所有失败分支必须零扣款，重复点击只能有一笔成功记录。<a title="../../backend/app/services/contract_service.py#L429" href="../../backend/app/services/contract_service.py#L429">签字费</a> · <a title="../../backend/app/services/finance_service.py#L1031" href="../../backend/app/services/finance_service.py#L1031">余额条件</a> · <a title="../../backend/app/routers/free_market.py#L265" href="../../backend/app/routers/free_market.py#L265">路由</a> · <a title="../../backend/app/dependencies.py#L40" href="../../backend/app/dependencies.py#L40">提交</a></p>
+<p><strong>P0 · 预算保存了却没改变资源，已复现。</strong> 页面从我的球队读取缺失的 <code>current_season_id</code>，保存和签赞助均会提前返回。绕开页面直接调用服务，第 1 季已按默认比例扣款，再确认并锁定 25% 青训方案，第 1 季实际 10%，新建第 2 季仍为 10%。目前方案绑定当前季，开季财务按新季 ID 查。建议把下季计划绑定到球队和目标赛季号，开季统一生成快照并发一张执行单。赞助基础金与后续胜奖也要同样对账。<a title="../../backend/app/routers/teams.py#L101" href="../../backend/app/routers/teams.py#L101">球队响应</a> · <a title="../../frontend/src/pages/Finance/BudgetPlanning.tsx#L41" href="../../frontend/src/pages/Finance/BudgetPlanning.tsx#L41">页面</a> · <a title="../../backend/app/services/finance_service.py#L278" href="../../backend/app/services/finance_service.py#L278">开季财务</a> · <a title="../../backend/app/services/finance_service.py#L641" href="../../backend/app/services/finance_service.py#L641">锁定</a></p>
+<p><strong>P1 · 钱的单位与约束。</strong> 自由市场直接给原始金额加“万”，例如 3,000 会显示为 3,000 万。签约写死两季、推荐薪水、轮换角色。续约写“周薪”，而工资按赛季总额分六期付。转会报价主要检查现金和超支等级，普通签约偏软限制，工资快照不是每次签约后立即重算。建议统一显示赛季薪资、下一次实付、签后可用现金和预测缺口。把预算明确标为计划值或硬上限。<a title="../../frontend/src/pages/Transfer/FreeMarket.tsx#L133" href="../../frontend/src/pages/Transfer/FreeMarket.tsx#L133">自由市场页面</a> · <a title="../../backend/app/services/finance_service.py#L456" href="../../backend/app/services/finance_service.py#L456">发薪</a> · <a title="../../backend/app/services/finance_service.py#L1156" href="../../backend/app/services/finance_service.py#L1156">报价限制</a></p>
+</section><section id="s06"><h2><i>06</i>比赛、战术与赛事</h2>
+<h3>比赛引擎值得保留到什么程度</h3>
+<p><strong>可以继续做核心。</strong> 有完整的过程推演，从比赛随机种子、首发与替补、局势指令、事件选择、体能、技能、伤病到加时和点球。主路径把结果写回赛程、积分榜、个人统计、状态、纪录、单场 MVP。缓存、锁和中断后的比赛恢复也有实际实现。注释里残留的随机模拟不能代表默认主路径。<a title="../../backend/app/services/match_engine_client.py#L231" href="../../backend/app/services/match_engine_client.py#L231">请求构造</a> · <a title="../../backend/app/services/season_service.py#L869" href="../../backend/app/services/season_service.py#L869">比赛日</a> · <a title="../../backend/app/services/match_simulator.py#L129" href="../../backend/app/services/match_simulator.py#L129">结果应用</a></p>
+<p><strong>本次用当前 Go 源码重跑。</strong> 同档队 2,000 场，主胜 38.6%、平 23.4%、客胜 38.0%。各属性统一设为 8 对 12、12 对 16、8 对 16，各 1,000 场，强队胜率分别为 82.1%、94.3%、99.6%。引擎能明显区分极端实力差。真实联赛差距小得多，历史最强八人均值与积分相关系数只有 0.210，不能拿极端实验替代真实阵容调参。<a title="../../match-engine/internal/engine/benchmark_test.go" href="../../match-engine/internal/engine/benchmark_test.go">测试定义</a></p>
+<p>原有进攻路线、传球风险、组织方式三项测试各用 8 个种子，本次均未通过。为排除主客偏差，另用同一 F01 测试阵容、关闭主场加成，每项 250 个种子互换主客，共 1,500 场。下表为每队每场所选事件平均次数，事件分类沿用<a title="../../match-engine/internal/engine/tactics_test.go#L88" href="../../match-engine/internal/engine/tactics_test.go#L88">原测试</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>指令 A / B</th>
+<th>第一类事件 A / B</th>
+<th>第二类事件 A / B</th>
+<th>玩家能否看出差异</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>中路 / 两翼</td>
+<td>中路 23.72 / 23.40</td>
+<td>边路 6.21 / 6.10</td>
+<td>两翼指令下边路事件没有增多</td>
+</tr>
+<tr>
+<td>安全 / 冒险</td>
+<td>安全 138.15 / 104.40</td>
+<td>冒险 14.77 / 14.49</td>
+<td>安全球明显减少，冒险球绝对数未增</td>
+</tr>
+<tr>
+<td>短传 / 长传</td>
+<td>短传 94.42 / 65.29</td>
+<td>长传 14.91 / 14.91</td>
+<td>短传明显减少，长传绝对数近乎相同</td>
+</tr>
+</tbody></table></div>
+<p>这里有重要区别。冒险事件在所选两类事件中的占比约从 9.7% 变成 12.2%，长传占比从 13.6% 变成 18.6%。<strong>相对倾向有变化，绝对次数未必增加。</strong> 指令可能改变进攻持续时间和总触球数。先明确玩家看到的指标是出球选择占比、每百回合频次还是全场次数，再改引擎权重。实验只覆盖该阵容与种子，不代表全部阵型或胜率。建议优先重测两翼进攻，再做 8 套阵型、相近实力、轮换和专职主罚者的对照。</p>
+<h3>战术之外的比赛体验</h3>
+<ul>
+<li><strong>首发与伤停。</strong> 战术有保存、人员校验、临场条件规则、定位球名单、缺席替补。比赛组装先检查总人数，再按 ACTIVE 选人。8 人阵容出现一名伤停，或卖掉唯一门将时，总人数满足也未必能排出合规首发。要有临时征召、客串或判负规则，并让经理赛前知道。该边界尚未全链路实测。<a title="../../backend/app/services/match_engine_client.py#L293" href="../../backend/app/services/match_engine_client.py#L293">替补逻辑</a></li>
+<li><strong>直播。</strong> 一次请求拿到终局，live 接口分钟为固定 50 或 70。没有进行中比赛时页面会找已结束比赛。建议内测明确标为赛后回放，展示关键时间线和换人原因。实时换人需要另立范围。<a title="../../backend/app/routers/matches.py#L80" href="../../backend/app/routers/matches.py#L80">直播接口</a> · <a title="../../frontend/src/pages/Match/LiveMatch.tsx#L55" href="../../frontend/src/pages/Match/LiveMatch.tsx#L55">页面</a></li>
+<li><strong>赛前与赛后。</strong> 列表未排序，页面直接取第一条，无法保证是下一场或上一场。详情页即使点旧比赛，也从当前人员重新构造 lineup，转会后有改写历史阵容的风险。首页取升序赛程前五场当近期，读取的队名和日期字段也不匹配。需要冻结当场阵容、用比赛 ID 复盘，并明确按开球时间排序。<a title="../../backend/app/routers/matches.py#L33" href="../../backend/app/routers/matches.py#L33">比赛查询</a> · <a title="../../backend/app/routers/matches.py#L115" href="../../backend/app/routers/matches.py#L115">阵容</a> · <a title="../../frontend/src/pages/Dashboard/Index.tsx#L243" href="../../frontend/src/pages/Dashboard/Index.tsx#L243">首页</a> · <a title="../../backend/app/routers/seasons.py#L220" href="../../backend/app/routers/seasons.py#L220">赛程字段</a></li>
+<li><strong>赛事。</strong> 联赛、闪电杯小组与淘汰、杰尼杯、附加赛和自动开新季都有实现。现阶段优先验收同分排序、轮空、点球晋级、升级后联赛成员及奖金。抽三支队逐轮核对，包括杯赛冠军、升级队与降级队。赛季数量跑完不能覆盖这些分支。<a title="../../backend/app/services/cup_progression.py" href="../../backend/app/services/cup_progression.py">杯赛</a> · <a title="../../backend/app/services/promotion_service.py" href="../../backend/app/services/promotion_service.py">升降级</a> · <a title="../../backend/app/services/season_service.py#L1156" href="../../backend/app/services/season_service.py#L1156">新季</a></li>
+<li><strong>荣誉与记录。</strong> 世界榜、球队榜、个人榜、纪录和奖项都有数据结构及展示。单场 MVP 和冠军荣誉可追到自动调用。联赛、杯赛和赛季末个人奖有计算服务及手动触发路由，在常规赛季事件主路径没找到对应自动调用。要验证关季后只发一次，且往届仍可查。<a title="../../backend/app/services/award_service.py#L118" href="../../backend/app/services/award_service.py#L118">奖项服务</a> · <a title="../../backend/app/services/season_service.py#L1123" href="../../backend/app/services/season_service.py#L1123">赛季末</a></li>
+</ul>
+</section><section id="s07"><h2><i>07</i>常被漏掉的玩家体验与运行条件</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>已有基础</th>
+<th>缺口与优先级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>登录与接管</td>
+<td>登录、令牌刷新、开发真人队、AI 队</td>
+<td>公开测试前 P0。完成注册、接管闲置队、交接资产、停止 AI 代操作、同队竞争处理。<a title="../../backend/app/routers/auth.py#L51" href="../../backend/app/routers/auth.py#L51">注册</a> · <a title="../../backend/scripts/init_system.py#L204" href="../../backend/scripts/init_system.py#L204">造队</a></td>
+</tr>
+<tr>
+<td>经理权限</td>
+<td>已有当前用户和我的球队查询</td>
+<td>多人前 P0。抽查续约、交易、训练写入口，部分直接接收球队 ID，未见完整的本人归属校验。管理与开发操作也应同玩家入口隔离。未对真实服务做访问测试。<a title="../../backend/app/routers/players.py#L934" href="../../backend/app/routers/players.py#L934">续约</a> · <a title="../../backend/app/routers/transfers.py#L456" href="../../backend/app/routers/transfers.py#L456">交易</a> · <a title="../../backend/app/routers/training.py#L152" href="../../backend/app/routers/training.py#L152">训练</a></td>
+</tr>
+<tr>
+<td>邮件与待办</td>
+<td>赛前提醒、战报、伤病、转会、青训、财政通知和未读数</td>
+<td>P1。邮件直接跳转，存在 <code>/fixtures/...</code>、<code>/matches/...</code>、<code>/tactics</code>、<code>/contracts</code>、<code>/medical</code>、<code>/season/summary</code> 等与现有路由不符的地址。每条需要操作的提醒都应直达目标，逾期后显示处理结果。<a title="../../backend/app/services/notification_service.py#L250" href="../../backend/app/services/notification_service.py#L250">邮件</a> · <a title="../../frontend/src/pages/Mail/Index.tsx#L481" href="../../frontend/src/pages/Mail/Index.tsx#L481">跳转</a> · <a title="../../frontend/src/routes.tsx" href="../../frontend/src/routes.tsx">路由</a></td>
+</tr>
+<tr>
+<td>经营目标与季报</td>
+<td>有排名、升降级、财务、成长与荣誉原料</td>
+<td>P1。首屏只列当日三项最急事项。关季告诉玩家目标是否达成、哪笔买卖值、谁成长最多、谁离队、下一季还剩多少钱。新闻、社区和商业化后置</td>
+</tr>
+<tr>
+<td>时钟与启动</td>
+<td>有事件队列、模拟控制台、独立消费进程和缓存</td>
+<td>P0。默认 Compose 未启用 worker 配置，也未包含 Go 服务。worker 配置 HTTP，默认地址指容器自身。需要一条验证过的非破坏启动路径，健康检查要包含事件确实前进。<a title="../../docker-compose.yml#L41" href="../../docker-compose.yml#L41">Compose</a> · <a title="../../backend/app/config.py#L44" href="../../backend/app/config.py#L44">引擎配置</a></td>
+</tr>
+<tr>
+<td>存档与重试</td>
+<td>比赛日锁、已结束判断、部分流水去重、残留进行中比赛恢复</td>
+<td>P0。赛果先提交，财务错误可能仅记警告。关季分多次提交，事件完成标记更晚。需要在每个提交点模拟中断，证明无漏奖、重复扣钱、重复开季及重复恢复。<a title="../../backend/app/services/season_service.py#L972" href="../../backend/app/services/season_service.py#L972">比赛结算</a> · <a title="../../backend/app/services/season_service.py#L143" href="../../backend/app/services/season_service.py#L143">事件完成</a></td>
+</tr>
+<tr>
+<td>多区</td>
+<td>存在区号与扩区设计</td>
+<td>P2。训练日扫全部活跃队、到期扫全部有效合同、部分交易取最新赛季。建议首轮限定单区，多区前验证区间不会相互结算</td>
+</tr>
+</tbody></table></div>
+</section><section id="s08"><h2><i>08</i>旧估算 · 异步测试范围</h2>
+<p><strong>先做一条自己能放心玩的路径。</strong> 投入按可验收的交付拆分，每行包含该项实现与局部回归，最后单列联合测试。以当前已有 UI 和服务可复用为前提，低值按小改动，高值考虑旧档迁移、接口调整及一次返工。没有项目实记工时，估算置信度中等偏低。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段与交付</th>
+<th align="right">人日</th>
+<th>完成条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1 可重跑的世界</td>
+<td align="right">3–5</td>
+<td>独立测试库、时钟、引擎、预置真人队、备份恢复，跑通一个比赛日</td>
+</tr>
+<tr>
+<td>A2 球员身份、年龄与合同</td>
+<td align="right">5–8</td>
+<td>补初始合同与旧档清单，统一年龄、续约、到期、解约和状态反馈</td>
+</tr>
+<tr>
+<td>A3 钱与签约</td>
+<td align="right">4–6</td>
+<td>预览和实付一致，失败零扣款，工资与金额单位统一，转会双边对账</td>
+</tr>
+<tr>
+<td>A4 训练与恢复</td>
+<td align="right">4–6</td>
+<td>默认只补空位，分组有效，结算只做一次，伤病按天走</td>
+</tr>
+<tr>
+<td>A5 转会主路径</td>
+<td align="right">5–8</td>
+<td>列表、搜索、挂牌、收发件箱、终价、截止、同人重复挂牌及跨季清理</td>
+</tr>
+<tr>
+<td>A6 青训供给</td>
+<td align="right">3–5</td>
+<td>提拔立即进入阵容，放弃与保护轮按规则流转，跨季无重复优先权</td>
+</tr>
+<tr>
+<td>A7 比赛与关季底线</td>
+<td align="right">3–5</td>
+<td>能排出合法首发，旧赛果可回看，关键结算可安全重试，下一季可开赛</td>
+</tr>
+<tr>
+<td><strong>A 合计 · 自己能玩</strong></td>
+<td align="right"><strong>27–43</strong></td>
+<td>用预置队连续经营两季，暂用透明的默认预算，未接通的操作先隐藏</td>
+</tr>
+<tr>
+<td>B1 下季预算与赞助</td>
+<td align="right">4–7</td>
+<td>可预知的预算窗口，下一季收入、费用和青训等级吻合</td>
+</tr>
+<tr>
+<td>B2 经理待办与结果反馈</td>
+<td align="right">4–7</td>
+<td>续约表、邮件落地、首屏目标、战报、季报、荣誉与基础治疗选择</td>
+</tr>
+<tr>
+<td>B3 AI 供需与数值</td>
+<td align="right">5–8</td>
+<td>诊断成交漏斗，验证青训、自由签、买人和留人都有适用场景</td>
+</tr>
+<tr>
+<td>B4 战术可读性</td>
+<td align="right">3–5</td>
+<td>三类战术对照、有效属性、比赛报告与真实阵容回归</td>
+</tr>
+<tr>
+<td>B5 三季联调</td>
+<td align="right">4–6</td>
+<td>预置多账号的球队归属保护、交叉交易、离线与失败恢复、三季验收</td>
+</tr>
+<tr>
+<td><strong>B 增量 · 可邀请内测</strong></td>
+<td align="right"><strong>20–33</strong></td>
+<td>累计 <strong>47–76 人日</strong>，限定受控账号，完成基础权限检查后再邀请</td>
+</tr>
+<tr>
+<td>C1 注册与接队</td>
+<td align="right">6–10</td>
+<td>新人引导、分队、抢占冲突、离线与 AI 交接</td>
+</tr>
+<tr>
+<td>C2 公开环境完整性</td>
+<td align="right">7–13</td>
+<td>全部写入口权限、操作审计、并发成交、队列恢复、运营入口隔离</td>
+</tr>
+<tr>
+<td>C3 发布与运行</td>
+<td align="right">6–11</td>
+<td>部署、数据迁移、备份演练、监控、容量和故障补偿</td>
+</tr>
+<tr>
+<td>C4 扩大样本与修正</td>
+<td align="right">6–11</td>
+<td>真实玩家观察、关键流程修复、长周期调参和发布回归</td>
+</tr>
+<tr>
+<td><strong>C 增量 · 开放测试</strong></td>
+<td align="right"><strong>25–45</strong></td>
+<td>累计 <strong>72–121 人日</strong>，不代表完成商业运营准备</td>
+</tr>
+</tbody></table></div>
+<p><strong>前十个人日建议。</strong> 第 1–3 天固定可复测环境、保存旧档副本、跑出当前版基准。第 4–6 天补齐初始合同与年龄真值、出迁移差异清单。第 7–8 天让失败签约不扣款。第 9–10 天保护手排训练、统一伤病计时。第十天用同一支队演示“调薪、排课、自由签失败、推进一天、重启”，对着日志核账，再更新余量。这是先处理高风险切片，不等于十天完成 A 阶段。</p>
+<p><strong>暂缓范围。</strong> 即时直播和临场指挥要单独做比赛会话、命令时序、断线重连与公平性测试。独立选秀、经纪人多轮合同谈判、设施、新闻、社交、商城、多区扩容都不计在上表。若只想个人复玩，先把预算固定并显示清楚，留一个可用的自然恢复流程，A 阶段即可停下来试玩。</p>
+</section><section id="s09"><h2><i>09</i>怎样验收真的闭环</h2>
+<p>把以下用例固定为一套验收存档。每次改动都从同一份初始数据出发，同时保留账本、球队快照、比赛请求和事件日志。前三个赛季至少安排两名可操作经理，其他为 AI。标记真人但没人操作的球队不计为玩家测试。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>玩家动作与异常</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01 接队</td>
+<td>两人同时选择同一队，刷新重登</td>
+<td>仅一人取得控制，原有资产保留，AI 不再替他决策</td>
+</tr>
+<tr>
+<td>02 续约</td>
+<td>初始主力降薪续长约，另一人不续</td>
+<td>预览和实际期限一致，状态有可读反馈，未续者先提醒后离队，工资停止</td>
+</tr>
+<tr>
+<td>03 买卖</td>
+<td>买方初价，卖方还价，买方终价，接受</td>
+<td>100 万成交时买方少 100 万，卖方多 95 万，税 5 万，单一归属且原队不再能用他</td>
+</tr>
+<tr>
+<td>04 失败与并发</td>
+<td>两人抢同一球员，失败方余额不足或已满员，重发请求</td>
+<td>只成交一次，其他报价明确关闭，失败方账本和名额不变</td>
+</tr>
+<tr>
+<td>05 手排训练</td>
+<td>一组恢复、一组冲刺，第三人休息，推进并重试</td>
+<td>每人只收到安排给自己的负荷与收益，缺训有因，重试无二次成长</td>
+</tr>
+<tr>
+<td>06 伤停</td>
+<td>伤员休五天、另一人停赛一场，期间有轮空和杯赛</td>
+<td>一天只走一日恢复，停赛按约定赛事消耗，复出后可上，不能因替补不足卡服</td>
+</tr>
+<tr>
+<td>07 青训</td>
+<td>自签、放弃、未签各一人，推进保护轮</td>
+<td>三种去向唯一，提拔者可参赛，保护轮一队最多一次，同批新秀年龄一致</td>
+</tr>
+<tr>
+<td>08 预算</td>
+<td>相同初始队在两份存档选择不同投入与赞助</td>
+<td>次季执行单能对上实际扣款及收入，累计多批候选对照投入收益</td>
+</tr>
+<tr>
+<td>09 比赛</td>
+<td>赛前改人、赛后卖掉进球者，回看该场</td>
+<td>旧阵容、进球者、评分、战报、积分均不变，最新一场指向正确</td>
+</tr>
+<tr>
+<td>10 杯赛与升降</td>
+<td>淘汰赛进入点球，核对晋级、奖金、荣誉及升降</td>
+<td>胜者、下轮对手、联赛成员与账本逐一一致，第三季也成立</td>
+</tr>
+<tr>
+<td>11 中断恢复</td>
+<td>赛果已写但钱未结、转会结算中、关季开新季间分别中断</td>
+<td>重新启动后只生成一次结算、一次新闻或通知、一个新季，无挂起任务</td>
+</tr>
+<tr>
+<td>12 长期经营</td>
+<td>同一起点对比主打青训、交易补强、低薪留人、全默认四种策略</td>
+<td>三季内能解释现金、阵容与成绩差异。另跑至第 10 季查年龄、财务、人才堆积和保护轮</td>
+</tr>
+</tbody></table></div>
+<p><strong>先设硬性条件，再观察平衡。</strong> 人员重复、资金错账、已保存操作丢失、赛事无法结束均要求零次。市场活跃度、成长和工资压力先做多个随机种子的分布对比。若连续两季全区无人交易、所有队财务满级，或长期不做选择没有代价，都进入策划复查。不能靠强制成交或硬造赤字让指标变好看。</p>
+</section><section id="s10"><h2><i>10</i>验证记录与复查材料</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>工作</th>
+<th>本次结果</th>
+<th>解释边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前端依赖与生产构建</td>
+<td>临时副本 npm ci，TypeScript 与 Vite 构建通过，主包约 1.25 MB</td>
+<td>可构建不能证明按钮、数据和页面交互正确。未跑浏览器真人完整赛季</td>
+</tr>
+<tr>
+<td>原始后端单测</td>
+<td>Python 3.12，依赖按仓库固定版本。79 通过、4 失败、46 初始化错误</td>
+<td>46 个错误是异步测试会话与事件循环作用域不匹配，不能当成 46 个游戏缺陷</td>
+</tr>
+<tr>
+<td>隔离后端复测</td>
+<td>只在临时测试副本调整夹具作用域、内存 SQLite 连接与建表。129 项单测加 10 项转会集成，先后 131 和 132 项通过</td>
+<td>10 项转会均过。4 个成长、2 个财政金额与 1 个工资上限预期稳定不符，另有 AI 预算选择两次结果不同。需区分旧断言与实际缺陷</td>
+</tr>
+<tr>
+<td>其他集成抽测</td>
+<td>比赛日恢复、比赛结果通知、AI 战术、赛季事件、事件队列共 28 项，26 过、1 失败、1 环境错误</td>
+<td>异常事件回滚后查不到预期行，通知测试需要可用 Redis。未在真实 MySQL、Redis 上定性</td>
+</tr>
+<tr>
+<td>10 个专项观察</td>
+<td>当前服务、路由函数或生成器直接执行，复现数字见前文</td>
+<td>使用内存数据库、测试球队与简化日历。观察脚本通过表示场景运行完，不能作为修复后的正确性断言</td>
+</tr>
+<tr>
+<td>Go 源码</td>
+<td>校验过的 Go 1.27.5。全量运行遇到 TestAttributeImpact 阈值失败，整包在 TestTacticsImpact 运行期间到 10 分钟超时。另选 39 项，36 过，3 项战术分布未过</td>
+<td>全量未通过。属性用例实际基准 100 场、单项 80 场，不能仅据胜率阈值断定属性无效。另做 1,500 场方向对照</td>
+</tr>
+<tr>
+<td>历史复算</td>
+<td>读取 7 月事件、队季、报价明细和提交差异</td>
+<td>本次没有重建开发库、接触既有存档或重跑当前版 256 队三季。没有验证线上部署</td>
+</tr>
+</tbody></table></div>
+<p><strong>附带材料。</strong> <a title="replay.py" href="replay.py">复现场景入口</a> 与 <a title="observations.py.txt" href="observations.py.txt">场景源码</a> 使用 Python 3.12、backend/requirements.txt 和 aiosqlite。在隔离环境运行 <code>python reports/2026-12-22/replay.py</code>，加 <code>--baseline</code> 会追加单测和转会套件。脚本只改临时测试副本，输出 PROBE 实际观测。另有 <a title="tactics_sample.go.txt" href="tactics_sample.go.txt">战术对照源码</a>，在 match-engine 的临时副本中将其保存为 <code>internal/engine/extra_planning_test.go</code> 后运行 <code>go test -run &#39;^TestLSLPlanning$&#39; -v ./internal/engine</code>。三行矩阵按表中顺序，每行分别为 A 队和 B 队两类事件的总次数，各除以 500 得到场均。</p>
+<p><strong>复工时优先打开</strong>　<a title="../../backend/app/services/season_service.py" href="../../backend/app/services/season_service.py">赛季事件</a>、<a title="../../backend/app/services/roster_lifecycle_service.py" href="../../backend/app/services/roster_lifecycle_service.py">跨季名单</a>、<a title="../../backend/app/services/training_service.py" href="../../backend/app/services/training_service.py">训练</a>、<a title="../../backend/app/services/transfer_service.py" href="../../backend/app/services/transfer_service.py">转会</a>、<a title="../../backend/app/services/finance_service.py" href="../../backend/app/services/finance_service.py">财务</a>、<a title="../../backend/app/services/contract_service.py" href="../../backend/app/services/contract_service.py">合同</a>、<a title="../../backend/scripts/closed_loop_balance_test.py" href="../../backend/scripts/closed_loop_balance_test.py">旧模拟脚本</a>。旧存档应先复制。仓库的 init-system 和 dev-bootstrap 会重建开发数据。</p>
+</section></main></div>
+<script>
+const list=Array.from(document.querySelectorAll('section'));function highlight(){const active=list.filter(s=>s.getBoundingClientRect().top<innerHeight*.32).pop()||list[0];document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('sel',a.hash==='#'+active.id))}addEventListener('scroll',highlight,{passive:true});highlight()
+</script></html>

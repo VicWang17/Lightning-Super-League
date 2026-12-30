@@ -1,0 +1,98 @@
+=== RUN   TestBoxAudit
+--- PASS: TestBoxAudit (4.78s)
+=== RUN   TestBoxReplay
+--- PASS: TestBoxReplay (17.49s)
+=== RUN   TestFirstShotStyle
+    box_test.go:194: side 0, first shots out of 63, finisher 30 creator 13
+    box_test.go:194: side 1, first shots out of 63, finisher 30 creator 13
+--- PASS: TestFirstShotStyle (0.04s)
+=== RUN   TestKeeperAudit
+--- PASS: TestKeeperAudit (4.55s)
+=== RUN   TestKeeperClips
+    keeper_audit_test.go:248: first 1 6466
+    keeper_audit_test.go:248: spot 1 40019
+    keeper_audit_test.go:248: wide 1 57284
+    keeper_audit_test.go:248: push 1 63153
+    keeper_audit_test.go:248: reach 2 19493
+    keeper_audit_test.go:248: early 3 1575
+    keeper_audit_test.go:248: hold 4 54225
+    keeper_audit_test.go:248: wood 5 5046
+    keeper_audit_test.go:248: crowd 6 12485
+    keeper_audit_test.go:248: postIn 7 53967
+    keeper_audit_test.go:248: late 12 42285
+--- PASS: TestKeeperClips (0.68s)
+=== RUN   TestShotCredit
+--- PASS: TestShotCredit (0.00s)
+=== RUN   TestShotProjection
+    keeper_test.go:101: live vs projection 4096, frame 352, in 2650
+--- PASS: TestShotProjection (0.02s)
+=== RUN   TestKeeperCommitment
+--- PASS: TestKeeperCommitment (0.00s)
+=== RUN   TestShotRecovery
+--- PASS: TestShotRecovery (0.00s)
+=== RUN   TestShotExecution
+    keeper_test.go:237: RMS yaw in radians 0.04512600479953108 0.10260015659336646
+--- PASS: TestShotExecution (0.00s)
+=== RUN   TestPostGoalCrossing
+--- PASS: TestPostGoalCrossing (0.00s)
+=== RUN   TestPenaltyWaitingPositions
+--- PASS: TestPenaltyWaitingPositions (0.00s)
+=== RUN   TestShotAcrossGoalLine
+--- PASS: TestShotAcrossGoalLine (0.00s)
+=== RUN   TestTimedHeaderAndKeeper
+--- PASS: TestTimedHeaderAndKeeper (0.00s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.01s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 134016,
+          "Corners": 212,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 195,
+          "Games": 128,
+          "Goals": 715,
+          "GroundBounces": 5975,
+          "Headers": 2304,
+          "HighSpeedChanges": 0,
+          "Injuries": 21,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7048131,
+          "LongestExtraWait": 48,
+          "MaxBallSpeed": 24.668992255432233,
+          "MaxPlayerStep": 0.4884415511362725,
+          "Offsides": 137,
+          "Red": 5,
+          "Restarts": 11349,
+          "Saves": 655,
+          "Shots": 2051,
+          "Steps": 8743904
+        }
+--- PASS: TestRoundQualification (7.75s)
+=== RUN   TestStyleChoices
+    style_test.go:145: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.251
+    style_test.go:145: scene 0 style 1 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.352
+    style_test.go:145: scene 0 style 2 shot/pass/loss/kept [104 2 18 4] release-or-cutoff 0.921
+    style_test.go:145: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.331
+    style_test.go:145: scene 1 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.284
+    style_test.go:145: scene 1 style 1 shot/pass/loss/kept [8 120 0 0] release-or-cutoff 0.293
+    style_test.go:145: scene 1 style 2 shot/pass/loss/kept [20 108 0 0] release-or-cutoff 0.770
+    style_test.go:145: scene 1 style 3 shot/pass/loss/kept [46 82 0 0] release-or-cutoff 0.467
+    style_test.go:145: scene 2 style 0 shot/pass/loss/kept [126 2 0 0] release-or-cutoff 0.368
+    style_test.go:145: scene 2 style 1 shot/pass/loss/kept [64 64 0 0] release-or-cutoff 0.788
+    style_test.go:145: scene 2 style 2 shot/pass/loss/kept [74 54 0 0] release-or-cutoff 0.973
+    style_test.go:145: scene 2 style 3 shot/pass/loss/kept [104 24 0 0] release-or-cutoff 0.846
+    style_test.go:145: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 3 style 1 shot/pass/loss/kept [94 34 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 3 style 2 shot/pass/loss/kept [110 18 0 0] release-or-cutoff 0.402
+    style_test.go:145: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.250
+    style_test.go:145: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.284
+    style_test.go:145: scene 4 style 1 shot/pass/loss/kept [126 2 0 0] release-or-cutoff 0.641
+    style_test.go:145: scene 4 style 2 shot/pass/loss/kept [72 14 36 6] release-or-cutoff 1.470
+    style_test.go:145: scene 4 style 3 shot/pass/loss/kept [126 2 0 0] release-or-cutoff 0.583
+--- PASS: TestStyleChoices (0.50s)
+PASS
+ok  	match-engine/internal/pitch	36.082s

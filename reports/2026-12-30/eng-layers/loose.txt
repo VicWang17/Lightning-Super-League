@@ -1,0 +1,9 @@
+=== RUN   TestStillLoose
+fixture step speedAtFour nearestAtFour slowUnattendedSteps result steps
+33 56048 1.945 0.856 0 control 85
+82 67618 2.784 1.297 0 control 106
+110 45915 2.513 1.258 0 control 114
+120 62522 2.367 1.071 0 control 97
+--- PASS: TestStillLoose (1.61s)
+PASS
+ok  	match-engine/internal/pitch	2.090s

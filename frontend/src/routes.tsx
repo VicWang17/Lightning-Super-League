@@ -1,71 +1,72 @@
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
+import { lazy } from 'react'
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuthStore } from './stores/auth'
 import MainLayout from './components/layout/MainLayout'
 import Home from './pages/Home/Index'
 import Dashboard from './pages/Dashboard/Index'
 import Login from './pages/Auth/Login'
-import Register from './pages/Auth/Register'
+const Register = lazy(() => import('./pages/Auth/Register'))
 
 // League Pages
-import LeagueList from './pages/League/Index'
-import LeagueDetail from './pages/League/Detail'
+const LeagueList = lazy(() => import('./pages/League/Index'))
+const LeagueDetail = lazy(() => import('./pages/League/Detail'))
 
 // Cup Pages
-import CupList from './pages/Cup/Index'
-import CupDetail from './pages/Cup/Detail'
+const CupList = lazy(() => import('./pages/Cup/Index'))
+const CupDetail = lazy(() => import('./pages/Cup/Detail'))
 
 // Team Pages
-import TeamDetail from './pages/Team/Detail'
-import PlayerDetail from './pages/Team/PlayerDetail'
-import PlayerHistory from './pages/Players/History'
-import PlayerTransfers from './pages/Players/Transfers'
-import PlayerGrowth from './pages/Players/Growth'
-import Tactics from './pages/Team/Tactics'
+const TeamDetail = lazy(() => import('./pages/Team/Detail'))
+const PlayerDetail = lazy(() => import('./pages/Team/PlayerDetail'))
+const PlayerHistory = lazy(() => import('./pages/Players/History'))
+const PlayerTransfers = lazy(() => import('./pages/Players/Transfers'))
+const PlayerGrowth = lazy(() => import('./pages/Players/Growth'))
+const Tactics = lazy(() => import('./pages/Team/Tactics'))
 
 // Training Pages
-import TrainingWeekly from './pages/Training/Weekly'
-import TrainingCalendar from './pages/Training/Calendar'
-import PlayerFatigue from './pages/Training/Fatigue'
-import TrainingProgress from './pages/Training/Progress'
+const TrainingWeekly = lazy(() => import('./pages/Training/Weekly'))
+const TrainingCalendar = lazy(() => import('./pages/Training/Calendar'))
+const PlayerFatigue = lazy(() => import('./pages/Training/Fatigue'))
+const TrainingProgress = lazy(() => import('./pages/Training/Progress'))
 
 // Match Pages
-import Schedule from './pages/Match/Schedule'
-import PreMatch from './pages/Match/PreMatch'
-import LiveMatch from './pages/Match/LiveMatch'
-import PostMatch from './pages/Match/PostMatch'
-import MatchDetail from './pages/Match/Detail'
+const Schedule = lazy(() => import('./pages/Match/Schedule'))
+const PreMatch = lazy(() => import('./pages/Match/PreMatch'))
+const LiveMatch = lazy(() => import('./pages/Match/LiveMatch'))
+const PostMatch = lazy(() => import('./pages/Match/PostMatch'))
+const MatchDetail = lazy(() => import('./pages/Match/Detail'))
 
 // Transfer Pages
-import MarketPage from './pages/Transfer/MarketPage'
-import FreeMarket from './pages/Transfer/FreeMarket'
-import Watchlist from './pages/Transfer/Watchlist'
-import MyListings from './pages/Transfer/MyListings'
-import PublicOffers from './pages/Transfer/PublicOffers'
-import MyOffers from './pages/Transfer/MyOffers'
-import TransferHistory from './pages/Transfer/History'
+const MarketPage = lazy(() => import('./pages/Transfer/MarketPage'))
+const FreeMarket = lazy(() => import('./pages/Transfer/FreeMarket'))
+const Watchlist = lazy(() => import('./pages/Transfer/Watchlist'))
+const MyListings = lazy(() => import('./pages/Transfer/MyListings'))
+const PublicOffers = lazy(() => import('./pages/Transfer/PublicOffers'))
+const MyOffers = lazy(() => import('./pages/Transfer/MyOffers'))
+const TransferHistory = lazy(() => import('./pages/Transfer/History'))
 
 // Youth Pages
-import YouthAcademy from './pages/Youth/Academy'
-import AcademyPlayerDetail from './pages/Youth/AcademyPlayerDetail'
-import YouthGrowth from './pages/Youth/Growth'
-import RookieMarket from './pages/Youth/RookieMarket'
+const YouthAcademy = lazy(() => import('./pages/Youth/Academy'))
+const AcademyPlayerDetail = lazy(() => import('./pages/Youth/AcademyPlayerDetail'))
+const YouthGrowth = lazy(() => import('./pages/Youth/Growth'))
+const RookieMarket = lazy(() => import('./pages/Youth/RookieMarket'))
 
 // Finance Pages
-import FinanceOverview from './pages/Finance/Overview'
-import BudgetPlanning from './pages/Finance/BudgetPlanning'
-import IncomeDetails from './pages/Finance/Income'
-import ExpenseDetails from './pages/Finance/Expense'
-import WorldPage from './pages/World/Index'
+const FinanceOverview = lazy(() => import('./pages/Finance/Overview'))
+const BudgetPlanning = lazy(() => import('./pages/Finance/BudgetPlanning'))
+const IncomeDetails = lazy(() => import('./pages/Finance/Income'))
+const ExpenseDetails = lazy(() => import('./pages/Finance/Expense'))
+const WorldPage = lazy(() => import('./pages/World/Index'))
 
 // 邮件中心
-import MailPage from './pages/Mail/Index'
+const MailPage = lazy(() => import('./pages/Mail/Index'))
 
 // 404 Page
 const NotFound = () => (
   <div className="flex flex-col items-center justify-center min-h-[60vh]">
-    <h1 className="text-6xl font-bold text-[#1F5F43] mb-4 pixel-title">404</h1>
-    <p className="text-[#466353] mb-6">页面未找到</p>
-    <a href="/dashboard" className="text-[#1F5F43] hover:underline">
+    <h1 className="text-6xl font-bold text-mint mb-4 pixel-title">404</h1>
+    <p className="text-dim mb-6">页面未找到</p>
+    <a href="/dashboard" className="text-mint hover:underline">
       返回主页
     </a>
   </div>
@@ -74,22 +75,26 @@ const NotFound = () => (
 // 路由守卫组件 - 需要登录
 function RequireAuth() {
   const { isAuthenticated } = useAuthStore()
-  
+
+  const { pathname, search, hash } = useLocation()
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
+    return <Navigate to={`/login?redirect=${encodeURIComponent(pathname + search + hash)}`} replace />
   }
-  
+
   return <Outlet />
 }
 
 // 路由守卫组件 - 已登录用户不能访问（如登录页、注册页）
 function RequireGuest() {
   const { isAuthenticated } = useAuthStore()
-  
+
+  const { search } = useLocation()
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />
+    const next = new URLSearchParams(search).get('redirect') || ''
+    const valid = /^\/(dashboard|team|teams|training|players|match|leagues|cups|competitions|transfer|youth|world|mail|finance)([/?#]|$)/.test(next)
+    return <Navigate to={valid ? next : '/dashboard'} replace />
   }
-  
+
   return <Outlet />
 }
 
@@ -99,7 +104,10 @@ export const router = createBrowserRouter([
     path: '/',
     element: <Home />,
   },
-  
+
+  // 公开比赛专用全屏布局，权限在每次经理操作时由服务器校验。
+  { path: '/match/live', element: <LiveMatch /> },
+
   // 访客专属页面（已登录用户不能访问）
   {
     element: <RequireGuest />,
@@ -114,7 +122,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  
+
   // 需要登录的页面
   {
     element: <RequireAuth />,
@@ -127,7 +135,7 @@ export const router = createBrowserRouter([
             path: 'dashboard',
             element: <Dashboard />,
           },
-          
+
           // 球队管理
           {
             path: 'team',
@@ -159,7 +167,7 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          
+
           // 训练系统
           {
             path: 'training',
@@ -186,13 +194,13 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          
+
           // 球队详情 (公开访问)
           {
             path: 'teams/:id',
             element: <TeamDetail />,
           },
-          
+
           // 球员详情 (公开访问)
           {
             path: 'players/:id',
@@ -203,15 +211,11 @@ export const router = createBrowserRouter([
               { path: 'growth', element: <PlayerGrowth /> },
             ],
           },
-          
+
           // 比赛
           {
             path: 'match',
             children: [
-              {
-                path: 'live',
-                element: <LiveMatch />,
-              },
               {
                 path: 'pre',
                 element: <PreMatch />,
@@ -230,7 +234,7 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          
+
           // 联赛
           {
             path: 'leagues',
@@ -249,7 +253,7 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          
+
           // 杯赛
           {
             path: 'cups',
@@ -268,13 +272,13 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          
+
           // 所有比赛（联赛+杯赛汇总）
           {
             path: 'competitions',
             element: <LeagueList />,
           },
-          
+
           // 转会市场
           {
             path: 'transfer',
@@ -313,7 +317,7 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          
+
           // 青训系统
           {
             path: 'youth',
@@ -340,19 +344,19 @@ export const router = createBrowserRouter([
               },
             ],
           },
-          
+
           // 世界排名
           {
             path: 'world',
             element: <WorldPage />,
           },
-          
+
           // 邮件中心
           {
             path: 'mail',
             element: <MailPage />,
           },
-          
+
           // 财务中心
           {
             path: 'finance',
@@ -383,7 +387,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  
+
   // 404
   {
     path: '*',

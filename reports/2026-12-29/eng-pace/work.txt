@@ -1,0 +1,4 @@
+=== RUN   TestLineLoad
+--- PASS: TestLineLoad (40.92s)
+PASS
+ok  	match-engine/internal/pitch	41.542s

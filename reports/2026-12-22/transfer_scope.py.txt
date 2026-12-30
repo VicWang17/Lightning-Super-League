@@ -1,0 +1,43 @@
+from sqlalchemy import select
+from app.models.team import TeamFinance
+from app.services.contract_service import ContractService
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scenario", ["list", "direct", "high", "rounds"])
+async def test_market_scope(db, transfer_setup, scenario):
+    d = transfer_setup
+    a, b = d['team_a'].id, d['team_b'].id
+    p = d['players_a'][1]
+    d['players_a'][0].position = PlayerPosition.GK
+    d['players_b'][0].position = PlayerPosition.GK
+    d['players_b'][1].team_id = a
+    d['season'].total_days = 28
+    await db.flush()
+    ct = await ContractService(db).sign_contract(p.id, a, ContractType.NORMAL, 2, Decimal('125000'), SquadRole.ROTATION)
+    async def cash(team):
+        return await db.scalar(select(TeamFinance.balance).where(TeamFinance.team_id == team))
+    start = await cash(a)
+    svc = TransferService(db)
+    val = await svc.calculate_market_value(p.id, a)
+    if scenario in ('list', 'direct'):
+        listing = await svc.list_player(p.id, a, val * Decimal("1.2"))
+        try:
+            offer = await svc.create_offer(p.id, b, val, listing.id if scenario == 'list' else None)
+        except ValueError as err:
+            print('MARKET', scenario, val, listing.list_price, str(err))
+            return
+        print('MARKET', scenario, val, listing.list_price, offer.amount, offer.is_public)
+        return
+    if scenario == 'high':
+        offer = await svc.create_offer(p.id, b, val * 3)
+    else:
+        first = await svc.create_offer(p.id, b, val)
+        counter = await svc.create_counter_offer(first.id, a, val * Decimal('1.2'))
+        offer = await svc.create_final_offer(first.negotiation_id, b, val * Decimal('1.1'))
+        quota = await svc._get_or_create_quota(b, d['season'].id, d['season'].current_day)
+        print('ROUNDS', first.is_public, counter.is_public, offer.is_public, 'quota', quota.sent_offer_count)
+    await svc.accept_offer(offer.id, a)
+    await db.commit()
+    await db.refresh(p)
+    await db.refresh(ct)
+    print('MARKET', scenario, val, offer.amount, (await cash(a))-start, p.team_id==b, ct.team_id==b, ct.end_season_number, ct.wage)

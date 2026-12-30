@@ -6,7 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import Enum as PyEnum
 
-from sqlalchemy import String, Integer, ForeignKey, Enum, DECIMAL, JSON, DateTime, Text, UniqueConstraint
+from sqlalchemy import String, Integer, ForeignKey, Enum, DECIMAL, JSON, DateTime, Text, UniqueConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -39,6 +39,14 @@ class TrainingCreatedBy(str, PyEnum):
     PLAYER = "player"   # 玩家手动
     AI = "ai"           # AI 生成
     DEFAULT = "default" # 系统默认
+
+
+class TrainingDaySettlement(Base):
+    """One end-of-day recovery per season/day, committed with the training results."""
+    __tablename__ = "training_day_settlements"
+    __table_args__ = (UniqueConstraint("season_id", "season_day", name="uq_training_day"),)
+    season_id: Mapped[str] = mapped_column(ForeignKey("seasons.id", ondelete="CASCADE"))
+    season_day: Mapped[int] = mapped_column(Integer)
 
 
 class TeamTrainingPlan(Base):
@@ -103,6 +111,12 @@ class TrainingResult(Base):
     - 用于历史查询、成长追踪、整数突破展示
     """
     __tablename__ = "training_results"
+    # Keep daily attendance and the seven-day player rollup off the large
+    # before/after attribute JSON pages, even late in a season.
+    __table_args__ = (
+        Index("ix_training_results_day_attendance", "season_id", "season_day",
+              "team_id", "player_id", "training_item_id", "plan_id"),
+    )
     
     plan_id: Mapped[str | None] = mapped_column(
         ForeignKey("team_training_plans.id", ondelete="SET NULL"),
@@ -122,7 +136,6 @@ class TrainingResult(Base):
     season_id: Mapped[str] = mapped_column(
         ForeignKey("seasons.id", ondelete="CASCADE"),
         nullable=False,
-        index=True,
     )
     season_day: Mapped[int] = mapped_column(Integer, nullable=False)
     slot: Mapped[TrainingSlot] = mapped_column(Enum(TrainingSlot), nullable=False)

@@ -180,12 +180,14 @@ class SimulationRunner:
             select(func.count()).select_from(MatchResult)
         )
         next_event = await self.next_pending_event()
+        now = await self.current_now()
 
         return {
             "clock": await self.shared_clock.status() if self.shared_clock else self.clock.status(),
             "season": {
                 "number": season.season_number,
-                "day": season.current_day,
+                "day": min(season.total_days, max(1, (now.date() - season.start_date.date()).days + 1)),
+                "processed_day": season.current_day,
                 "total_days": season.total_days,
                 "status": season.status.value,
             } if season else None,

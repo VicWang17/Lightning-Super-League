@@ -1,0 +1,122 @@
+/* The touchline and clock stay visible. Only the commentary tab owns the still. */
+.cast:has(.cast-main) { --rail: clamp(338px, 26.7vw, 404px) }
+.cast-side,.mr-feed { container-type: inline-size }
+.mc-picture {
+  position: relative; isolation: isolate; overflow: hidden; flex: none;
+  margin: 0; height: clamp(146px, 55cqi, 224px);
+  background: #071422; color: #fff; border-bottom: 1px solid var(--line);
+}
+.mc-window { position: absolute; inset: 0; overflow: hidden; z-index: -2 }
+.mc-window img {
+  display: block; position: absolute; width: 100%; max-width: none;
+  height: 100%; object-fit: cover; object-position: center 35%; image-rendering: auto;
+}
+.mc-picture::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to top,#030b16f5 0%,#061122a8 13%,transparent 42%);
+}
+.mc-bar,.mc-picture figcaption { position: absolute; display: flex; align-items: center; left: 14px; right: 12px }
+.mc-bar { justify-content: space-between; top: 9px }
+.mc-bar > span {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-left: 3px solid var(--gold); padding: 5px 8px;
+  font: 500 12px/1 var(--mono); background: #06111edb; color: var(--ink);
+}
+.mc-bar svg,.mc-expand svg { color: var(--gold) }
+.mc-picture .mc-bar button {
+  display: grid; place-items: center; padding: 0; width: 32px; height: 32px;
+  border: 1px solid #bbdbff38; color: white; background: #06111ec4; border-radius: 3px;
+}
+.mc-picture .mc-bar button svg { color: inherit }
+.mc-picture figcaption { bottom: 12px; gap: 11px; text-shadow: 0 1px 4px #000 }
+.mc-picture figcaption strong { font-size: clamp(17px,5.5cqi,22px); line-height: 1.25; flex: none; font-weight: 800 }
+.mc-picture[data-shot="goal"] strong,.mc-picture[data-shot="net"] strong { color: var(--gold) }
+.mc-picture figcaption span { font-size: 13px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: #e0ebfa }
+.mc-picture figcaption b { font: 700 18px var(--number); vertical-align: -1px; margin-right: 6px; color: var(--home) }
+.mc-picture[data-side="1"] figcaption b { color: var(--away) }
+.mc-picture[data-missing="true"] { height: 96px }
+:is(.mr-feed,.cast-side) button.mc-expand {
+  display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px;
+  color: #d6e7f8; font-size: 13px; border-bottom: 1px solid var(--line); background: #0b1b2d;
+}
+button.mc-link {
+  display: flex; align-items: baseline; text-align: left; width: 100%; gap: 10px;
+  font-size: inherit; color: inherit; overflow-wrap: anywhere;
+}
+.mc-link svg { align-self: center; margin-left: auto; color: #88a6be }
+.mc-link[aria-pressed=true] svg,.mc-link:hover svg { color: var(--gold) }
+.mc-link[aria-pressed=true],.mc-link:hover { background-color: #1b334a }
+.cast-event.mc-link { font-size: 14px; color: #d8e5f3 }
+.mr-feed li:has(.mc-link) { padding: 0 }
+.mr-feed li button.mc-link { padding: 11px 13px; border-bottom: 0; color: inherit; font-weight: inherit }
+.mr-feed[data-picture=true] { min-height: clamp(480px,60dvh,580px) }
+.mr-summary .mr-feed[data-picture=true] { height: clamp(480px,60dvh,580px) }
+.mr-feed .mc-picture { scroll-margin-top: 48px }
+@container (min-width: 791px) {
+  .mr-summary .mr-feed { height: clamp(480px,60dvh,580px) }
+  .mr-summary:has(.mc-picture) .mr-stats { height: calc(100% - 46px) }
+}
+.mr-feed select { max-width: calc(100% - 16px) }
+.mr-feed li time,.cast-event time { white-space: normal; min-width: 5ch }
+.cast-ticker .mc-link:focus-visible,.mr-feed .mc-link:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px }
+.cast-text .mc-picture:not([data-missing=true]) { height: clamp(150px,50cqi,222px) }
+.mc-picture:is([data-shot=header],[data-shot=goal]) img { object-position: center top }
+/* For low balls, saves and cards, reserve a caption line outside the action.
+   The same file fills the narrow gutters when the still is letterboxed. */
+@container (width < 455px) {
+  .mc-picture[data-full] {
+    display: grid; grid-template: 1fr 36px / minmax(0,1fr) auto;
+    background: #0d1e31;
+  }
+  .mc-picture[data-full]::before, .mc-picture[data-full] .mc-label { display: none }
+  .mc-picture[data-full] .mc-window { bottom: 36px }
+  .mc-picture[data-full] .mc-window::before {
+    content: ''; position: absolute; inset: -12px; background: var(--still) center / cover;
+    filter: blur(10px) brightness(.55);
+  }
+  .mc-picture[data-full] img { object-fit: contain; object-position: center }
+  .mc-picture[data-full] .mc-bar { position: static; grid-area: 2/2 }
+  .mc-picture[data-full] .mc-bar > span {
+    border: 0; background: none; padding: 0 8px 0 0; color: #c3d5e8; white-space: nowrap;
+  }
+  .mc-picture[data-full] .mc-bar button { border: 0; background: transparent; width: 36px }
+  .mc-picture[data-full] figcaption {
+    position: static; grid-area: 2/1; padding: 0 10px; gap: 8px;
+  }
+  .mc-picture[data-full] figcaption strong { font-size: 16px }
+}
+/* A shallow panorama would crop away heads and high balls. Give the caption
+   its own space beside the photograph in one-column and wide report views. */
+@container (min-width: 455px) {
+  .mc-picture:not([data-missing=true]) {
+    height: min(34cqi, 240px) !important;
+    background: linear-gradient(115deg, #152e46, #0a1829);
+  }
+  .mc-picture:not([data-missing=true]) .mc-window {
+    right: auto; width: min(59%, 430px);
+    mask-image: linear-gradient(to right,#000 91%,transparent);
+  }
+  .mc-picture:not([data-missing=true])::before { background: none }
+  .mc-picture:not([data-missing=true]) .mc-bar { left: min(60%, 446px) }
+  .mc-picture:not([data-missing=true]) figcaption {
+    flex-direction: column; align-items: start; left: min(60%, 446px); bottom: 17%; gap: 6px;
+  }
+  .mc-picture:not([data-missing=true]) figcaption strong { font-size: clamp(19px,4cqi,28px) }
+  .mc-picture:not([data-missing=true]) figcaption span { white-space: normal; overflow-wrap: anywhere }
+}
+@media (min-width:1024px) and (max-height:760px) {
+  .cast-with-pitch .mc-picture:not([data-missing=true]) { height: min(48cqi, 23dvh) }
+}
+@media (max-width:760px) {
+  .cast .cast-text .cast-side { height: max(445px,calc(100dvh - 258px)) }
+  .mc-bar { top: 6px; left: 10px; right: 8px }
+  .mc-picture figcaption { left: 10px; bottom: 9px }
+  .mc-picture .mc-bar button { width: 36px; height: 36px }
+  .cast .cast-subtabs { padding: 7px 8px; gap: 3px }
+  .cast .cast-subtabs button { padding: 6px 8px }
+  .mr-feed li button.mc-link { padding: 10px 8px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mc-window { animation: mc-reveal 180ms ease-out }
+  @keyframes mc-reveal { from { opacity: .45 } to { opacity: 1 } }
+}

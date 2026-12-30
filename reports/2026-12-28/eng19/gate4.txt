@@ -1,0 +1,7 @@
+ok  	match-engine/internal/pitch	45.150s
+ok  	match-engine/internal/broadcast	24.431s
+ok  	match-engine/internal/scorecard	9.097s
+ok  	match-engine/cmd/pitch-report	5.013s
+ok  	match-engine/internal/broadcast	23.247s
+ok  	match-engine/internal/scorecard	6.366s
+ok  	match-engine/internal/pitch	15.371s

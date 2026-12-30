@@ -25,10 +25,10 @@ export default function MarketPage() {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={[
-              'px-4 py-2 text-sm font-bold border-2 transition-colors',
+              'px-4 py-2 text-sm font-bold border transition-colors',
               activeTab === tab.id
-                ? 'bg-[#1F5F43] text-[#F8FFD2] border-[#1F5F43]'
-                : 'bg-[#FFF8DC]/80 text-[#466353] border-[#1F5F43]/20 hover:border-[#1F5F43] hover:text-[#173126]',
+                ? 'bg-action text-ink border-line'
+                : 'bg-field text-dim border-line hover:border-ice hover:text-ink',
             ].join(' ')}
           >
             {tab.label}

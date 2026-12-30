@@ -1,0 +1,6 @@
+=== RUN   TestTacticsChangeDecisionsNotLegs
+--- PASS: TestTacticsChangeDecisionsNotLegs (0.00s)
+=== RUN   TestUnpreparedGlance
+--- PASS: TestUnpreparedGlance (0.00s)
+PASS
+ok  	match-engine/internal/pitch	0.485s

@@ -190,6 +190,7 @@ volumes/
 # Docker compose override (local config)
 docker-compose.override.yml
 docker-compose.*.yml
+!docker-compose.sandbox.yml
 !docker-compose.infra.yml
 
 # ==================================================

@@ -1,0 +1,6 @@
+=== RUN   TestLastPenalty
+68154 30873 1000 &{penalty 1 {55 21} 68294 19 <nil>}
+68154 foul 智彦 古贺放倒了佩德罗 马德
+68154 penalty 禁区犯规，裁判判罚点球
+68281 end 比赛结束，太妃糖埃弗 1 比 3 铁锤帮西汉
+--- PASS: TestLastPenalty (0.35s)

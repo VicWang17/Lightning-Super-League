@@ -1,0 +1,71 @@
+[
+  {
+    "name": "1440-gl-manager",
+    "time": "07:15",
+    "next": "07:18",
+    "duration_ms": 2899,
+    "resources": [
+      "/src/pages/Match/live/Stadium.tsx",
+      "/src/pages/Match/live/ground.ts",
+      "/src/pages/Match/live/players.ts",
+      "/node_modules/.vite/deps/three.js"
+    ],
+    "players": 13,
+    "errors": []
+  },
+  {
+    "name": "1280-cpu-guest",
+    "time": "07:19",
+    "next": "07:20",
+    "duration_ms": 816,
+    "resources": [
+      "/src/pages/Match/live/Stadium.tsx",
+      "/src/pages/Match/live/ground.ts",
+      "/src/pages/Match/live/players.ts",
+      "/node_modules/.vite/deps/three.js"
+    ],
+    "players": 13,
+    "errors": []
+  },
+  {
+    "name": "390-gl-manager",
+    "time": "07:21",
+    "next": "07:22",
+    "duration_ms": 576,
+    "resources": [],
+    "players": 13,
+    "errors": []
+  },
+  {
+    "name": "320-gl-guest",
+    "time": "07:22",
+    "next": "07:23",
+    "duration_ms": 776,
+    "resources": [],
+    "players": 13,
+    "errors": []
+  },
+  {
+    "name": "757-gl-manager",
+    "time": "07:24",
+    "next": "07:25",
+    "duration_ms": 1193,
+    "resources": [
+      "/src/pages/Match/live/Stadium.tsx",
+      "/src/pages/Match/live/ground.ts",
+      "/src/pages/Match/live/players.ts",
+      "/node_modules/.vite/deps/three.js"
+    ],
+    "players": 13,
+    "errors": []
+  },
+  {
+    "name": "896-gl-guest",
+    "time": "07:25",
+    "next": "07:26",
+    "duration_ms": 272,
+    "resources": [],
+    "players": 13,
+    "errors": []
+  }
+]

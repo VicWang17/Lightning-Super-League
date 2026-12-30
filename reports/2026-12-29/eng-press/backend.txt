@@ -1,0 +1,7 @@
+scripts/sandbox test -q --disable-warnings
+253 passed, 13673 warnings in 42.41s
+ Container lsl_test_8114a2815f9f37c1345d-redis-1 Removed 
+ Container lsl_test_8114a2815f9f37c1345d-mysql-1 Removed 
+ Volume lsl_test_8114a2815f9f37c1345d_sandbox_sql Removed 
+ Volume lsl_test_8114a2815f9f37c1345d_sandbox_cache Removed 
+ Network lsl_test_8114a2815f9f37c1345d_default Removed 

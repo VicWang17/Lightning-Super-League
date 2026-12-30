@@ -1,0 +1,69 @@
+{
+  "stage": "second",
+  "tick": 37514,
+  "seconds_left": 0.0,
+  "score": [
+    0,
+    4
+  ],
+  "used": 1,
+  "formation": "F04",
+  "shirt_order": [
+    1,
+    4,
+    6,
+    32,
+    14,
+    29,
+    9,
+    25
+  ],
+  "current": {
+    "attack_tempo": 3,
+    "attack_width": 2,
+    "crossing_strategy": 2,
+    "defensive_compactness": 1,
+    "defensive_line_height": 4,
+    "marking_strategy": 2,
+    "offside_trap": 2,
+    "passing_style": 2,
+    "playmaker_focus": 2,
+    "pressing_intensity": 4,
+    "shooting_mentality": 3,
+    "tackling_aggression": 3
+  },
+  "base": {
+    "attack_tempo": 3,
+    "attack_width": 2,
+    "crossing_strategy": 2,
+    "defensive_compactness": 1,
+    "defensive_line_height": 4,
+    "marking_strategy": 2,
+    "offside_trap": 2,
+    "passing_style": 2,
+    "playmaker_focus": 2,
+    "pressing_intensity": 4,
+    "shooting_mentality": 3,
+    "tackling_aggression": 3
+  },
+  "receipts": [
+    {
+      "revision": 1,
+      "submitted": 6957,
+      "state": "applied",
+      "message": "已执行"
+    },
+    {
+      "revision": 3,
+      "submitted": 18010,
+      "state": "applied",
+      "message": "已执行"
+    },
+    {
+      "revision": 6,
+      "submitted": 31720,
+      "state": "applied",
+      "message": "已执行"
+    }
+  ]
+}

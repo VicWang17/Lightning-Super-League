@@ -1,0 +1,94 @@
+=== RUN   TestFirstTouchRound
+    first_touch_test.go:102: 128 fixtures, 311433 events, 102742/136408 completed, 867 first time, 3789 loose
+--- PASS: TestFirstTouchRound (26.08s)
+PASS
+ok  	match-engine/internal/scorecard	28.118s
+=== RUN   TestFinishFirstTime
+--- PASS: TestFinishFirstTime (0.03s)
+=== RUN   TestReceivingUnderPressure
+--- PASS: TestReceivingUnderPressure (0.03s)
+=== RUN   TestFirstTimeRelay
+--- PASS: TestFirstTimeRelay (0.01s)
+=== RUN   TestChronology
+=== RUN   TestChronology/bounce_retains_pre-impact_travel
+=== RUN   TestChronology/first_line_determines_restart
+=== RUN   TestChronology/cannot_control_a_pass_after_touchline
+=== RUN   TestChronology/first_reachable_disk_beats_nearest_centre
+=== RUN   TestChronology/angled_post_before_full_crossing
+=== RUN   TestChronology/bar_contact_precedes_goal
+=== RUN   TestChronology/no_bounce_after_the_ball_has_left_play
+=== RUN   TestChronology/contact_event_at_the_ball_not_end_of_tick
+--- PASS: TestChronology (0.03s)
+    --- PASS: TestChronology/bounce_retains_pre-impact_travel (0.00s)
+    --- PASS: TestChronology/first_line_determines_restart (0.00s)
+    --- PASS: TestChronology/cannot_control_a_pass_after_touchline (0.00s)
+    --- PASS: TestChronology/first_reachable_disk_beats_nearest_centre (0.01s)
+    --- PASS: TestChronology/angled_post_before_full_crossing (0.00s)
+    --- PASS: TestChronology/bar_contact_precedes_goal (0.00s)
+    --- PASS: TestChronology/no_bounce_after_the_ball_has_left_play (0.00s)
+    --- PASS: TestChronology/contact_event_at_the_ball_not_end_of_tick (0.01s)
+=== RUN   TestMovingContactAndReach
+    qualification_test.go:122: keeper saved after first miss in 32/64
+--- PASS: TestMovingContactAndReach (0.15s)
+=== RUN   TestLoftNeedsAnOpenLanding
+--- PASS: TestLoftNeedsAnOpenLanding (0.00s)
+=== RUN   TestStrideCounters
+    stride_counter_test.go:87: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestStrideCounters (0.00s)
+=== RUN   TestStrideForks
+    stride_fork_test.go:166: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestStrideForks (0.00s)
+=== RUN   TestStrideMovie
+    stride_fork_test.go:200: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestStrideMovie (0.00s)
+=== RUN   TestStrideCensus
+    stride_study_test.go:236: opt in with LSL_RESEARCH_DIR
+--- SKIP: TestStrideCensus (0.00s)
+=== RUN   TestStrideTimingAndSupport
+--- PASS: TestStrideTimingAndSupport (0.01s)
+=== RUN   TestStrideInterception
+--- PASS: TestStrideInterception (0.00s)
+=== RUN   TestStridePreparationAndWeight
+--- PASS: TestStridePreparationAndWeight (0.01s)
+=== RUN   TestStrideLossCover
+--- PASS: TestStrideLossCover (0.01s)
+=== RUN   TestStrideSnapshot
+--- PASS: TestStrideSnapshot (0.06s)
+=== RUN   TestStrideCoverHandoff
+--- PASS: TestStrideCoverHandoff (0.02s)
+=== RUN   TestGroundPassWeight
+--- PASS: TestGroundPassWeight (0.01s)
+PASS
+ok  	match-engine/internal/pitch	2.389s
+=== RUN   TestRestartDuringTechnique
+    celebration_test.go:284: 1x reconnected 1470, cursor 67
+    celebration_test.go:284: 1x reconnected 1471, cursor 67
+    celebration_test.go:284: 1x final 68568, 2578 events
+    celebration_test.go:284: 30x reconnected 1470, cursor 67
+    celebration_test.go:284: 30x reconnected 1471, cursor 67
+    celebration_test.go:284: 30x final 68568, 2578 events
+    celebration_test.go:284: 1x reconnected 2104, cursor 94
+    celebration_test.go:284: 1x reconnected 2105, cursor 94
+    celebration_test.go:284: 1x final 68568, 2578 events
+    celebration_test.go:284: 30x reconnected 2104, cursor 94
+    celebration_test.go:284: 30x reconnected 2105, cursor 94
+    celebration_test.go:284: 30x final 68568, 2578 events
+--- PASS: TestRestartDuringTechnique (39.23s)
+=== RUN   TestRestartDuringFirstContact
+    celebration_test.go:302: 1x reconnected 304, cursor 16
+    celebration_test.go:302: 1x reconnected 305, cursor 16
+    celebration_test.go:302: 1x final 68568, 2578 events
+    celebration_test.go:302: 30x reconnected 304, cursor 16
+    celebration_test.go:302: 30x reconnected 305, cursor 16
+    celebration_test.go:302: 30x final 68568, 2578 events
+--- PASS: TestRestartDuringFirstContact (11.56s)
+PASS
+ok  	match-engine/internal/broadcast	52.481s
+=== RUN   TestFirstTimeAccounting
+--- PASS: TestFirstTimeAccounting (0.01s)
+=== RUN   TestFirstShotLedger
+--- PASS: TestFirstShotLedger (0.03s)
+=== RUN   TestPushLedger
+--- PASS: TestPushLedger (0.01s)
+PASS
+ok  	match-engine/internal/scorecard	1.970s

@@ -1,0 +1,34 @@
+# Local-only developer world. Docker assigns unused ports on loopback.
+services:
+  mysql:
+    image: mysql:8.0
+    # Single-node disposable local worlds use verified SQL snapshots for recovery.
+    command: ["--skip-log-bin"]
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: lightning_sandbox
+      MYSQL_USER: sandbox
+      MYSQL_PASSWORD: local_sandbox
+    ports:
+      - "127.0.0.1::3306"
+    volumes:
+      - sandbox_sql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1::6379"
+    volumes:
+      - sandbox_cache:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  sandbox_sql:
+  sandbox_cache:

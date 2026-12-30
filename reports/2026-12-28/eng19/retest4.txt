@@ -1,0 +1,67 @@
+=== RUN   TestDecisionAudit
+--- PASS: TestDecisionAudit (3.28s)
+=== RUN   TestRoundQualification
+    qualification_test.go:332: {
+          "Contacts": 99035,
+          "Corners": 75,
+          "DeepOverlap": 0,
+          "Detached": 0,
+          "FailedRecoveries": 0,
+          "FrameContacts": 206,
+          "Games": 128,
+          "Goals": 627,
+          "GroundBounces": 14070,
+          "Headers": 11442,
+          "HighSpeedChanges": 0,
+          "Injuries": 32,
+          "InvalidPositions": 0,
+          "InvalidRestarts": 0,
+          "LiveSteps": 7152365,
+          "LongestExtraWait": 42,
+          "MaxBallSpeed": 27.31546312713337,
+          "MaxPlayerStep": 0.4363803033011549,
+          "Offsides": 17,
+          "Red": 12,
+          "Restarts": 9368,
+          "Saves": 3699,
+          "Shots": 5312,
+          "Steps": 8698826
+        }
+--- PASS: TestRoundQualification (5.77s)
+=== RUN   TestStyleChoices
+    style_test.go:143: scene 0 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 0 style 1 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.487
+    style_test.go:143: scene 0 style 2 shot/pass/loss/kept [86 8 34 0] release-or-cutoff 1.162
+    style_test.go:143: scene 0 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.462
+    style_test.go:143: scene 1 style 0 shot/pass/loss/kept [110 18 0 0] release-or-cutoff 0.422
+    style_test.go:143: scene 1 style 1 shot/pass/loss/kept [0 128 0 0] release-or-cutoff 0.425
+    style_test.go:143: scene 1 style 2 shot/pass/loss/kept [12 110 6 0] release-or-cutoff 0.802
+    style_test.go:143: scene 1 style 3 shot/pass/loss/kept [24 104 0 0] release-or-cutoff 0.484
+    style_test.go:143: scene 2 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.512
+    style_test.go:143: scene 2 style 1 shot/pass/loss/kept [104 24 0 0] release-or-cutoff 0.797
+    style_test.go:143: scene 2 style 2 shot/pass/loss/kept [116 12 0 0] release-or-cutoff 0.850
+    style_test.go:143: scene 2 style 3 shot/pass/loss/kept [120 8 0 0] release-or-cutoff 0.787
+    style_test.go:143: scene 3 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 3 style 1 shot/pass/loss/kept [124 4 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 3 style 2 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 3 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.400
+    style_test.go:143: scene 4 style 0 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.425
+    style_test.go:143: scene 4 style 1 shot/pass/loss/kept [126 2 0 0] release-or-cutoff 0.775
+    style_test.go:143: scene 4 style 2 shot/pass/loss/kept [54 12 62 0] release-or-cutoff 1.545
+    style_test.go:143: scene 4 style 3 shot/pass/loss/kept [128 0 0 0] release-or-cutoff 0.716
+--- PASS: TestStyleChoices (0.64s)
+=== RUN   TestWindowsAreDirectional
+    windows_test.go:51: 0.4617215931458773 1.344074534322348 {0.9316340984198672 0.7208067083750538 0.5796366409911442} {-0.283306061702593 0.15071325026823212 0.5796366409911442} {-0.5796366409911442 -0.5796366409911442 0.5796366409911442}
+--- PASS: TestWindowsAreDirectional (0.00s)
+=== RUN   TestArrivalEstimate
+    windows_test.go:112: 4096 approaches, absolute prediction error median 0.169s P95 0.398s max 0.477s; matched direction tests 2048/2048
+--- PASS: TestArrivalEstimate (0.02s)
+=== RUN   TestSkillAlternatives
+    windows_test.go:181: merged {0.787774228630334 3.9220588235294107 0.890625 0.6571695099224527 0.371826171875}
+    windows_test.go:181: specialistA {0.8171422880914571 3.8395268958094473 0.906005859375 0.7551968198742086 0.3603515625}
+    windows_test.go:181: specialistB {0.7613608406467525 4.028730795271079 0.8759765625 0.5590607031687608 0.385498046875}
+    windows_test.go:181: run8 {0.787774228630334 3.9220588235294107 0.890625 0.6571695099224527 0.193603515625}
+    windows_test.go:181: run16 {0.787774228630334 3.9220588235294107 0.890625 0.6571695099224527 0.56005859375}
+--- PASS: TestSkillAlternatives (0.02s)
+PASS
+ok  	match-engine/internal/pitch	10.203s

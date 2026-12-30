@@ -25,10 +25,10 @@ const growthSpeedVariants: Record<string, 'success' | 'warning' | 'default'> = {
 }
 
 const positionColors: Record<string, string> = {
-  FW: 'bg-[#FF6F59] text-[#F8FFD2]',
-  MF: 'bg-[#1F5F43] text-[#173126]',
-  DF: 'bg-[#59C7EE] text-[#173126]',
-  GK: 'bg-[#FFC247] text-[#173126]',
+  FW: 'bg-alarm text-night',
+  MF: 'bg-action text-ink',
+  DF: 'bg-ice text-night',
+  GK: 'bg-gold text-night',
 }
 
 const ABILITY_GROUPS: { label: string; keys: { key: keyof PlayerAbility; label: string }[] }[] = [
@@ -100,12 +100,12 @@ function GrowthChart({ data }: { data: { season_day: number; ovr: number }[] }) 
           >
             <div
               className={`w-full max-w-[18px] transition-all ${
-                isLast ? 'bg-[#B9EF3F]' : 'bg-[#1F5F43]'
+                isLast ? 'bg-mint' : 'bg-action'
               }`}
               style={{ height: `${heightPct}%` }}
             />
-            <span className="text-[9px] text-[#466353]">{point.season_day}</span>
-            <div className="absolute -top-7 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-[#FFF8DC]/90 border border-[#1F5F43]/20 px-2 py-1 text-xs whitespace-nowrap z-10">
+            <span className="text-xs text-dim">{point.season_day}</span>
+            <div className="absolute -top-7 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-field border border-line px-2 py-1 text-xs whitespace-nowrap z-10">
               第{point.season_day}天: OVR {point.ovr}
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function AcademyPlayerDetail() {
 
   if (academyLoading) {
     return (
-      <div className="max-w-[1400px] p-8 text-center text-[#466353]">
+      <div className="max-w-[1400px] p-8 text-center text-dim">
         <Loader className="w-6 h-6 animate-spin mx-auto mb-2" />
         加载青训数据中...
       </div>
@@ -184,7 +184,7 @@ export default function AcademyPlayerDetail() {
   if (academyError || !academyPlayer) {
     return (
       <div className="max-w-[1400px] p-8">
-        <div className="p-4 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30 text-[#FF6F59] text-sm">
+        <div className="p-4 bg-alarm/10 border border-alarm/40 text-alarm text-sm">
           {academyError || '未找到该青训球员'}
         </div>
       </div>
@@ -198,7 +198,7 @@ export default function AcademyPlayerDetail() {
       <div className="flex items-center gap-3">
         <Link
           to="/youth/academy"
-          className="inline-flex items-center gap-1 text-sm text-[#466353] hover:text-[#173126] transition-colors"
+          className="inline-flex items-center gap-1 text-sm text-dim hover:text-ink transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           返回青训营
@@ -213,8 +213,8 @@ export default function AcademyPlayerDetail() {
       <YouthTabs />
 
       {rosterFull && (
-        <div className="p-3 bg-[#FF6F59]/10 border-2 border-[#FF6F59]/30">
-          <p className="text-sm text-[#FF6F59]">
+        <div className="p-3 bg-alarm/10 border border-alarm/40">
+          <p className="text-sm text-alarm">
             一线队已满 18 人，无法签约新球员。
           </p>
         </div>
@@ -231,7 +231,7 @@ export default function AcademyPlayerDetail() {
             />
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className={`text-xs px-2 py-0.5 font-bold ${positionColors[academyPlayer.position] || 'bg-[#F8FFD2] text-[#173126]'}`}>
+                <span className={`text-xs px-2 py-0.5 font-bold ${positionColors[academyPlayer.position] || 'bg-panel text-ink'}`}>
                   {academyPlayer.position}
                 </span>
                 <Badge variant={growthSpeedVariants[academyPlayer.growth_speed] || 'default'} size="sm">
@@ -239,31 +239,31 @@ export default function AcademyPlayerDetail() {
                 </Badge>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-                <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                  <p className="text-xs text-[#466353]">OVR</p>
-                  <p className="text-xl font-bold text-[#173126] stat-number">{academyPlayer.ovr}</p>
+                <div className="p-2 bg-field text-center">
+                  <p className="text-xs text-dim">OVR</p>
+                  <p className="text-xl font-bold text-ink stat-number">{academyPlayer.ovr}</p>
                 </div>
-                <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                  <p className="text-xs text-[#466353]">潜力</p>
+                <div className="p-2 bg-field text-center">
+                  <p className="text-xs text-dim">潜力</p>
                   <p className={`text-xl font-bold ${
-                    academyPlayer.potential_letter === 'S' ? 'text-[#C77A00]' :
-                    academyPlayer.potential_letter === 'A' ? 'text-[#1F5F43]' :
-                    'text-[#173126]'
+                    academyPlayer.potential_letter === 'S' ? 'text-gold' :
+                    academyPlayer.potential_letter === 'A' ? 'text-mint' :
+                    'text-ink'
                   } stat-number`}>
                     {academyPlayer.potential_letter}
                   </p>
                 </div>
-                <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                  <p className="text-xs text-[#466353]">年龄</p>
-                  <p className="text-xl font-bold text-[#173126] stat-number">{academyPlayer.age}</p>
+                <div className="p-2 bg-field text-center">
+                  <p className="text-xs text-dim">年龄</p>
+                  <p className="text-xl font-bold text-ink stat-number">{academyPlayer.age}</p>
                 </div>
-                <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                  <p className="text-xs text-[#466353]">入营天数</p>
-                  <p className="text-xl font-bold text-[#173126] stat-number">{academyPlayer.joined_day}</p>
+                <div className="p-2 bg-field text-center">
+                  <p className="text-xs text-dim">入营天数</p>
+                  <p className="text-xl font-bold text-ink stat-number">{academyPlayer.joined_day}</p>
                 </div>
-                <div className="p-2 bg-[#FFF8DC]/80 text-center">
-                  <p className="text-xs text-[#466353]">最近训练</p>
-                  <p className="text-sm font-bold text-[#173126]">
+                <div className="p-2 bg-field text-center">
+                  <p className="text-xs text-dim">最近训练</p>
+                  <p className="text-sm font-bold text-ink">
                     {academyPlayer.last_trained_day ? `第${academyPlayer.last_trained_day}天` : '未训练'}
                   </p>
                 </div>
@@ -273,14 +273,14 @@ export default function AcademyPlayerDetail() {
               <button
                 onClick={() => setContractOpen(true)}
                 disabled={rosterFull || playerLoading || !player}
-                className="px-4 py-2 bg-[#B9EF3F] text-[#173126] text-xs font-black border-2 border-[#1F5F43] hover:bg-[#FFC247] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="px-4 py-2 bg-mint text-night text-xs font-bold border border-line hover:bg-gold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 {playerLoading ? '加载中...' : rosterFull ? '阵容已满' : '签约'}
               </button>
               <button
                 onClick={handleRelease}
                 disabled={releasing}
-                className="px-4 py-2 bg-[#FF6F59]/15 text-[#FF6F59] text-xs font-black border-2 border-[#FF6F59]/30 hover:bg-[#FF6F59]/30 disabled:opacity-40 transition-colors"
+                className="px-4 py-2 bg-alarm/15 text-alarm text-xs font-bold border border-alarm/40 hover:bg-alarm/25 disabled:opacity-40 transition-colors"
               >
                 {releasing ? '处理中...' : '放弃'}
               </button>
@@ -294,16 +294,16 @@ export default function AcademyPlayerDetail() {
         <CardHeader title="能力值" />
         <CardContent className="p-4 space-y-5">
           {playerLoading ? (
-            <div className="text-center py-8 text-[#466353]">
+            <div className="text-center py-8 text-dim">
               <Loader className="w-5 h-5 animate-spin mx-auto mb-2" />
               加载能力值...
             </div>
           ) : !abilities ? (
-            <p className="text-center text-sm text-[#466353] py-8">暂无能力值数据</p>
+            <p className="text-center text-sm text-dim py-8">暂无能力值数据</p>
           ) : (
             ABILITY_GROUPS.map((group) => (
               <div key={group.label}>
-                <h4 className="text-sm font-black text-[#1F5F43] mb-2">{group.label}</h4>
+                <h4 className="text-sm font-bold text-mint mb-2">{group.label}</h4>
                 <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                   {group.keys.map(({ key, label }) => {
                     const value = abilities[key]
@@ -311,10 +311,10 @@ export default function AcademyPlayerDetail() {
                     return (
                       <div
                         key={key}
-                        className="p-2 bg-[#FFF8DC]/80 text-center border border-[#1F5F43]/10"
+                        className="p-2 bg-field text-center border border-line"
                       >
-                        <p className="text-[10px] text-[#466353]">{label}</p>
-                        <p className="text-sm font-bold text-[#173126] pixel-number">{value}</p>
+                        <p className="text-xs text-dim">{label}</p>
+                        <p className="text-sm font-bold text-ink pixel-number">{value}</p>
                       </div>
                     )
                   })}
@@ -330,18 +330,18 @@ export default function AcademyPlayerDetail() {
         <CardHeader title="成长情况" />
         <CardContent className="p-4">
           {growthLoading ? (
-            <div className="text-center py-8 text-[#466353]">
+            <div className="text-center py-8 text-dim">
               <Loader className="w-5 h-5 animate-spin mx-auto mb-2" />
               加载成长曲线...
             </div>
           ) : growthData.length === 0 ? (
-            <p className="text-center text-sm text-[#466353] py-8">暂无成长记录</p>
+            <p className="text-center text-sm text-dim py-8">暂无成长记录</p>
           ) : (
             <>
               <div className="flex items-center gap-2 mb-4">
-                <TrendingUp className="w-4 h-4 text-[#1F5F43]" />
-                <span className="text-sm font-bold text-[#173126]">OVR 成长曲线</span>
-                <span className="text-xs text-[#466353]">
+                <TrendingUp className="w-4 h-4 text-mint" />
+                <span className="text-sm font-bold text-ink">OVR 成长曲线</span>
+                <span className="text-xs text-dim">
                   OVR {Math.min(...growthData.map((d) => d.ovr))} → {Math.max(...growthData.map((d) => d.ovr))}
                 </span>
               </div>
@@ -355,6 +355,7 @@ export default function AcademyPlayerDetail() {
         <ContractModal
           player={player}
           teamId={academyData?.team_id ?? ''}
+          academyPlayerId={academyPlayerId}
           contractType="ROOKIE"
           onClose={() => setContractOpen(false)}
           onSuccess={handleContractSuccess}

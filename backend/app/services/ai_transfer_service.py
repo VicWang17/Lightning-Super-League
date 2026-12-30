@@ -127,7 +127,7 @@ class AITransferService:
         result = await self.db.execute(
             select(Team)
             .join(User, Team.user_id == User.id)
-            .where(User.is_ai == True)
+            .where(User.is_ai.is_(True)).order_by(Team.id)
         )
         return result.scalars().all()
 
@@ -155,7 +155,7 @@ class AITransferService:
                     Player.team_id == team_id,
                     Player.status != PlayerStatus.RETIRED,
                 )
-            )
+            ).order_by(Player.id)
         )
         return result.scalars().all()
 
@@ -178,6 +178,18 @@ class AITransferService:
     # 球员价值评估
     # =====================================================================
 
+    @staticmethod
+    def _buyer_value(player: Player, market_value: Decimal, counts: Dict[str, int]) -> Decimal:
+        # No seller protection or financial discount on the buy side.
+        targets = {"FW": 3, "MF": 4, "DF": 3, "GK": 2}
+        pos = player.position.value
+        factor = Decimal("1.15") if counts.get(pos, 0) < targets.get(pos, 2) else Decimal("1.00")
+        if player.age <= 21:
+            factor *= Decimal("1.10")
+        elif player.age >= 31:
+            factor *= Decimal("0.90")
+        return _quantize(market_value * factor)
+
     async def _evaluate_player_for_ai(
         self,
         team_id: str,
@@ -187,53 +199,50 @@ class AITransferService:
         """AI 内部价值评估 (PRD 11.2)"""
         market_value = await self.transfer_service.calculate_market_value(player_id, team_id)
         position_counts = await self._get_position_counts(team_id)
-        players = await self._get_team_players(team_id)
-
         player = await self.transfer_service._get_player(player_id)
         if not player:
             return market_value
+
+        if not is_selling:
+            return self._buyer_value(player, market_value, position_counts)
+        players = await self._get_team_players(team_id)
 
         # 位置需求系数
         pos = player.position.value
         target = {"FW": 3, "MF": 4, "DF": 3, "GK": 2}
         current = position_counts.get(pos, 0)
-        if current < target.get(pos, 2):
-            position_factor = Decimal("1.15") if not is_selling else Decimal("1.00")
-        elif current > target.get(pos, 2) + 1:
-            position_factor = Decimal("0.85") if is_selling else Decimal("1.00")
-        else:
-            position_factor = Decimal("1.00")
+        position_factor = Decimal("0.85") if current > target.get(pos, 2) + 1 else Decimal("1.00")
 
         # 队内保护系数
         sorted_by_ovr = sorted(players, key=lambda p: p.ovr, reverse=True)
         ovr_rank = next((i for i, p in enumerate(sorted_by_ovr) if p.id == player_id), len(players))
 
         if ovr_rank < 3:
-            protect_factor = Decimal("1.30") if is_selling else Decimal("1.00")
+            protect_factor = Decimal("1.30")
         elif current <= target.get(pos, 2):
-            protect_factor = Decimal("1.15") if is_selling else Decimal("1.00")
+            protect_factor = Decimal("1.15")
         elif ovr_rank >= len(players) * 0.7 and current > target.get(pos, 2) + 1:
-            protect_factor = Decimal("0.85") if is_selling else Decimal("1.00")
+            protect_factor = Decimal("0.85")
         else:
             protect_factor = Decimal("1.00")
 
         # 财政压力系数
         health, overspend = await self._get_team_finance_health(team_id)
         if overspend in (OverspendLevel.RESTRICTED, OverspendLevel.CRISIS):
-            finance_factor = Decimal("0.80") if is_selling else Decimal("1.00")
+            finance_factor = Decimal("0.80")
         elif health == FinancialHealth.D:
-            finance_factor = Decimal("0.85") if is_selling else Decimal("1.00")
+            finance_factor = Decimal("0.85")
         elif health == FinancialHealth.C:
-            finance_factor = Decimal("0.90") if is_selling else Decimal("1.00")
+            finance_factor = Decimal("0.90")
         else:
             finance_factor = Decimal("1.00")
 
         # 年龄规划系数
-        age = (await self.transfer_service._get_current_season()).season_number + abs(player.birth_offset) if await self.transfer_service._get_current_season() else 25
+        age = player.age
         if age <= 21:
-            age_plan_factor = Decimal("1.10") if not is_selling else Decimal("1.20")
+            age_plan_factor = Decimal("1.20")
         elif age >= 31:
-            age_plan_factor = Decimal("0.90") if not is_selling else Decimal("0.80")
+            age_plan_factor = Decimal("0.80")
         else:
             age_plan_factor = Decimal("1.00")
 
@@ -377,8 +386,8 @@ class AITransferService:
         if buyer_roster >= ContractService.ROSTER_MAX:
             return False
 
-        seller_roster = await self.transfer_service._get_team_roster_count(negotiation.seller_team_id)
-        if seller_roster - 1 < ContractService.ROSTER_MIN:
+        members = await self.transfer_service.contract_service.first_team(negotiation.seller_team_id)
+        if ContractService.departure_error(members, negotiation.player_id):
             return False
 
         return True
@@ -570,14 +579,20 @@ class AITransferService:
 
         # 优先看挂牌市场
         listings = await self._get_active_listings(exclude_team_id=team_id)
+        if not listings:
+            return 0
+        # Preserve order for tied scores. Re-read fresh state for the next team.
+        level = await self.transfer_service._get_team_league_level(team_id)
+        ids = {listing.player_id for listing in listings}
+        result = await self.db.execute(select(Player).where(Player.id.in_(ids)))
+        by_id = {p.id: p for p in result.scalars()}
         candidates = []
-
         for listing in listings:
-            player = await self.transfer_service._get_player(listing.player_id)
+            player = by_id.get(listing.player_id)
             if not player:
                 continue
-
-            ai_value = await self._evaluate_player_for_ai(team_id, player.id, is_selling=False)
+            value = self.transfer_service.value_for(player, level)
+            ai_value = self._buyer_value(player, value, position_counts)
             if listing.list_price <= ai_value * Decimal("0.98"):
                 score = ai_value - listing.list_price
                 if shortages.get(player.position.value, 0) > 0:

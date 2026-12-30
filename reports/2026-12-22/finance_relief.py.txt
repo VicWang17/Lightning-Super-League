@@ -1,0 +1,47 @@
+# Compare two candidate relief policies with controlled postings. No relief rule
+# exists in this test's product path. MANUAL_ADJUSTMENT is a test stand-in.
+from app.services.finance_service import FinanceService
+from app.models.team import TeamFinance
+from app.models.finance import TransactionDirection as Direction, TransactionSourceType as Source
+from sqlalchemy import select
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("broadcast,early,expected_grant,expected_cash", [
+    (15, True, 10, 15), (15, False, 0, 5),
+    (5, True, 10, 5), (5, False, 5, 0),
+    (10, False, 0, 0),
+])
+async def test_relief_timing(db, transfer_setup, broadcast, early, expected_grant, expected_cash):
+    f = FinanceService(db)
+    team = transfer_setup["team_b"].id
+    season = transfer_setup["season"].id
+    tf = await db.scalar(select(TeamFinance).where(TeamFinance.team_id == team))
+    sf = await f._get_or_create_team_season_finance(team, season)
+    unit = Decimal(10000)
+    tf.balance = sf.current_balance = 5 * unit
+    await db.flush()
+
+    async def post(source, direction, amount):
+        return await f.apply_transaction(team, season, source, direction,
+            amount, "isolated timing example", idempotency_key="sample-" + source.value)
+
+    async def top_up():
+        amount = max(Decimal(0), -tf.balance)
+        if amount:
+            first = await post(Source.MANUAL_ADJUSTMENT, Direction.INCOME, amount)
+            again = await post(Source.MANUAL_ADJUSTMENT, Direction.INCOME, amount)
+            assert first.id == again.id
+        return amount
+
+    await post(Source.WAGE, Direction.EXPENSE, 15 * unit)
+    assert tf.balance == -10 * unit
+    if early:
+        grant = await top_up()
+    await post(Source.BROADCAST, Direction.INCOME, broadcast * unit)
+    if not early:
+        grant = await top_up()
+    await db.refresh(tf)
+    await db.refresh(sf)
+    assert grant == expected_grant * unit
+    assert tf.balance == sf.current_balance == expected_cash * unit
+    print("broadcast", broadcast, "early", early, "grant", grant / unit, "cash", tf.balance / unit)

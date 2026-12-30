@@ -1,0 +1,37 @@
+=== RUN   TestSpinFlight
+--- PASS: TestSpinFlight (0.00s)
+=== RUN   TestBentShotLedger
+    technique_test.go:117: 2048 shots, straight-to-on, on-to-off, wood, saves, uncredited 112 159 113 112 159
+--- PASS: TestBentShotLedger (0.54s)
+=== RUN   TestFinishOptions
+--- PASS: TestFinishOptions (0.00s)
+=== RUN   TestPushRace
+--- PASS: TestPushRace (0.01s)
+=== RUN   TestSpaceRecovery
+--- PASS: TestSpaceRecovery (0.25s)
+=== RUN   TestSpaceSupport
+--- PASS: TestSpaceSupport (0.00s)
+=== RUN   TestGroundPassWeight
+--- PASS: TestGroundPassWeight (0.00s)
+PASS
+ok  	match-engine/internal/pitch	2.322s
+=== RUN   TestPushLedger
+--- PASS: TestPushLedger (0.01s)
+PASS
+ok  	match-engine/internal/scorecard	1.950s
+=== RUN   TestRestartDuringTechnique
+    celebration_test.go:284: 1x reconnected 918, cursor 41
+    celebration_test.go:284: 1x reconnected 919, cursor 41
+    celebration_test.go:284: 1x final 68724, 2663 events
+    celebration_test.go:284: 30x reconnected 918, cursor 41
+    celebration_test.go:284: 30x reconnected 919, cursor 41
+    celebration_test.go:284: 30x final 68724, 2663 events
+    celebration_test.go:284: 1x reconnected 1202, cursor 57
+    celebration_test.go:284: 1x reconnected 1203, cursor 57
+    celebration_test.go:284: 1x final 68724, 2663 events
+    celebration_test.go:284: 30x reconnected 1202, cursor 57
+    celebration_test.go:284: 30x reconnected 1203, cursor 57
+    celebration_test.go:284: 30x final 68724, 2663 events
+--- PASS: TestRestartDuringTechnique (13.13s)
+PASS
+ok  	match-engine/internal/broadcast	15.547s

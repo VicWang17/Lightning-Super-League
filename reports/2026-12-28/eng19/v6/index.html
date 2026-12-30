@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跑动与时机 · 闪电超级联赛比赛研究</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081521;color:#edf5fc;font:16px/1.6 system-ui,sans-serif}main{max-width:1070px;margin:auto;padding:26px 22px 38px}
+header,.tools,.bar,nav,.key{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,.bar{justify-content:space-between}h1{font-size:25px;margin:0}header span,.meta,.key{font:13px/1.6 ui-monospace,monospace;color:#abc4d6}nav{border-bottom:1px solid #314457;margin:20px 0}
+button,select{font:inherit;color:inherit;background:#193349;border:1px solid #32536b;padding:6px 12px;border-radius:4px;cursor:pointer}button:hover,select:hover{background:#26455a}nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:#bdcfdf;padding:10px 13px}button[aria-pressed=true]{color:#ffd467;border-color:#ffd467}
+section{display:grid;grid-template-columns:minmax(0,1fr) 266px;gap:24px}canvas{display:block;width:100%;background:#102721;border:1px solid #3e5d59;border-radius:5px}
+.bar{margin:0 0 9px;font-variant-numeric:tabular-nums}.bar strong{color:#ffd467}.key{margin-top:10px}.key b{color:#70c5fc}.key em{color:#ff9888;font-style:normal}h2{margin:10px 0 6px;font-size:20px}p{color:#bfd1df;margin:8px 0 22px}input{display:block;width:100%;margin:14px 0;accent-color:#fbc64a;cursor:pointer}
+aside button{display:flex;width:100%;justify-content:space-between;gap:6px;background:none;border:0;border-top:1px solid #273e51;font-size:14px;border-radius:0;padding:9px 1px}aside button.current{color:#ffda73}
+#play{min-width:78px;color:#071522;background:#ffd467;border-color:#ffd467;font-weight:bold}#read{font-size:14px;color:#bdd7e6;min-height:23px;margin-top:10px}
+@media(min-width:801px) and (max-height:815px){main{max-width:935px;padding:12px 18px}nav{margin:7px 0 12px}nav button{padding:6px 10px}h1{font-size:21px}input{margin:8px 0}.tools button,.tools select{font-size:14px;padding:4px 10px}#read{margin-top:5px}}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:12px}main{padding:15px}button,select{font-size:14px}nav{gap:1px;margin:9px 0 12px}nav button{padding:7px 8px}h1{font-size:21px}.tools{gap:5px}.tools button{padding:5px 8px}.bar{font-size:14px}}
+</style>
+<main>
+<header><h1>跑动与时机</h1><span>闪电超级联赛　/　独立试赛　06</span></header>
+<nav aria-label="比赛片段"></nav>
+<section><div>
+<div class="bar"><span id="match"></span><strong id="clock"></strong></div>
+<canvas width="1360" height="920" aria-label="实测坐标回放，亮圈标识观察对象，虚线标识出球时的越位线"></canvas>
+<input type="range" min="0" max="94" value="0" step="1" aria-label="逐帧查看">
+<div class="tools"><button id="play">播放</button><button id="prev">前一帧</button><button id="next">后一帧</button>
+<select id="rate" aria-label="回放速度"><option value=".25">¼ 速</option><option value=".5" selected>½ 速</option><option value="1">原速</option></select>
+<button id="marks" aria-pressed="false">盯人线</button></div>
+<div id="read" aria-live="off"></div>
+<div class="key"><b>● 主队</b><em>● 客队</em><span>◎ 观察对象　┊ 出球时的越位线</span></div>
+</div><aside><div class="meta" id="meta"></div><h2></h2><p id="note"></p><div id="stops"></div></aside></section>
+<p class="meta">取自锁阵首轮，每秒 20 个物理帧，坐标取整到厘米。白球下方为地面投影。数字为本场阵型槽位，门将为 1。点击事件定位，左右方向键逐帧。仅用于研究，比赛界面不会显示对手的盯人任务。</p></main>
+<script src="sequences.js"></script>
+<script>
+const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d')
+const notes={
+ run:['传到身前','先启动，后过线','出脚时，跑者还在越位线后 2.64 米。1.15 秒后，他已跑到这条线前 1.10 米。注意他在球滚来时的方向。'],
+ handoff:['盯人交接','两名防守人接力','观察亮圈与两名红衣队员之间的连线。绿色圆环表示当前防守人。第 71 帧，3 号将任务交给 2 号。任务转移的那一刻，身体仍在原位。'],
+ trap:['前压奏效','越位发生在出脚时','红队一起上提。传球人触球时，接应人已越过当时的判定线约 0.89 米。等他实际触球，裁判才判越位。'],
+ beaten:['前压落空','同一场，方向已对调','这次蓝队向左攻。出球时跑者还差 1.87 米才到线。挑传飞过防线后，他在原线外约 4.59 米处接住了球。'],
+ drop:['放球下落','让球落进自己的步点','挑传最高约 2.95 米。接应人沿边线前进，球落下后完成接球。观察附近防守人是否来得及干预。'],
+ layoff:['头球摆渡','接球队友在哪里','边路来球，第一点把球顶给附近队友。0.35 秒后队友才接稳。传出的方向和队友的实际移动共同决定结果。']
+}
+const labels={pass:'地面传球',chip:'挑传',receive:'接球',header:'头球摆渡',offside:'越位',intercept:'截球',cross:'传中'}
+const x=v=>40+v/5,y=v=>40+v/5,format=t=>String(Math.floor(t/1200)).padStart(2,'0')+'′'+String(Math.floor(t/20)%60).padStart(2,'0')+'.'+String((t%20)*5).padStart(2,'0')+'″'
+function line(x1,y1,x2,y2,color='#c0dacd',w=3){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function dot(a,b,r,fill,stroke,w=3){ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
+let name,clip,index=0,start=0,playing=false,links=false,release,stops=[]
+function draw(){
+ const f=clip.Frames[index],w=ctx;w.fillStyle='#102922';w.fillRect(0,0,1360,920)
+ for(let i=0;i<10;i++){w.fillStyle=i%2?'#19664e':'#1d6c53';w.fillRect(40+i*128,40,128,840)}
+ w.strokeStyle='#bfd7c9';w.lineWidth=3;w.strokeRect(40,40,1280,840);line(680,40,680,880);dot(680,460,120,null,'#bfd7c9');dot(680,460,5,'#bfd7c9')
+ for(const a of [40,1320]){const d=a===40?1:-1;w.strokeRect(a,260,200*d,400);w.strokeRect(a,405,-24*d,110)}
+ if(clip.Line>0 && index>=release){w.setLineDash([15,9]);line(x(clip.Line),40,x(clip.Line),880,'#ffe07a',5);w.setLineDash([])}
+ if(links)f.Players.forEach(([a,b,j],id)=>{if(j>0){const to=f.Players[j-1];line(x(a),y(b),x(to[0]),y(to[1]),j-1===clip.Focus?'#ffd16a':'#caeae582',j-1===clip.Focus?6:3)}})
+ for(let j=Math.max(0,index-23);j<index;j++){
+   const a=clip.Frames[j],b=clip.Frames[j+1]
+   const l=a.Players[clip.Focus],r=b.Players[clip.Focus]
+   line(x(l[0]),y(l[1]),x(r[0]),y(r[1]),'#ffd468',6)
+   line(x(a.Ball[0]),y(a.Ball[1]),x(b.Ball[0]),y(b.Ball[1]),'#e9fff7aa',3)
+ }
+ w.font='bold 24px system-ui';w.textAlign='center';w.textBaseline='middle'
+ f.Players.forEach(([a,b],i)=>{if(a<0)return
+ if(i==clip.Focus)dot(x(a),y(b),30,null,'#ffda67',5)
+ if(links && f.Players[i][2]===clip.Focus+1)dot(x(a),y(b),27,null,'#8fffd3',5)
+ dot(x(a),y(b),21,i<8?'#136ab9':'#ce393c','#f0f7ee')
+ w.fillStyle='#fff';w.fillText(i%8+1,x(a),y(b))})
+ const [a,b,z]=f.Ball
+ dot(x(a),y(b),10,'#05140fc7');line(x(a),y(b),x(a),y(b)-z*.12,'#ffeabe',2)
+ dot(x(a),y(b)-z*.12,10+z*.009,'white','#14221c')
+ $('#clock').textContent=format(f.Clock)
+ $('input').value=index
+ $('#read').textContent='球高 '+(z/100).toFixed(2)+' 米　·　第 '+(index+1)+' / 95 帧'+(f.Step[1-clip.Side]?'　·　防线前压':'')
+ const marker=f.Players.findIndex(p=>p[2]===clip.Focus+1)
+ if(links && marker>=0)$('#read').textContent+='　·　'+(marker<8?'主':'客')+'队 '+(marker%8+1)+' 号跟防'
+ stops.forEach(([n,b],i)=>b.classList.toggle('current',index>=n && index<(stops[i+1]?.[0]??95)))
+}
+let timer;function pause(){cancelAnimationFrame(timer);playing=false;$('#play').textContent='播放'}
+function seek(t){pause();index=Math.max(0,Math.min(94,t));draw()}
+function animate(now){if(!playing)return;index=Math.min(94,Math.max(0,Math.floor((now-start)*Number($('#rate').value)/50)));draw();if(index>=94)pause();else timer=requestAnimationFrame(animate)}
+function play(){if(playing){pause();return}if(index==94)index=0;start=performance.now()-index*50/Number($('#rate').value);playing=true;$('#play').textContent='暂停';timer=requestAnimationFrame(animate)}
+function select(key){
+ name=key;clip=plays[key];links=name==='handoff';$('#marks').setAttribute('aria-pressed',links)
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.name===name))
+ $('#meta').textContent='第 '+clip.Fixture+' 场 · 模拟步 '+clip.Tick
+ $('h2').textContent=notes[name][1];$('#note').textContent=notes[name][2]
+ const right=(clip.Side===0)===(clip.Frames[70].Clock<30000)
+ $('#match').textContent=(clip.Side?'客队':'主队')+(right?'向右进攻 →':'向左进攻 ←')
+ $('#stops').replaceChildren();stops=[];release=95
+ clip.Frames.forEach((f,n)=>{
+  const events=(f.Events||[]).map(k=>labels[k]||k)
+  if(n===70 && links)events.push('变更盯人')
+  if(n<=70 && (f.Events||[]).some(e=>['chip','cross','pass'].includes(e)))release=n
+  if(!events.length)return
+  const b=document.createElement('button');b.innerHTML='<span>'+events.join(' · ')+'</span><span>'+format(f.Clock)+'</span>';b.onclick=()=>seek(n)
+  $('#stops').append(b);stops.push([n,b])
+ })
+ seek(release<95?release:0)
+}
+for(const [key,[label]] of Object.entries(notes)){let b=document.createElement('button');b.textContent=label;b.dataset.name=key;b.onclick=()=>{select(key);seek(0);play()};$('nav').append(b)}
+$('#play').onclick=play;$('#prev').onclick=()=>seek(index-1);$('#next').onclick=()=>seek(index+1)
+$('#marks').onclick=()=>{links=!links;$('#marks').setAttribute('aria-pressed',links);draw()}
+$('input').oninput=e=>seek(+e.target.value)
+$('#rate').onchange=()=>{if(playing){pause();play()}}
+document.onkeydown=e=>{if(e.target.matches('input,select'))return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(index+(e.key==='ArrowRight'?1:-1))}}
+select('run')
+</script></html>

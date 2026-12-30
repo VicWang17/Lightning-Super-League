@@ -471,10 +471,10 @@ export const POSITION_NAMES: Record<PlayerPosition, string> = {
 
 // Position colors
 export const POSITION_COLORS: Record<PlayerPosition, string> = {
-  FW: 'bg-[#FF6F59] text-[#F8FFD2]',
-  MF: 'bg-[#1F5F43] text-[#F8FFD2]',
-  DF: 'bg-[#59C7EE] text-[#173126]',
-  GK: 'bg-[#FFC247] text-[#8B5A2B]',
+  FW: 'bg-alarm/15 text-alarm',
+  MF: 'bg-mint/15 text-mint',
+  DF: 'bg-ice/15 text-ice',
+  GK: 'bg-gold/15 text-gold',
 }
 
 export function getPositionColor(position: PlayerPosition): string {

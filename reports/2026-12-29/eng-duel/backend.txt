@@ -1,0 +1,87 @@
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_sql Creating
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_cache Creating
+ Network lsl_test_1fbb03fe8b75f7b357ee_default Creating
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_sql Created
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_cache Created
+ Network lsl_test_1fbb03fe8b75f7b357ee_default Created
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Creating
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Creating
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Created
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Created
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Starting
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Starting
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Started
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Started
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Waiting
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Waiting
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Healthy
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Healthy
+INFO  [alembic.runtime.migration] Context impl MySQLImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 58f5f5484083, remove_ovr_column
+INFO  [alembic.runtime.migration] Running upgrade 58f5f5484083 -> e0d9f135233e, add_event_queue
+INFO  [alembic.runtime.migration] Running upgrade e0d9f135233e -> 7c2a91d4b6f0, add_match_results
+INFO  [alembic.runtime.migration] Running upgrade 7c2a91d4b6f0 -> 9a1c2d3e4f50, add_game_clock_state
+INFO  [alembic.runtime.migration] Running upgrade 9a1c2d3e4f50 -> 99619842b53f, add_records_table
+INFO  [alembic.runtime.migration] Running upgrade 99619842b53f -> b038b425d9cc, add_mails_table
+INFO  [alembic.runtime.migration] Running upgrade b038b425d9cc -> af99f8ece916, add_finance_tables
+INFO  [alembic.runtime.migration] Running upgrade af99f8ece916 -> baf768487350, add_budget_and_sponsor_tables
+INFO  [alembic.runtime.migration] Running upgrade baf768487350 -> 89c483ef864a, add_team_id_and_season_id_to_mails
+INFO  [alembic.runtime.migration] Running upgrade 89c483ef864a -> e15512f5daa9, add_player_state_fields_for_phase5
+INFO  [alembic.runtime.migration] Running upgrade e15512f5daa9 -> c4d2e8f91a6b, trim_player_persisted_fields
+INFO  [alembic.runtime.migration] Running upgrade c4d2e8f91a6b -> 2081433544b6, add player contract state snapshot and wage config tables
+INFO  [alembic.runtime.migration] Running upgrade 2081433544b6 -> 84dbdd46a448, add_contract_youth_closed_loop_tables
+INFO  [alembic.runtime.migration] Running upgrade 84dbdd46a448 -> b2f4f8a6c901, add_player_state_cache_fields
+INFO  [alembic.runtime.migration] Running upgrade b2f4f8a6c901 -> ce3809bb6d4e, drop_draft_tables
+backend/alembic/versions/ce3809bb6d4e_drop_draft_tables.py:23: SAWarning: Can't validate argument 'if_exists'; can't locate any SQLAlchemy dialect named 'if'
+  op.drop_table('draft_selections', if_exists=True)
+backend/alembic/versions/ce3809bb6d4e_drop_draft_tables.py:24: SAWarning: Can't validate argument 'if_exists'; can't locate any SQLAlchemy dialect named 'if'
+  op.drop_table('draft_preferences', if_exists=True)
+backend/alembic/versions/ce3809bb6d4e_drop_draft_tables.py:25: SAWarning: Can't validate argument 'if_exists'; can't locate any SQLAlchemy dialect named 'if'
+  op.drop_table('draft_pool_players', if_exists=True)
+backend/alembic/versions/ce3809bb6d4e_drop_draft_tables.py:26: SAWarning: Can't validate argument 'if_exists'; can't locate any SQLAlchemy dialect named 'if'
+  op.drop_table('draft_pools', if_exists=True)
+INFO  [alembic.runtime.migration] Running upgrade ce3809bb6d4e -> f204b428bcd9, add_training_system
+INFO  [alembic.runtime.migration] Running upgrade f204b428bcd9 -> 58f064705dd1, add_reserve_and_injury_treatment
+INFO  [alembic.runtime.migration] Running upgrade 58f064705dd1 -> 51f958526909, add_current_suspension_to_players
+INFO  [alembic.runtime.migration] Running upgrade f204b428bcd9 -> 71ed170b3b68, add_transfer_market_tables
+INFO  [alembic.runtime.migration] Running upgrade 71ed170b3b68 -> 62b4d4534265, add_player_number_system
+INFO  [alembic.runtime.migration] Running upgrade 62b4d4534265 -> cbde578eaaa0, add_injury_system_v2_fields
+INFO  [alembic.runtime.migration] Running upgrade cbde578eaaa0 -> 214e9a5954e4, add_player_detailed_stats
+INFO  [alembic.runtime.migration] Running upgrade 214e9a5954e4, 51f958526909 -> 0ccb7da51a2a, merge_heads
+INFO  [alembic.runtime.migration] Running upgrade 0ccb7da51a2a -> 3a8f2e1b4c5d, add_player_feedback
+INFO  [alembic.runtime.migration] Running upgrade 3a8f2e1b4c5d -> 30deaf0048f7, add_team_honors_table
+INFO  [alembic.runtime.migration] Running upgrade 30deaf0048f7 -> 540386d64cea, add_player_awards_table
+INFO  [alembic.runtime.migration] Running upgrade 540386d64cea -> 3ce123a33e9e, add_team_tactics_table
+INFO  [alembic.runtime.migration] Running upgrade 3ce123a33e9e -> 9bf1b5aaa29e, add_player_short_description
+INFO  [alembic.runtime.migration] Running upgrade 9bf1b5aaa29e -> cea321ffd6da, add_unique_index_to_player_feedback
+INFO  [alembic.runtime.migration] Running upgrade cea321ffd6da -> b6feb46a21d3, make_player_weight_foot_nullable
+INFO  [alembic.runtime.migration] Running upgrade b6feb46a21d3 -> bfcccf8c00dc, drop_player_weight_preferred_foot
+INFO  [alembic.runtime.migration] Running upgrade bfcccf8c00dc -> 6868de019995, add attribute_progress to training_results
+INFO  [alembic.runtime.migration] Running upgrade 6868de019995 -> 906eabf3fa06, add_cup_to_record_scope
+INFO  [alembic.runtime.migration] Running upgrade 906eabf3fa06 -> 00cd58ac3ae7, add_match_results_player_stats_player_id_mv_index
+INFO  [alembic.runtime.migration] Running upgrade 00cd58ac3ae7 -> ae579cd31544, add_renewal_to_transfer_type
+INFO  [alembic.runtime.migration] Running upgrade ae579cd31544 -> b3ef909386d6, add_set_piece_takers
+INFO  [alembic.runtime.migration] Running upgrade b3ef909386d6 -> 8fd21b6a40ce, Align MySQL world enums with the SQLAlchemy names stored by the game.
+INFO  [alembic.runtime.migration] Running upgrade 8fd21b6a40ce -> 3c3a3347ca32, Persist a single daily recovery receipt, independent of individual slots.
+INFO  [alembic.runtime.migration] Running upgrade 3c3a3347ca32 -> d5a712750bea, Restore unmigrated snapshot and treatment columns without losing existing rows.
+INFO  [alembic.runtime.migration] Running upgrade d5a712750bea -> 9e46fa337f20, Cover the daily attendance and rolling training history queries.
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 85%]
+.....................................                                    [100%]
+253 passed, 13599 warnings in 27.18s
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Stopping
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Stopping
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Stopped
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Removing
+ Container lsl_test_1fbb03fe8b75f7b357ee-redis-1 Removed
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Stopped
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Removing
+ Container lsl_test_1fbb03fe8b75f7b357ee-mysql-1 Removed
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_cache Removing
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_sql Removing
+ Network lsl_test_1fbb03fe8b75f7b357ee_default Removing
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_cache Removed
+ Volume lsl_test_1fbb03fe8b75f7b357ee_sandbox_sql Removed
+ Network lsl_test_1fbb03fe8b75f7b357ee_default Removed

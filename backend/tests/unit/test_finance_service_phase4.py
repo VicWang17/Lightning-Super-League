@@ -131,12 +131,16 @@ class TestBudgetWindowAIvsHuman:
 
         return season, teams, users
 
-    async def test_ai_team_auto_confirms_budget_and_sponsor(self, db):
+    @pytest.mark.parametrize(("roll", "expected_policy"), [
+        (0.19, BudgetPolicy.YOUTH_FOCUS), (0.20, BudgetPolicy.BALANCED),
+    ])
+    async def test_ai_team_auto_confirms_budget_and_sponsor(self, db, monkeypatch, roll, expected_policy):
         """AI 球队应自动确认预算并激活赞助商"""
         season, teams, users = await self._setup_season_with_teams(db, ai_count=1, human_count=0)
         ai_team = teams[0]
         service = FinanceService(db)
 
+        monkeypatch.setattr("app.services.finance_service.random.random", lambda: roll)
         result = await service.open_budget_window(season.id)
         await db.flush()
 
@@ -148,7 +152,7 @@ class TestBudgetWindowAIvsHuman:
         assert budget is not None
         assert budget.is_player_confirmed is True
         assert budget.locked_at is not None
-        assert budget.policy == BudgetPolicy.BALANCED
+        assert budget.policy == expected_policy
 
         # 验证赞助商已激活
         sponsor = await service._get_active_sponsor_contract(ai_team.id, season.id)
@@ -437,9 +441,8 @@ class TestSeasonSummaryMail:
 class TestAIDecisionAlgorithm:
     """AI 决策算法测试"""
 
-    async def test_ai_with_good_health_may_choose_performance(self, db):
-        """财务健康良好的 AI 有概率选择绩效赞助商（概率性测试，多次运行提高置信度）"""
-        # 由于随机性，我们至少验证 stable 是可能的，且算法不会报错
+    async def test_ai_with_good_health_may_choose_performance(self, db, monkeypatch):
+        """固定预算为均衡，逐一覆盖稳定型和绩效型的抽签边界。"""
         user = User(
             username="ai_user",
             email="ai@ai.com",
@@ -483,9 +486,10 @@ class TestAIDecisionAlgorithm:
         db.add(sponsor)
         await db.flush()
 
-        # 多次运行以覆盖概率分支
         policies = set()
-        for _ in range(20):
+        for roll in [0.49, 0.50]:
+            # Both rolls exceed the 20% youth threshold. A-health sponsor cut-off is 50%.
+            monkeypatch.setattr("app.services.finance_service.random.random", lambda: roll)
             sponsor.status = SponsorContractStatus.PENDING
             sponsor.policy = SponsorPolicy.STABLE
             sponsor.base_amount = Decimal("200000")
@@ -503,8 +507,7 @@ class TestAIDecisionAlgorithm:
 
             policies.add(sponsor.policy)
 
-        # 应该至少看到过 stable，performance 可能出现也可能不出现
-        assert SponsorPolicy.STABLE in policies
+        assert policies == {SponsorPolicy.STABLE, SponsorPolicy.PERFORMANCE}
         # 预算始终是 balanced
         assert budget.policy == BudgetPolicy.BALANCED
         assert budget.is_player_confirmed is True

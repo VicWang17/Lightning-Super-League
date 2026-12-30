@@ -1,0 +1,98 @@
+=== RUN   TestGeminiScorecardFullSimulatedMatches
+    gemini_scorecard_test.go:200: 25 simulated regular matches passed scorecard.Build: wins=17 draws=8
+--- PASS: TestGeminiScorecardFullSimulatedMatches (2.85s)
+=== RUN   TestGeminiScorecardExtraTimeAndShootout
+    gemini_scorecard_test.go:269: observed extra_time=1 penalties=1
+--- PASS: TestGeminiScorecardExtraTimeAndShootout (0.55s)
+=== RUN   TestGeminiScorecardCoreStatsAndCleanSheets
+--- PASS: TestGeminiScorecardCoreStatsAndCleanSheets (0.00s)
+=== RUN   TestGeminiScorecardSubReSubRedInjuryMinutes
+--- PASS: TestGeminiScorecardSubReSubRedInjuryMinutes (0.00s)
+=== RUN   TestGeminiScorecardBug_DribbleStateLeakAcrossPossessionLoss
+    gemini_scorecard_test.go:525: BUG CONFIRMED: dribble lost to interception & halftime was credited as DribblesWon=1 (want 0) 25 minutes later!
+--- FAIL: TestGeminiScorecardBug_DribbleStateLeakAcrossPossessionLoss (0.00s)
+=== RUN   TestGeminiScorecardBug_AddedTimeSubZeroMinutes
+    gemini_scorecard_test.go:559: BUG CONFIRMED: sub who played 85s in added time recorded Played=0 ticks, Minutes=0 (want >0) because Added ticks are ignored
+--- FAIL: TestGeminiScorecardBug_AddedTimeSubZeroMinutes (0.00s)
+=== RUN   TestGeminiScorecardBug_AbandonedMatchRejected
+    gemini_scorecard_test.go:574: BUG CONFIRMED: pitch produces Result="abandoned" (play.go:257, shootout.go:22) but scorecard.Build rejects it: 未定义的比赛裁决
+--- FAIL: TestGeminiScorecardBug_AbandonedMatchRejected (0.00s)
+=== RUN   TestGeminiScorecardBug_RatingFormulaCapsHatTrickBelow8
+    gemini_scorecard_test.go:616: BUG CONFIRMED: player with 3 goals + 2 assists got Rating=6.8 (expected >= 8.0) because scorecard uses incremental adjustment 6+CalculatePostMatchRating as full rating
+--- FAIL: TestGeminiScorecardBug_RatingFormulaCapsHatTrickBelow8 (0.00s)
+=== RUN   TestGeminiScorecardBug_DirectFreeKickShot
+    gemini_scorecard_test.go:639: BUG CONFIRMED: direct free-kick shot goal recorded FreeKicks=0 FreeKickGoals=0 (want 1, 1)
+--- FAIL: TestGeminiScorecardBug_DirectFreeKickShot (0.00s)
+=== RUN   TestGeminiScorecardBug_MissingLeaveEventNotDetected
+    gemini_scorecard_test.go:658: BUG CONFIRMED: player H_p1 has OutAt=10000 without any sub/red/injury event, yet Build succeeded and gave Minutes=50!
+--- FAIL: TestGeminiScorecardBug_MissingLeaveEventNotDetected (0.00s)
+=== RUN   TestGeminiScorecardBug_ShootoutEventsNotValidatedAgainstPenaltyScore
+    gemini_scorecard_test.go:677: BUG CONFIRMED: Build accepted Penalties=[4,3] with ZERO penalty_result events!
+--- FAIL: TestGeminiScorecardBug_ShootoutEventsNotValidatedAgainstPenaltyScore (0.00s)
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/input_digest_mismatch
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/unfinished_stage
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/missing_end_event
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/duplicate_seq
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/out_of_order_tick
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/wrong_player_team_attribution
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/score_mismatch
+=== RUN   TestGeminiScorecardRejectsCorruptedArchives/knockout_draw_without_winner
+--- PASS: TestGeminiScorecardRejectsCorruptedArchives (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/input_digest_mismatch (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/unfinished_stage (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/missing_end_event (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/duplicate_seq (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/out_of_order_tick (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/wrong_player_team_attribution (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/score_mismatch (0.00s)
+    --- PASS: TestGeminiScorecardRejectsCorruptedArchives/knockout_draw_without_winner (0.00s)
+=== RUN   TestGeminiScorecardJSONSchemaForPythonConsumer
+    gemini_scorecard_test.go:803: SCHEMA MISMATCH NOTE: Go player_stats emits 'name' (not 'player_name'), while backend season_service.py:827,831 reads ps.get('player_name', '未知')
+    gemini_scorecard_test.go:807: SCHEMA NOTE: scorecard.Result omits top-level 'narratives' (events carry per-event 'narrative')
+--- PASS: TestGeminiScorecardJSONSchemaForPythonConsumer (0.11s)
+FAIL
+FAIL	match-engine/internal/scorecard	4.972s
+=== RUN   TestGeminiKinematicsAndClustering
+    gemini_simulation_audit_test.go:298: Kinematics(5 games, 281210 live ticks): maxLiveDisp=0.491m/tick (9.83m/s), restartTeleports=0, minSep=0.500m, overlap(<0.45m)=0, maxTurn=171.1deg/tick, swarm(>=4 in 5m)=14.6%, swarm(>=6 in 6m)=0.2%
+--- PASS: TestGeminiKinematicsAndClustering (0.85s)
+=== RUN   TestGeminiGroundVsLoftedPhysics
+    gemini_simulation_audit_test.go:344: Ground pass: maxZ=0.11m intercepted=true ticks=11 | Lofted pass: maxZ=2.91m intercepted=false ticks=29
+--- PASS: TestGeminiGroundVsLoftedPhysics (0.00s)
+=== RUN   TestGeminiSymmetryAndRealismMetrics100
+    gemini_simulation_audit_test.go:411: N=100 Symmetry H/D/A = 39/24/37 (39.0%/24.0%/37.0%)
+    gemini_simulation_audit_test.go:412: Per-match totals (both teams): Goals=3.92 Shots=43.9 OnTarget=37.3 Saves=33.5 (SaveRate=90.0%) Passes=711.5 (Acc=74.6%)
+    gemini_simulation_audit_test.go:415: Events/match: Dribbles=0.37 Crosses=39.6 Chips=103.3 Tackles=190.6 Interceptions=186.1 Blocks=0.23 Headers=79.6 Corners=0.11 Offsides=0.00
+    gemini_simulation_audit_test.go:418: Discipline/Health: Fouls=9.72 Yellow=1.60 Red=0.04 (RedGame=4.0%) PK=0.70 OwnGoal=0.00 Inj=0.24 EndFitness=52.0 Distance=7194m
+--- PASS: TestGeminiSymmetryAndRealismMetrics100 (2.75s)
+=== RUN   TestGeminiStrengthGapCurve
+    gemini_simulation_audit_test.go:478: OVR+0 (12v12)   (N=80): StrongW=38.8% Draw=22.5% WeakW=38.8% (Target=37.0%) | AvgGoals Strong=1.98 Weak=1.98
+    gemini_simulation_audit_test.go:478: OVR+5 (13v12)   (N=80): StrongW=62.5% Draw=15.0% WeakW=22.5% (Target=24.0%) | AvgGoals Strong=2.48 Weak=1.43
+    gemini_simulation_audit_test.go:478: OVR+10 (14v12)  (N=80): StrongW=66.2% Draw=18.8% WeakW=15.0% (Target=13.0%) | AvgGoals Strong=2.99 Weak=1.40
+    gemini_simulation_audit_test.go:478: OVR+15 (15v12)  (N=80): StrongW=87.5% Draw=10.0% WeakW=2.5% (Target=6.0%) | AvgGoals Strong=3.42 Weak=0.75
+    gemini_simulation_audit_test.go:478: OVR+20 (16v12)  (N=80): StrongW=92.5% Draw=5.0% WeakW=2.5% (Target=2.0%) | AvgGoals Strong=4.39 Weak=0.68
+    gemini_simulation_audit_test.go:478: OVR+30 (18v12)  (N=80): StrongW=100.0% Draw=0.0% WeakW=0.0% (Target=0.5%) | AvgGoals Strong=6.24 Weak=0.35
+--- PASS: TestGeminiStrengthGapCurve (9.45s)
+=== RUN   TestGeminiTacticsAndFormationMatrix
+    gemini_simulation_audit_test.go:562: HighPress vs Balanced     (N=60): A_W=90.0% D=5.0% B_W=5.0% | Goals=3.83:0.88 Shots=49.8:8.0 Cross=27.9:8.0 Off=0.00:0.07 Fit=45.5:52.8 Wing=15%:15% AvgX=36.4:25.7
+    gemini_simulation_audit_test.go:562: DeepCounter vs Balanced   (N=60): A_W=66.7% D=18.3% B_W=15.0% | Goals=3.70:1.40 Shots=35.5:15.5 Cross=14.3:14.9 Off=0.00:0.00 Fit=54.0:50.4 Wing=5%:15% AvgX=33.7:26.4
+    gemini_simulation_audit_test.go:562: HighPress vs DeepCounter  (N=60): A_W=65.0% D=20.0% B_W=15.0% | Goals=3.10:1.60 Shots=42.2:15.7 Cross=22.5:8.1 Off=0.00:0.00 Fit=43.0:55.2 Wing=12%:4% AvgX=33.9:27.6
+    gemini_simulation_audit_test.go:562: WideCross vs NarrowShort  (N=60): A_W=31.7% D=33.3% B_W=35.0% | Goals=1.67:1.87 Shots=20.5:25.8 Cross=25.1:8.0 Off=0.00:0.00 Fit=52.3:53.7 Wing=24%:4% AvgX=29.5:31.4
+    gemini_simulation_audit_test.go:562: AllOut vs Balanced        (N=60): A_W=75.0% D=10.0% B_W=15.0% | Goals=3.43:1.42 Shots=47.9:18.8 Cross=22.9:14.5 Off=0.00:0.07 Fit=47.6:51.9 Wing=32%:16% AvgX=31.6:29.9
+    gemini_simulation_audit_test.go:562: F05(1-2-4) vs F06(3-3-1)  (N=60): A_W=81.7% D=13.3% B_W=5.0% | Goals=2.45:0.57 Shots=37.1:8.4 Cross=34.3:10.2 Off=0.00:0.02 Fit=51.2:53.5 Wing=17%:25% AvgX=39.1:22.7
+    gemini_simulation_audit_test.go:562: F05+AllOut vs F06+Deep    (N=60): A_W=100.0% D=0.0% B_W=0.0% | Goals=5.50:0.23 Shots=85.0:3.7 Cross=43.6:2.6 Off=0.00:0.00 Fit=46.5:57.2 Wing=27%:7% AvgX=42.4:20.0
+--- PASS: TestGeminiTacticsAndFormationMatrix (10.06s)
+=== RUN   TestGeminiUnwiredAttributesAndSkillsAudit
+    gemini_simulation_audit_test.go:588: CONFIRMED: 7/23 attributes ([BAL COM POS RUS DEC FK PK]) changed from 1->20 produced 100% IDENTICAL match (score=[1 5] events=1926 tick=67713) — completely unwired in pitch/2
+    gemini_simulation_audit_test.go:601: CONFIRMED: Hall-of-Fame skills [点球克星|名人堂 任意球大师|名人堂 精准传中|名人堂 中场节拍器|名人堂 防线指挥官|名人堂] produced 100% IDENTICAL match (score=[1 3] events=1946) — unwired in pitch/2
+    gemini_simulation_audit_test.go:626: Wired HoF skills (9 skills on all players, N=40): SkilledW=34 (85.0%) Draw=3 NoSkillW=3 (7.5%)
+--- PASS: TestGeminiUnwiredAttributesAndSkillsAudit (1.26s)
+=== RUN   TestGeminiMetaExploitVsStrongerTeam
+    gemini_simulation_audit_test.go:670: Weak(12,F05+Meta) vs Strong(12,F01+Bal) [OVR gap=+0] (N=40): MetaW=97.5% Draw=2.5% StrongW=0.0%
+    gemini_simulation_audit_test.go:670: Weak(12,F05+Meta) vs Strong(14,F01+Bal) [OVR gap=+10] (N=40): MetaW=97.5% Draw=0.0% StrongW=2.5%
+    gemini_simulation_audit_test.go:670: Weak(12,F05+Meta) vs Strong(15,F01+Bal) [OVR gap=+15] (N=40): MetaW=82.5% Draw=15.0% StrongW=2.5%
+    gemini_simulation_audit_test.go:670: Weak(12,F05+Meta) vs Strong(16,F01+Bal) [OVR gap=+20] (N=40): MetaW=80.0% Draw=12.5% StrongW=7.5%
+--- PASS: TestGeminiMetaExploitVsStrongerTeam (4.80s)
+PASS
+ok  	match-engine/internal/pitch	31.112s
+FAIL
